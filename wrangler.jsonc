@@ -1,0 +1,8 @@
+// Cloudflare Workers static site: serves the Astro build output in ./dist. No Worker code needed.
+{
+  "name": "cabinetcalculator",
+  "compatibility_date": "2026-12-13",
+  "assets": {
+    "directory": "./dist"
+  }
+}

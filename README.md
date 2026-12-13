@@ -8,4 +8,4 @@ Free cabinet cut list calculator, built with Astro as a static site.
 
 Run locally: `npm install`, then `npm run dev`.
 
-Hosting: Cloudflare Pages. Framework preset Astro, build command `npm run build`, output directory `dist`.
+Hosting: Cloudflare Workers (static assets, see `wrangler.jsonc`). Build command `npm run build`, deploy command `npx wrangler deploy`. On Cloudflare Pages instead: build command `npm run build`, output directory `dist`.
