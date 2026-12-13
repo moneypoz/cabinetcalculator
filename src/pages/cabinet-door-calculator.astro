@@ -1,0 +1,194 @@
+---
+import Base from '../layouts/Base.astro';
+const schema = {"@context": "https://schema.org", "@type": "WebApplication", "name": "Cabinet Door Size Calculator", "applicationCategory": "DesignApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "url": "https://cabinetcalculator.com/cabinet-door-calculator/", "description": "Cabinet door sizes for full overlay, partial overlay and inset doors, with hinge counts."};
+---
+<Base title="Cabinet Door Size Calculator: Full Overlay, Partial Overlay, Inset" description="Free cabinet door size calculator. Enter your cabinet or face frame opening and get exact door sizes for full overlay, partial overlay or inset doors, plus how many hinges to buy." path="/cabinet-door-calculator/" schema={schema}>
+<Fragment slot="nav"><a href="#calc">Door calculator</a><a href="#how">How it works</a><a href="#faq">Questions</a><a href="/">Cabinet calculator</a></Fragment>
+<style>
+.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg3 button{font-size:14px;padding:8px 4px}
+.big{font:700 clamp(30px,5vw,44px)/1.05 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums;margin:2px 0 4px}
+.big span{color:var(--acc)}
+.fld{margin-top:12px}
+.err{color:var(--acc);font-size:14px;margin-top:4px}
+.dfig svg{width:100%;height:300px;display:block}
+input[type=text]{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;width:100%;margin-top:3px;min-height:42px}
+</style>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+<h1>Cabinet Door Size Calculator</h1>
+<p class="lede">Enter your cabinet or face frame opening. You get the exact door size for full overlay, partial overlay or inset doors, and how many hinges to buy.</p>
+</div></header>
+
+<main class="band" id="calc"><div class="wrap">
+<div class="tool">
+<aside class="pan" aria-label="Your opening">
+  <span class="lab" id="tyl">Door type</span>
+  <div class="seg seg3" role="group" aria-labelledby="tyl">
+    <button type="button" data-ty="fo" aria-pressed="true">Full overlay</button>
+    <button type="button" data-ty="po" aria-pressed="false">Partial overlay</button>
+    <button type="button" data-ty="in" aria-pressed="false">Inset</button>
+  </div>
+  <p class="hint" id="tyhint"></p>
+
+  <div class="g2 fld">
+    <div><label for="w" id="wl">Cabinet width</label><input type="text" id="w" value="30" inputmode="text" autocomplete="off" spellcheck="false"></div>
+    <div><label for="h" id="hl">Height to cover</label><input type="text" id="h" value="30 1/2" inputmode="text" autocomplete="off" spellcheck="false"></div>
+  </div>
+  <p class="hint" id="mhint"></p>
+  <p class="hint">Inches. Fractions work: 30 1/2 or 30-1/2.</p>
+  <div class="err" id="err" aria-live="polite"></div>
+
+  <div class="g2 fld">
+    <div><label for="n">Number of doors</label><select id="n">
+      <option value="auto" selected>Auto</option>
+      <option value="1">1 door</option>
+      <option value="2">2 doors (a pair)</option></select></div>
+    <div id="f-fo"><label for="r">Gap at each edge</label><select id="r">
+      <option value="0.03125">1/32 in</option>
+      <option value="0.0625" selected>1/16 in</option>
+      <option value="0.09375">3/32 in</option>
+      <option value="0.125">1/8 in</option></select></div>
+    <div id="f-po" hidden><label for="ov">Overlay each side</label><select id="ov">
+      <option value="0.25">1/4 in</option>
+      <option value="0.375">3/8 in</option>
+      <option value="0.5" selected>1/2 in</option>
+      <option value="0.625">5/8 in</option>
+      <option value="0.75">3/4 in</option>
+      <option value="1">1 in</option>
+      <option value="1.25">1-1/4 in</option></select></div>
+    <div id="f-in" hidden><label for="g">Gap around door</label><select id="g">
+      <option value="0.0625" selected>1/16 in</option>
+      <option value="0.09375">3/32 in</option>
+      <option value="0.125">1/8 in</option></select></div>
+  </div>
+  <p class="hint" id="ghint"></p>
+</aside>
+
+<section class="right" aria-label="Door size">
+  <div class="pan">
+    <div class="row"><h2 id="rt">Door size</h2><div class="acts"><button type="button" class="btn ghost" id="copy">Copy</button><span id="msg" aria-live="polite"></span></div></div>
+    <p class="big" id="big"></p>
+    <p class="small" style="margin:0" id="alt"></p>
+    <ul class="buy" id="buy" style="margin-top:10px"></ul>
+  </div>
+  <div class="pan">
+    <h2>Drawing</h2>
+    <div class="dfig" id="fig"></div>
+    <p class="small" style="margin:6px 0 0" id="figc"></p>
+  </div>
+  <p class="small" style="margin:0">Building the whole cabinet? The <a href="/" style="color:var(--acc);font-weight:600">cabinet calculator</a> gives door sizes plus every box part, a plywood shopping list and a cutting diagram.</p>
+</section>
+</div>
+</div></main>
+
+<section class="band" id="how" style="padding-top:0"><div class="wrap cols">
+<div>
+  <h2>How door sizes are worked out</h2>
+  <ul class="f">
+    <li><b>Full overlay</b> (frameless cabinets): the door covers the whole box, with a small gap at each edge. One door: W − 2 × gap. A pair: (W − 4 × gap) ÷ 2 each, so the gap between the pair matches the gap between cabinets. Height: H − 2 × gap. With the standard 1/16 gap, a single door is W − 1/8.</li>
+    <li><b>Partial overlay</b> (face frame cabinets): the door is bigger than the frame opening and laps over the frame. One door: opening + 2 × overlay. A pair: (opening + 2 × overlay − 1/8) ÷ 2 each, with 1/8 between the doors and no center stile. Height: opening + 2 × overlay. With a 1/2 in overlay, add 1 in to the opening.</li>
+    <li><b>Inset</b> (face frame cabinets): the door sits inside the opening, flush with the frame. One door: opening − 2 × gap. A pair: (opening − 3 × gap) ÷ 2 each. Height: opening − 2 × gap.</li>
+    <li>Auto picks two doors when one door would be wider than 24 in. For frameless, that means cabinets wider than 24 in, the same rule as the <a href="/" style="color:var(--acc)">cabinet calculator</a>.</li>
+    <li>Sizes are rounded to the nearest 1/32 in. Decimal and millimeter sizes are exact.</li>
+  </ul>
+</div>
+<div>
+  <h2>Hinges</h2>
+  <ul class="f">
+    <li>Hinges per door: 2 up to 35 in tall, 3 up to 63 in, 4 up to 79 in, 5 above. Heavy doors get one more (over about 13 lb), and so do doors wider than 23-1/2 in. Weight assumes 3/4 plywood doors. MDF doors are heavier, so add a hinge if you're close.</li>
+    <li>Full overlay doors use full overlay concealed hinges. Partial overlay doors on a face frame use face frame hinges sold by overlay amount, such as 1/2 in. Inset doors use inset hinges.</li>
+    <li>Buy the hinges before you size the doors. Check the hinge maker's chart for the overlay and gap it gives.</li>
+  </ul>
+</div>
+</div></section>
+
+<section class="band" id="faq" style="padding-top:0"><div class="wrap">
+  <h2>Common questions</h2>
+  <div class="cols">
+    <div><h3>How do I measure for cabinet doors?</h3><p>Frameless cabinets: measure the outside of the box, side to side, and the height the doors need to cover. On a base cabinet, leave out the toe kick. Face frame cabinets: measure the opening inside the frame, side to side and top rail to bottom rail. Measure each opening, since they're rarely all the same.</p>
+    <h3>How much bigger than the opening is a cabinet door?</h3><p>For partial overlay doors on a face frame, add twice the overlay. With the common 1/2 in overlay, the door is 1 in wider and 1 in taller than the opening. Inset doors are smaller than the opening by twice the gap. Full overlay doors on a frameless box are 1/8 in smaller than the box with a 1/16 gap.</p>
+    <h3>Full overlay, partial overlay or inset?</h3><p>Full overlay covers the whole cabinet front for a clean modern look, and is the norm on frameless cabinets. Partial overlay shows some face frame around each door, the traditional look, and is the easiest to fit. Inset doors sit flush inside the frame. They look high end but need careful, even gaps.</p></div>
+    <div><h3>When do I need two doors?</h3><p>Doors wider than about 24 in get heavy, sag on their hinges and swing out too far into the room. Above that, use a pair. You can still pick one or two doors yourself.</p>
+    <h3>What gap should I leave?</h3><p>1/16 in at each edge is standard for full overlay, so neighboring doors have 1/8 between them. For inset doors, 1/16 in works for stained wood and 3/32 in for painted doors, since paint adds thickness.</p>
+    <h3>Do drawer fronts work the same way?</h3><p>Yes. A drawer front is sized like a single door. Use 1 door and enter the drawer opening, or the part of the box it covers.</p></div>
+  </div>
+</div></section>
+
+<script is:inline>
+{
+const $=s=>document.querySelector(s);
+// round to the nearest 1/32 and write as a fraction
+function fr32(x){if(!isFinite(x))return'–';const n=Math.round(x*32);let w=Math.floor(n/32),r=n-w*32;if(!r)return String(w);let d=32;while(r%2===0){r/=2;d/=2}return (w?w+' ':'')+r+'/'+d}
+const frD=x=>fr32(x).replace(' ','-');
+// reads 30, 30.5, 30 1/2, 30-1/2, 1/2 (inches)
+function parseIn(s){s=String(s).trim().replace(/(″|"|”|inches|inch|in)$/i,'').trim();
+  const m=s.match(/^(?:(\d+(?:\.\d*)?|\.\d+)(?:[\s-]+|$))?(?:(\d+)\/(\d+))?$/);if(!s||!m)return NaN;
+  const whole=m[1]?parseFloat(m[1]):0;if(m[2]===undefined)return m[1]?whole:NaN;if(+m[3]===0)return NaN;return whole+(+m[2])/(+m[3])}
+// hinge count: same rule as the cabinet calculator (3/4 plywood door, 23/32 actual)
+const hinges=(h,w)=>{const byH=h<=35.5?2:h<=63?3:h<=79?4:5,kg=h*w/144*0.71875*1.33,byW=kg<=6?2:kg<=12?3:kg<=17?4:5;return Math.max(byH,byW)+(w>23.6?1:0)};
+// o: {ty:'fo'|'po'|'in', w, h, n:'auto'|1|2, r, ov, g}
+function doors(o){
+  const {ty,w,h}=o;let one,dh,pair,pg;
+  if(ty==='fo'){one=w-2*o.r;pair=(w-4*o.r)/2;dh=h-2*o.r;pg=2*o.r}
+  else if(ty==='po'){one=w+2*o.ov;pair=(w+2*o.ov-1/8)/2;dh=h+2*o.ov;pg=1/8}
+  else{one=w-2*o.g;pair=(w-3*o.g)/2;dh=h-2*o.g;pg=o.g}
+  const n=o.n==='auto'?((ty==='fo'?w>24:one>24)?2:1):+o.n;
+  const dw=n===1?one:pair;
+  return{n,dw,dh,pg,hinges:hinges(dh,dw)};
+}
+const TY={
+  fo:{hint:'Frameless cabinets. The door covers the whole box.',wl:'Cabinet width',hl:'Height to cover',m:'Outside of the box. Base cabinets: leave out the toe kick (34-1/2 − 4 = 30-1/2).',hinge:'full overlay concealed hinges'},
+  po:{hint:'Face frame cabinets. The door laps over the frame.',wl:'Opening width',hl:'Opening height',m:'Inside of the face frame: side to side, and top rail to bottom rail.',hinge:''},
+  in:{hint:'Face frame cabinets. The door sits inside the frame, flush.',wl:'Opening width',hl:'Opening height',m:'Inside of the face frame: side to side, and top rail to bottom rail.',hinge:'inset hinges'}
+};
+let ty='fo',last='';
+const opts=()=>({ty,w:parseIn($('#w').value),h:parseIn($('#h').value),n:$('#n').value,r:+$('#r').value,ov:+$('#ov').value,g:+$('#g').value});
+function setTy(t){ty=t;document.querySelectorAll('[data-ty]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ty===t));
+  const T=TY[t];$('#tyhint').textContent=T.hint;$('#wl').textContent=T.wl;$('#hl').textContent=T.hl;$('#mhint').textContent=T.m;
+  ['fo','po','in'].forEach(k=>$('#f-'+k).hidden=k!==t);calc()}
+function calc(){
+  const o=opts(),bad=[];
+  if(!(o.w>=3&&o.w<=120))bad.push((ty==='fo'?'Width':'Opening width')+' must be a number from 3 to 120.');
+  if(!(o.h>=3&&o.h<=120))bad.push((ty==='fo'?'Height':'Opening height')+' must be a number from 3 to 120.');
+  const r=bad.length?null:doors(o);
+  if(r&&(r.dw<2||r.dh<2))bad.push('That opening is too small for this many doors.');
+  $('#err').textContent=bad.join(' ');
+  if(bad.length){$('#big').textContent='–';$('#alt').textContent='';$('#buy').innerHTML='';$('#fig').innerHTML='';last='';return}
+  const {n,dw,dh,pg}=r,mm=x=>(x*25.4).toFixed(1).replace(/\.0$/,''),dec=x=>(+x.toFixed(4)).toString();
+  $('#rt').textContent=n===1?'Door size':'Door size, each of 2';
+  $('#big').innerHTML=`${frD(dw)} <span>×</span> ${frD(dh)} in`;
+  $('#alt').textContent=`Width × height. ${dec(dw)} × ${dec(dh)} in, or ${mm(dw)} × ${mm(dh)} mm.`;
+  const hingeName=ty==='po'?`${fr32(o.ov)} in overlay face frame hinges`:TY[ty].hinge;
+  const rows=[[n,n===1?'door':'doors',n===1?'':`${fr32(pg)} in gap between them`],[n*r.hinges,hingeName,`${r.hinges} per door`],[n,n===1?'door pull':'door pulls','']];
+  $('#buy').innerHTML=rows.map(([v,l,s])=>`<li><b>${v}</b><span>${l}${s?`<small>${s}</small>`:''}</span></li>`).join('');
+  draw(o,r);
+  last=['CABINET DOOR SIZE (cabinetcalculator.com/cabinet-door-calculator/)',`${{fo:'Full overlay',po:'Partial overlay',in:'Inset'}[ty]}, ${ty==='fo'?'cabinet':'opening'} ${frD(o.w)} x ${frD(o.h)} in`,`${n} ${n===1?'door':'doors'}: ${frD(dw)} x ${frD(dh)} in (width x height)${n>1?' each':''}`,`${n*r.hinges} ${hingeName}, ${n} ${n===1?'pull':'pulls'}`].join('\n');
+}
+function draw(o,r){
+  // front view to scale: the box or frame opening, with the doors over it
+  const {n,dw,dh,pg}=r,fo=ty==='fo',po=ty==='po',fw=1.5;
+  const ext=fo?{x0:0,y0:0,x1:o.w,y1:o.h}:{x0:-fw,y0:-fw,x1:o.w+fw,y1:o.h+fw};
+  const dx0=fo?o.r:po?-o.ov:o.g,dy0=fo?o.r:po?-o.ov:o.g;
+  const W=ext.x1-ext.x0,H=ext.y1-ext.y0,VW=600,VH=300,m=48,sc=Math.min((VW-2*m)/W,(VH-2*m)/H);
+  const ox=(VW-W*sc)/2-ext.x0*sc,oy=(VH-H*sc)/2-ext.y0*sc,X=x=>ox+x*sc,Y=y=>oy+y*sc;
+  let s=`<svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Front view of the ${n===1?'door':'doors'} drawn to scale">`;
+  if(fo)s+=`<rect x="${X(0)}" y="${Y(0)}" width="${o.w*sc}" height="${o.h*sc}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  else s+=`<path d="M${X(-fw)} ${Y(-fw)}h${W*sc}v${H*sc}h${-W*sc}zM${X(0)} ${Y(0)}v${o.h*sc}h${o.w*sc}v${-o.h*sc}z" fill="var(--bk)" fill-rule="evenodd" stroke="var(--ink)" stroke-width="1"/>`;
+  for(let k=0;k<n;k++){const x=dx0+k*(dw+pg);
+    s+=`<rect x="${X(x)}" y="${Y(dy0)}" width="${dw*sc}" height="${r.dh*sc}" fill="var(--ply)" fill-opacity="${po?0.9:1}" stroke="var(--plye)" stroke-width="1.5"/>`;
+    const hx=n===1||k===0?x+1.6:x+dw-1.6,hc=r.hinges;for(let i=0;i<hc;i++){const hy=dy0+3+(r.dh-6)*i/(hc-1);s+=`<circle cx="${X(hx)}" cy="${Y(hy)}" r="3.2" fill="var(--bg)" stroke="var(--ink)"/>`}}
+  const t=(x,y,txt,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="17" font-family="Barlow,sans-serif" fill="var(--ink)">${txt}</text>`;
+  const top=Math.min(Y(ext.y0),Y(dy0))-14,lft=Math.min(X(ext.x0),X(dx0));
+  s+=`<path d="M${X(dx0)} ${top}h${dw*sc}" stroke="var(--acc)" stroke-width="1.5"/>`+t(X(dx0+dw/2),top-6,frD(dw)+'"');
+  s+=`<path d="M${lft-12} ${Y(dy0)}v${dh*sc}" stroke="var(--acc)" stroke-width="1.5"/>`+t(lft-18,Y(dy0+dh/2)+5,frD(dh)+'"','end');
+  const bot=Math.max(Y(ext.y1),Y(dy0+dh))+22;s+=t(X(o.w/2),bot,(fo?'Box ':'Opening ')+frD(o.w)+'" × '+frD(o.h)+'"');
+  $('#fig').innerHTML=s+'</svg>';
+  $('#figc').textContent=fo?'Dashed line is the cabinet box. Circles are hinges.':'Gray is the face frame. Circles are hinges.';
+}
+document.querySelectorAll('[data-ty]').forEach(b=>b.addEventListener('click',()=>setTy(b.dataset.ty)));
+['#w','#h','#n','#r','#ov','#g'].forEach(s=>$(s).addEventListener('input',calc));
+$('#copy').addEventListener('click',async()=>{if(!last)return;try{await navigator.clipboard.writeText(last);$('#msg').textContent='Copied'}catch(e){$('#msg').textContent='Copy is blocked here.'}setTimeout(()=>$('#msg').textContent='',2500)});
+/*hook*/setTy('fo');
+}
+</script>
+</Base>
