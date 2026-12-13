@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+const updated = 'December 13, 2026';
+---
+<Base title="Privacy | CabinetCalculator.com" description="CabinetCalculator.com privacy policy: what data the cabinet calculator collects, what stays in your browser, and which services the site uses." path="/privacy/">
+<Fragment slot="nav"><a href="/">Calculator</a><a href="/about/">About</a></Fragment>
+<main class="band"><div class="wrap prose">
+<h1>Privacy</h1>
+<p class="lede">Short version: the calculator runs in your browser. We don't ask for your name or email, don't have accounts, and don't run ads or tracking on this site.</p>
+<p class="small">Last updated {updated}.</p>
+
+<h2>Your cabinet sizes stay on your device</h2>
+<p>Everything you type into the calculator is worked out by your own browser. It is not sent to us or stored on a server.</p>
+
+<h2>What your browser saves</h2>
+<p>The site saves one setting in your browser's local storage: whether you last used Simple or Advanced mode. It is not a tracking cookie and is never sent to us. You can clear it at any time by clearing your browser's site data.</p>
+
+<h2>Services the site uses</h2>
+<ul>
+<li><strong>Cloudflare</strong> hosts the site and protects it from attacks. Like any web host, it handles basic request details such as your IP address, browser type and the page you asked for, and it may set a cookie needed for security. See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a>.</li>
+<li><strong>Google Fonts</strong> supplies the site's typefaces. Your browser downloads them from Google, which receives your IP address when it does. See <a href="https://policies.google.com/privacy">Google's privacy policy</a>.</li>
+</ul>
+
+<h2>What we don't do</h2>
+<ul>
+<li>No advertising, analytics or tracking scripts.</li>
+<li>No accounts, sign-ups or email collection.</li>
+<li>We don't sell or share personal information.</li>
+</ul>
+
+<h2>Changes</h2>
+<p>If we add analytics, ads or anything that collects more data, we'll update this page before it goes live and change the date above.</p>
+</div></main>
+</Base>
