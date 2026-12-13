@@ -1,12 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
-const schema = {"@context": "https://schema.org", "@type": "WebApplication", "name": "Cabinet Cut List Calculator", "applicationCategory": "DesignApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "url": "https://cabinetcalculator.com/", "description": "Cut list, plywood shopping list and cutting diagram for base, wall and tall cabinets, frameless or face frame."};
+const schema = {"@context": "https://schema.org", "@type": "WebApplication", "name": "Cabinet Calculator", "applicationCategory": "DesignApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "url": "https://cabinetcalculator.com/", "description": "Cut list, plywood shopping list and cutting diagram for base, wall and tall cabinets, frameless or face frame."};
 ---
-<Base title="Cabinet Cut List Calculator" description="Free cabinet cut list calculator for base, wall and tall cabinets. Pick your cabinet sizes and get every part size, how many sheets of plywood to buy, and a cutting diagram." schema={schema}>
+<Base title="Cabinet Calculator: Free Cut List and Plywood Calculator" description="Free cabinet calculator for base, wall and tall cabinets. Get every part size, a cut list, how many sheets of plywood to buy, and a cutting diagram." schema={schema}>
 <Fragment slot="nav"><a href="#calc">Calculator</a><a href="#diagrams">Cutting diagram</a><a href="#how">How it works</a><a href="#faq">Questions</a></Fragment>
 <header class="band" id="top" style="padding-bottom:0"><div class="wrap">
-<h1>Cabinet Cut List Calculator</h1>
-<p class="lede">Pick your cabinet sizes. You get a shopping list, every part size to cut, and a diagram of how to cut each sheet of plywood.</p>
+<h1>Cabinet Calculator</h1>
+<p class="lede">A free cut list calculator for base, wall and tall cabinets. Pick your sizes. You get a shopping list, every part size to cut, and a diagram of how to cut each sheet of plywood.</p>
 </div></header>
 
 <main class="band" id="calc"><div class="wrap">
@@ -127,9 +127,11 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
   <h2>Common questions</h2>
   <div class="cols">
     <div><h3>What height do I enter?</h3><p>The finished height without the countertop. A standard base cabinet is 34-1/2 in, which includes the 4 in toe kick. The toe kick is built into the cabinet sides, so there is no separate base to build. Wall cabinets are usually 30, 36 or 42 in.</p>
+    <h3>What are standard cabinet sizes?</h3><p>Base cabinets are 34-1/2 in tall (36 in with the countertop) and 24 in deep. Wall cabinets are 12 in deep and 30, 36 or 42 in tall. Tall cabinets are 24 in deep and 84, 90 or 96 in tall. Widths go up in 3 in steps, from 9 in to 36 in for most cabinets, and to 42 in for base cabinets in this calculator.</p>
     <h3>Frameless or face frame?</h3><p>Frameless is a plain plywood box with doors covering the front. It is easier and gives more room inside. Face frame adds a wood frame on the front, the traditional look, and hides small mistakes. Switch in Advanced.</p></div>
     <div><h3>Is 3/4 plywood really 3/4 inch?</h3><p>Usually not. Most measures 23/32 in. That small difference changes every shelf and bottom size, so the calculator uses the real thickness.</p>
-    <h3>How many sheets for a kitchen?</h3><p>A 10 ft run of base and wall cabinets with plywood doors needs about 6 to 9 sheets of 3/4 plywood plus 2 to 3 sheets of 1/4 for backs. Enter your cabinets for the exact count.</p></div>
+    <h3>How many sheets of plywood per cabinet?</h3><p>With plywood doors: a 30 in base cabinet fits on one 4×8 sheet of 3/4 plywood, and a 36 in base needs two. A 30 in wall cabinet uses about two thirds of a sheet. A 24 in wide, 84 in tall pantry needs three. Each also needs one sheet of 1/4 plywood for the back, which several cabinets can share.</p>
+    <h3>How many sheets for a kitchen?</h3><p>A 10 ft run of base and wall cabinets with plywood doors needs about 7 to 9 sheets of 3/4 plywood plus 3 to 4 sheets of 1/4 for backs. Enter your cabinets for the exact count.</p></div>
   </div>
 </div></section>
 
