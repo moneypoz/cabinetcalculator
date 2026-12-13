@@ -5,5 +5,5 @@ export default defineConfig({
   site: 'https://cabinetcalculator.com',
   trailingSlash: 'ignore',
   build: { inlineStylesheets: 'always' },
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: (page) => !page.includes('/404') })],
 });
