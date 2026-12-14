@@ -1,0 +1,206 @@
+---
+import Base from '../layouts/Base.astro';
+import core from '../lib/cabinet-core.js?raw';
+import kcore from '../lib/kitchen-core.js?raw';
+import { CHECKED, TIERS, DIY, SOURCES } from '../lib/prices.js';
+const url = 'https://cabinetcalculator.com/kitchen-cabinet-cost-calculator/';
+// FAQ answers: the numbers are the calculator's own results for the examples, checked by tests/cost.cjs
+const faq = [
+  ['How much do kitchen cabinets cost?', 'For a 10 × 10 ft kitchen (about 20 linear feet), stock cabinets cost $2,000 to $6,000 installed, semi-custom $3,000 to $13,000 and custom $10,000 to $24,000. RTA cabinets cost $1,200 to $4,400 before you put them together. Countertops, sink and appliances are extra.'],
+  ['How much do cabinets cost per linear foot?', 'Installed: stock $100 to $300, semi-custom $150 to $650, custom $500 to $1,200. Cabinets only: stock $50 to $100, RTA $60 to $220, semi-custom $75 to $400, custom $300 to $750.'],
+  ['Is it cheaper to build your own kitchen cabinets?', 'Cheaper than having cabinets installed, but not always cheaper than buying basic ones. For a 10 × 10 L-shaped kitchen with a fridge, range, sink base and dishwasher, the plywood and hardware for every base and wall cabinet cost about $1,300 to $2,100, with plywood doors. Basic stock cabinets cost $1,000 to $2,000 and RTA $1,200 to $4,400 before installing. Installed stock cabinets cost $2,000 to $6,000. Building your own gets you solid plywood boxes in exactly the sizes your wall needs, but takes many weekends and the tools.'],
+  ['What is a linear foot of cabinets?', 'One foot along the wall where cabinets go, measured once, even where there are base and wall cabinets. Appliance spaces are counted. A 10 × 10 ft L-shaped kitchen is about 20 linear feet.'],
+  ['How much does it cost to install kitchen cabinets?', 'Labor for stock cabinets is about $50 to $100 per linear foot, so $1,000 to $2,000 for a 10 × 10 kitchen. Semi-custom and custom cost more to install. The installed prices above include labor.'],
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Kitchen Cabinet Cost Calculator', applicationCategory: 'DesignApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, url, description: 'Estimate what kitchen cabinets cost: build them yourself, RTA, stock, semi-custom or custom, with ' + CHECKED + ' prices from dated sources.' },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+const data = `const PR=${JSON.stringify({ TIERS, DIY })};`;
+---
+<Base title="Kitchen Cabinet Cost Calculator (2026 Prices): DIY vs RTA vs Stock vs Custom" description="Free kitchen cabinet cost calculator. Enter your wall length to see what cabinets cost to build yourself, or to buy RTA, stock, semi-custom or custom, installed. 2026 prices with sources." path="/kitchen-cabinet-cost-calculator/" schema={schema}>
+<Fragment slot="nav"><a href="#calc">Cost calculator</a><a href="#how">How it works</a><a href="#sources">Sources</a><a href="#faq">Questions</a><a href="/kitchen-cabinet-calculator/">Plan your kitchen</a></Fragment>
+<style is:global>
+.fld{margin-top:12px}
+.g4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.ct td,.ct th{vertical-align:top}
+.ct td:first-child{font-weight:600;min-width:9em}
+.ct td:first-child small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.ct td.n small{display:block;color:var(--mut);font-size:12px;font-weight:400}
+.ct tr.me td{background:color-mix(in srgb,var(--acc) 8%,var(--pan))}
+.ct b{font-variant-numeric:tabular-nums}
+.bar{position:relative;height:8px;border-radius:4px;background:var(--sheet);margin-top:6px;min-width:80px}
+.bar i{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--plye)}
+.ct tr.me .bar i{background:var(--acc)}
+.big{font:700 clamp(28px,4vw,38px)/1.05 "Barlow Semi Condensed",sans-serif;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.sum{display:grid;gap:12px}
+@media(min-width:620px){.sum{grid-template-columns:1fr 1fr}}
+.sum>div{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg)}
+.sum p{margin:0;font-size:14px;color:var(--mut)}
+.src li{margin-bottom:8px}
+@media(max-width:600px){.ct thead{display:none}.ct tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;border-bottom:1px solid var(--line);padding:8px 4px}.ct td{border:0;padding:0}.ct td:first-child{grid-column:1/-1;margin-bottom:4px}.ct td.n{text-align:left}.ct td.n::before{content:attr(data-l);display:block;font-size:12px;color:var(--mut)}}
+.src a{color:var(--acc)}
+</style>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+<h1>Kitchen Cabinet Cost Calculator</h1>
+<p class="lede">See what new kitchen cabinets cost: built yourself, RTA, stock, semi-custom or custom. Prices checked {CHECKED}, with sources below.</p>
+</div></header>
+
+<main class="band" id="calc"><div class="wrap">
+<div class="tool">
+<aside class="pan" aria-label="Your kitchen">
+  <label for="ft">Feet of wall with cabinets</label>
+  <input type="number" id="ft" value="20" min="1" max="200" step="any" inputmode="decimal">
+  <p class="hint">Add up each wall that gets cabinets. Include the fridge, range and dishwasher spaces. A 10 × 10 ft L-shaped kitchen is 20 ft.</p>
+  <div class="fld"><label for="shape">Kitchen shape</label><select id="shape"><option value="0">One wall</option><option value="1" selected>L-shaped (1 corner)</option><option value="2">U-shaped (2 corners)</option></select></div>
+  <details class="det fld" id="opts"><summary>Options</summary><div>
+  <p class="hint" style="margin-top:0">These change the build-it-yourself cost. Buying prices are per foot, so only the length changes them.</p>
+  <div class="g4">
+    <div><label for="fridge">Fridge space</label><select id="fridge"><option value="0">None</option><option value="30">30 in</option><option value="33">33 in</option><option value="36" selected>36 in</option></select></div>
+    <div><label for="range">Range</label><select id="range"><option value="0">None</option><option value="30" selected>30 in</option><option value="36">36 in</option></select></div>
+    <div><label for="sink">Sink base</label><select id="sink"><option value="0">None</option><option value="24">24 in</option><option value="27">27 in</option><option value="30">30 in</option><option value="33">33 in</option><option value="36" selected>36 in</option></select></div>
+    <div><label for="dw">Dishwasher</label><select id="dw"><option value="0">None</option><option value="18">18 in</option><option value="24" selected>24 in</option></select></div>
+  </div>
+  <div class="g4 fld">
+    <div><label for="uh">Wall cabinets</label><select id="uh"><option value="0">None</option><option value="30" selected>30 in tall</option><option value="36">36 in tall</option><option value="42">42 in tall</option></select></div>
+    <div><label for="slide">Drawer slides</label><select id="slide"><option value="side" selected>Side-mount</option><option value="under">Undermount</option></select></div>
+  </div>
+  <p class="hint">The buying prices are for typical kitchens, which have wall cabinets too. With none, expect to pay less.</p>
+  </div></details>
+  <p class="hint fld">Want exact cabinet sizes and a cut list? Use the <a href="/kitchen-cabinet-calculator/" id="planlink" style="color:var(--acc)">kitchen cabinet calculator</a>.</p>
+</aside>
+
+<section class="right" aria-label="Results">
+  <div id="warn" hidden></div>
+  <div class="pan">
+    <h2>What your cabinets cost</h2>
+    <div class="sum">
+      <div><p>Build them yourself, materials</p><div class="big" id="s-diy"></div><p id="s-diy2"></p></div>
+      <div><p>Stock cabinets, installed</p><div class="big" id="s-stock"></div><p id="s-stock2"></p></div>
+    </div>
+    <!-- slot: lead form or "get quotes" button goes here later -->
+  </div>
+  <div class="pan">
+    <h2>Compare every option</h2>
+    <div class="scroll"><table class="ct" id="ct"><thead><tr><th>Option</th><th class="n">Cabinets only</th><th class="n">Installed</th></tr></thead><tbody></tbody></table></div>
+    <p class="small" style="margin:8px 0 0" id="lfnote"></p>
+    <!-- slot: affiliate links per row (RTA seller, plywood, hardware) go in the table rows later -->
+  </div>
+  <details class="det" id="det">
+    <summary>Show build-it-yourself shopping list</summary>
+    <div class="pan">
+      <h2>Shopping list with prices</h2>
+      <div class="scroll"><table id="dl"><thead><tr><th class="n">Qty</th><th>Item</th><th class="n">Each</th><th class="n">Total</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+      <p class="small" style="margin:8px 0 0" id="dnote"></p>
+    </div>
+  </details>
+</section>
+</div>
+</div></main>
+
+<section class="band" id="how" style="padding-top:0"><div class="wrap cols">
+<div>
+  <h2>How the cost is worked out</h2>
+  <ul class="f">
+    <li><b>Buying:</b> your feet of wall times each option's price per linear foot from the cost guides below. Installed prices include labor. RTA installed adds the labor for stock cabinets. Totals are rounded to the nearest $100.</li>
+    <li><b>Building:</b> the calculator lays out your kitchen the same way as the <a href="/kitchen-cabinet-calculator/" style="color:var(--acc)">kitchen cabinet calculator</a>: base cabinets with a drawer over the doors, a sink base, wall cabinets above, plywood doors and drawer fronts. For each corner it takes 2 ft off, because the second wall starts in front of the first wall's base cabinets. It counts the sheets of plywood from a real cutting layout, plus spare for mistakes, then every hinge, slide, pull and foot of edge banding. The low price uses the cheaper store prices, the high one the dearer ones.</li>
+    <li><b>Not included:</b> countertops, sink, appliances, paint or finish, tools, delivery, tax, removing old cabinets, and corner cabinets (lazy Susan or blind corner).</li>
+  </ul>
+</div>
+<div>
+  <h2>Which option is right for you?</h2>
+  <ul class="f">
+    <li><b>Build them yourself</b> if you have a table saw or track saw, a drill and some weekends. It costs about the same as basic stock cabinets, far less than installed ones, and every cabinet fits your wall exactly.</li>
+    <li><b>RTA</b> if you want the lowest price for a finished look and can follow instructions. Allow 30 to 45 minutes per cabinet to put them together.</li>
+    <li><b>Stock</b> if you want it done fast. Home centers keep common sizes ready to take home.</li>
+    <li><b>Semi-custom or custom</b> for odd sizes, special finishes, or a kitchen you will keep for decades.</li>
+  </ul>
+</div>
+</div></section>
+
+<section class="band" id="sources" style="padding-top:0"><div class="wrap prose">
+  <h2>Sources</h2>
+  <p>Prices change by region and month. We check these sources and update the page. Last checked: {CHECKED}.</p>
+  <ol class="src">
+    {SOURCES.map(s => <li><a href={s.url} rel="nofollow noopener" target="_blank">{s.name}</a>, {s.date}. {s.used}</li>)}
+  </ol>
+</div></section>
+
+<section class="band" id="faq" style="padding-top:0"><div class="wrap">
+  <h2>Common questions</h2>
+  <div class="cols">
+    <div>{faq.slice(0, 3).map(([q, a]) => <><h3>{q}</h3><p class="faq-a">{a}</p></>)}</div>
+    <div>{faq.slice(3).map(([q, a]) => <><h3>{q}</h3><p class="faq-a">{a}</p></>)}</div>
+  </div>
+</div></section>
+
+<script is:inline set:html={core + '\n' + kcore + '\n' + data}></script>
+<script is:inline>
+{
+const $=s=>document.querySelector(s);
+const usd=x=>'$'+Math.round(x).toLocaleString('en-US');
+// round to the nearest $100 (nearest $10 under $1,000): ranges, not false precision
+const rnd=x=>{const s=x<1000?10:100;return Math.round(x/s)*s};
+const rng=([a,b])=>{const x=rnd(a),y=rnd(b);return x===y?usd(x):usd(x)+' to '+usd(y)};
+const each=([a,b])=>{const f=x=>'$'+(Number.isInteger(x)?x:x.toFixed(2));return a===b?f(a):f(a)+' to '+f(b)};
+
+// o: ft = feet of wall with cabinets, shape = corners (0, 1, 2), appliances in inches, uh = wall cabinet height, slide
+function cost(o){
+  const lf=o.ft,len=Math.max(0,o.ft*12-24*o.shape);
+  const tiers=PR.TIERS.map(t=>{const cab=t.cab.map(v=>v*lf),inst=t.inst?t.inst.map(v=>v*lf):t.cab.map((v,i)=>(v+t.labor[i])*lf);return{...t,cabT:cab,instT:inst}});
+  // build it yourself: lay out one straight run (corners taken off) and price the job's shopping list
+  const k={len,fridge:o.fridge,range:o.range,sink:o.sink,dw:o.dw,lw:true,rw:true,uh:o.uh,win:false,style:'fl',fronts:1,slide:o.slide};
+  const fixed=o.fridge+o.range+o.sink+o.dw+2*MINF,fits=fixed<=len+1e-9;
+  const items=suggest(k),j=job(k,items),D=PR.DIY,lines=[];
+  const add=(q,name,p,note)=>{if(q>0)lines.push({q,name,p,t:[q*p[0],q*p[1]],note})};
+  const pl=(n,a,b)=>n===1?a:b;
+  j.SG.forEach(g=>add(g.b,`${pl(g.b,'sheet','sheets')} of ${g.buy}, 4×8 ft`,D[g.key==='dbox'&&o.slide==='under'?'dbox58':g.key]));
+  add(j.hw.h,'soft-close hinges',D.hinge);
+  const pairs=Object.values(j.hw.slides).reduce((a,b)=>a+b,0);
+  add(pairs,`${pl(pairs,'pair','pairs')} of ${o.slide==='under'?'undermount':'side-mount'} drawer slides`,D[o.slide==='under'?'under':'side']);
+  add(j.hw.pulls,pl(j.hw.pulls,'pull','pulls'),D.pull);
+  const bft=Math.ceil(j.band/12*(1+j.S.extra/100)),rolls=Math.ceil(bft/D.bandRoll);
+  add(rolls,`${pl(rolls,'roll','rolls')} of edge banding, ${D.bandRoll} ft (you need ${bft} ft)`,D.band);
+  add(j.cabs.length,'cabinets’ worth of screws, glue and shelf pins',D.misc,'estimate');
+  const diy=lines.reduce((s,l)=>[s[0]+l.t[0],s[1]+l.t[1]],[0,0]);
+  const nb=j.cabs.filter(c=>c.type==='base').length,nw=j.cabs.filter(c=>c.type==='wall').length;
+  return{lf,len,tiers,diy,lines,fits,nb,nw,j,items};
+}
+
+let st={};
+function read(){const n=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?Math.min(v,200):d};
+  st={ft:n('#ft',20),shape:+$('#shape').value,fridge:+$('#fridge').value,range:+$('#range').value,sink:+$('#sink').value,dw:+$('#dw').value,uh:+$('#uh').value,slide:$('#slide').value}}
+function calc(){
+  read();const C=cost(st),bad=[];
+  if(!C.fits)bad.push(`Your appliances need more wall than ${st.ft} ft${st.shape?' less the corners':''}. Add more feet, or set an appliance to None under Options. The build-it-yourself cost is left out until it fits.`);
+  $('#warn').innerHTML=bad.length?`<div class="warn">${bad.map(esc).join('<br>')}</div>`:'';$('#warn').hidden=!bad.length;
+  const stock=C.tiers.find(t=>t.k==='stock');
+  $('#s-diy').textContent=C.fits?rng(C.diy):'–';
+  $('#s-diy2').textContent=C.fits?`Plywood and hardware for ${C.nb} base and ${C.nw} wall ${pl2(C.nw)}. Tools not included.`:'';
+  $('#s-stock').textContent=rng(stock.instT);
+  $('#s-stock2').textContent=`${st.ft} linear ft at ${usd(stock.inst[0])} to ${usd(stock.inst[1])} a foot.`;
+  // table: every option on the same scale, bar = installed range
+  const rows=[{k:'diy',name:'Build them yourself',note:'Plywood and hardware. Your labor.',cabT:C.fits?C.diy:null,instT:C.fits?C.diy:null,own:1},...C.tiers];
+  const max=Math.max(...rows.filter(r=>r.instT).map(r=>r.instT[1]));
+  $('#ct tbody').innerHTML=rows.map(r=>{const per=r.own?'':`<small>${usd(r.cab[0])} to ${usd(r.cab[1])} a ft</small>`,
+    iper=r.own?'<small>you install</small>':`<small>${(r.inst||r.cab.map((v,i)=>v+r.labor[i])).map(usd).join(' to ')} a ft</small>`,
+    bar=r.instT?`<div class="bar" aria-hidden="true"><i style="left:${(r.instT[0]/max*100).toFixed(1)}%;width:${Math.max(1,(r.instT[1]-r.instT[0])/max*100).toFixed(1)}%"></i></div>`:'';
+    return `<tr${r.own?' class="me"':''} data-k="${r.k}"><td>${esc(r.name)}<small>${esc(r.note)}</small></td><td class="n" data-l="Cabinets only"><b>${r.cabT?rng(r.cabT):'–'}</b>${per}</td><td class="n" data-l="Installed"><b>${r.instT?rng(r.instT):'–'}</b>${iper}${bar}</td></tr>`}).join('');
+  $('#lfnote').textContent=`Based on ${st.ft} linear ft. Ranges are wide because quality, brand and region vary. Countertops, appliances and finish are extra.`;
+  // shopping list
+  $('#dl tbody').innerHTML=C.fits?C.lines.map(l=>`<tr><td class="n">${l.q}</td><td>${esc(l.name)}${l.note?` <span class="small">(${l.note})</span>`:''}</td><td class="n">${each(l.p)}</td><td class="n">${l.t[0]===l.t[1]?usd(l.t[0]):usd(l.t[0])+' to '+usd(l.t[1])}</td></tr>`).join(''):'';
+  $('#dl tfoot').innerHTML=C.fits?`<tr><th colspan="3">Total</th><th class="n">${usd(C.diy[0])} to ${usd(C.diy[1])}</th></tr>`:'';
+  $('#dnote').textContent=C.fits?`For ${C.nb} base cabinets (drawer over doors, sink base with a false front) and ${C.nw} wall ${pl2(C.nw)} on ${fr(C.len/12)} ft of straight run, frameless, 3/4 plywood boxes with 1/4 backs, plywood doors and drawer fronts. The sheet count comes from the same cutting layout as the kitchen cabinet calculator. Exact sizes and cut list: kitchen cabinet calculator.`:'';
+  $('#planlink').href=`/kitchen-cabinet-calculator/`;
+  return C;
+}
+const pl2=n=>n===1?'cabinet':'cabinets';
+// open with the planner's kitchen when it links here
+const q=new URLSearchParams(location.search);
+[['ft','#ft'],['shape','#shape'],['fridge','#fridge'],['range','#range'],['sink','#sink'],['dw','#dw'],['uh','#uh'],['slide','#slide']].forEach(([k,s])=>{const v=q.get(k);if(v===null)return;const el=$(s);
+  if(el.tagName==='SELECT'){if([...el.options].some(o=>o.value===v)){el.value=v;if(k!=='shape')$('#opts').open=true}}else if(isFinite(parseFloat(v)))el.value=v});
+['#ft','#shape','#fridge','#range','#sink','#dw','#uh','#slide'].forEach(s=>$(s).addEventListener('input',calc));
+/*hook*/calc();
+}
+</script>
+</Base>
