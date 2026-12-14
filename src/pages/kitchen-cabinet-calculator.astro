@@ -43,7 +43,7 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
     <div><label for="ft" class="hint" style="margin:0">Feet</label><input type="number" id="ft" value="14" min="0" step="1" inputmode="numeric"></div>
     <div><label for="in" class="hint" style="margin:0">Inches</label><input type="number" id="in" value="0" min="0" step="0.125" inputmode="decimal"></div>
   </div>
-  <p class="hint">Measure one straight wall, corner to corner, at countertop height (36 in up). For an L-shaped kitchen, do each wall on its own.</p>
+  <p class="hint">Measure one straight wall, corner to corner, at countertop height (36 in up). For an L-shaped kitchen, do each wall on its own, but measure the second wall from the front of the first wall's base cabinets (24 in out from the corner), not from the corner. Otherwise the two runs overlap in the corner.</p>
 
   <div class="g4 fld">
     <div><label for="fridge">Fridge space</label><select id="fridge"><option value="0">None</option><option value="30">30 in</option><option value="33">33 in</option><option value="36" selected>36 in</option></select></div>
@@ -53,7 +53,7 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
   </div>
   <label class="chk"><input type="checkbox" id="lw" checked> Left end touches a wall</label>
   <label class="chk"><input type="checkbox" id="rw" checked> Right end touches a wall</label>
-  <p class="hint">A filler strip of at least 1-1/2 in goes at each wall end so doors can open without hitting the wall.</p>
+  <p class="hint">A filler strip of at least 1-1/2 in goes at each wall end so doors can open without hitting the wall. A fridge against a wall usually needs a gap too, so its door opens wide enough to pull the drawers out. Check its install guide and add that gap to the fridge space.</p>
   <label class="chk" id="winl"><input type="checkbox" id="win"> Window over the sink (no wall cabinet there)</label>
   <div class="fld"><label for="uh">Wall cabinets</label><select id="uh"><option value="0">None</option><option value="30" selected>30 in tall</option><option value="36">36 in tall</option><option value="42">42 in tall</option></select><p class="hint">Hung 18 in above the countertop. On an 8 ft ceiling, 30 in leaves a 12 in gap above, 42 in goes to the ceiling.</p></div>
   <div class="fld"><span class="lab">Cabinet style</span><div class="seg" role="group" aria-label="Cabinet style" style="margin-top:3px"><button type="button" id="st-fl" aria-pressed="true">Frameless</button><button type="button" id="st-ff" aria-pressed="false">Face frame</button></div></div>
@@ -107,7 +107,7 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
     <li>The space left over is filled with base cabinets in 3 in steps, 9 to 36 in wide, as even as possible. Cabinets go between the range and sink first, then beside the fridge, then at the end.</li>
     <li>What can't be filled in 3 in steps becomes fillers at the wall ends, at least 1-1/2 in each.</li>
     <li>Wall cabinets sit above each base cabinet, the sink and the dishwasher, the same width, 18 in above the countertop. There is none over the range, to leave room for a hood, and none over the sink if you tick the window box. Over the fridge goes a short cabinet: 12 in with 30 in wall cabinets, 18 in with 36 in, 24 in with 42 in. That leaves 72 in above the floor, room for most fridges up to 71 in tall. Check your fridge's height and the air gap its manual asks for.</li>
-    <li>Base cabinets are 34-1/2 in tall with a built-in 4 in toe kick and 24 in deep. Wall cabinets are 12 in deep. Sink bases have no shelf.</li>
+    <li>Base cabinets are 34-1/2 in tall with a built-in 4 in toe kick and 24 in deep. Wall cabinets are 12 in deep. Sink bases have no shelf, and you cut holes in the back for the pipes.</li>
   </ul>
 </div>
 <div>
@@ -125,7 +125,7 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
     <h3>What size sink base do I need?</h3><p>36 in is most common and fits a double bowl sink. 30 or 33 in fits most single bowl sinks. Check the sink's minimum cabinet size on its spec sheet.</p></div>
     <div><h3>How much space for a dishwasher and fridge?</h3><p>A standard dishwasher needs a 24 in opening, a compact one 18 in. Most full-size fridges need a 36 in space. Check your appliance's install guide for the exact opening.</p>
     <h3>What is a filler?</h3><p>A strip that fills the gap between the last cabinet and the wall. It lets doors open without hitting the wall and takes up small differences in the wall length.</p>
-    <h3>How many sheets of plywood for a kitchen?</h3><p>The default 14 ft wall here, with fridge, range, sink and dishwasher, base and 30 in wall cabinets, needs 6 sheets of 3/4 plywood and 2 sheets of 1/4 for backs, with plywood doors. Your count shows above as you change the layout.</p></div>
+    <h3>How many sheets of plywood for a kitchen?</h3><p>The default 14 ft wall here, with fridge, range, sink and dishwasher, base and 30 in wall cabinets, needs 7 sheets of 3/4 plywood and 2 sheets of 1/4 for backs, with plywood doors. Your count shows above as you change the layout.</p></div>
   </div>
 </div></section>
 
@@ -192,6 +192,8 @@ function job(o,items){
   const addP=(p,q)=>{const L=lab(id++),tq=p.q*q;rows.push({id:L,name:p.name+(p.m==='back'?' ('+fr(S.bt)+' in)':p.m==='ff'?' (1×2)':'')+(p.note?' ('+p.note+')':''),q:tq,l:p.l,w:p.w});
     band+=p.band*tq;for(let j=0;j<tq;j++){if(p.m==='ff')ff.push(p.l);else pcs.push({...p,id:L})}};
   G.forEach(c=>{const r=parts(c,S);
+    // sink bases: plumbing comes through the back
+    if(c.role==='Sink base')r.P.forEach(p=>{if(p.name==='Back')p.note='cut holes for the pipes after you mark them'});
     rows.push({grp:`${c.no}. ${c.role}, ${fr(c.w)} wide × ${fr(c.h)} high × ${fr(c.d)} deep${c.n>1?' (make '+c.n+')':''}`});
     r.P.forEach(p=>addP(p,c.n));hw.h+=r.hw.h*c.n;hw.pins+=r.hw.pins*c.n;hw.pulls+=r.hw.pulls*c.n});
   if(fp.length){rows.push({grp:'Fillers'});const m=new Map();fp.forEach(p=>{const k=p.name+p.l+'|'+p.w;if(m.has(k))m.get(k).q++;else m.set(k,{...p})});[...m.values()].forEach(p=>addP(p,1))}

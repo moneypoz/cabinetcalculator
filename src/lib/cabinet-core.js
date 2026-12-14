@@ -10,26 +10,49 @@ const notch=S=>S.style==='ff'?2.25:3;
 const MM=25.4,dens=S=>S.mdf?1.9:Math.abs(S.t-0.708661)<1e-6?1.6:1.33;
 const hinges=(h,w,S)=>{const byH=h<=900/MM+1e-9?2:h<=1600/MM+1e-9?3:h<=2000/MM+1e-9?4:5,kg=h*w/144*S.t*dens(S),byW=kg<=6?2:kg<=12?3:kg<=17?4:5;return Math.max(byH,byW)+(w>600/MM+1e-9?1:0)};
 
+// standard base cabinet height: tall cabinet doors split here so their lines match the base cabinet doors beside them
+const BASE_H=34.5;
 function parts(c,S){
   const T=S.t,B=S.bt,FF=S.style==='ff',W=c.w;
   const toe=c.type==='wall'?0:S.toe,Hb=c.h-toe;
   const Dc=FF?c.d-0.75:c.d,dp=Dc-B,iw=W-2*T,P=[],N=notch(S);
   const add=(name,l,w,m,q,band,rot,note)=>{if(q>0)P.push({name,l,w,m,q,band:band||0,rot:!!rot,note})};
+  const j=(...a)=>a.filter(Boolean).join('; ');
+  const bf=FF?'':'band front edge';
+  // face frame: raise the cabinet floor so it is flush with the top of the frame's bottom rail (no lip to lift things over)
+  const lift=FF?1.5-T:0;
+  const tall=c.type==='tall',split=tall&&Hb-(BASE_H-toe)>=12;
   // built-in toe kick: sides run full height with a notch at the front bottom, bottom sits on top of the notch
-  add('Side',c.h,dp,'case',2,FF?0:Hb,0,toe?`cut ${fr(toe)} × ${fr(N)} notch at front bottom`:'');
-  add('Bottom',iw,dp,'case',1,FF?0:iw);
-  if(c.type==='base')add('Top strip',iw,4,'case',2,0,1);
-  else add('Top',iw,dp,'case',1,FF?0:iw);
-  if(c.type==='tall')add('Fixed shelf',iw,dp,'case',1,FF?0:iw);
-  add('Shelf',iw-1/16,dp-1,'case',c.s,iw-1/16);
+  add('Side',c.h,dp,'case',2,FF?0:Hb,0,j(toe?`cut ${fr(toe)} × ${fr(N)} notch at front bottom`:'',FF?'':toe?'band front edge above the notch':'band front edge'));
+  add('Bottom',iw,dp,'case',1,FF?0:iw,0,j(bf,FF?`top face flush with the top of the frame's bottom rail, ${fr(lift)} in up from ${toe?'the notch':'the bottom of the sides'}`:''));
+  // base: front strip lies flat; the back strip stands on edge against the back so you can screw through it into the wall studs
+  if(c.type==='base')add('Top strip',iw,4,'case',2,0,1,'front one flat; back one on edge against the back, screw it to the wall studs');
+  else add('Top',iw,dp,'case',1,FF?0:iw,0,bf);
+  // wall and tall cabinets hang from 3/4 rails inside the back: a 1/4 back alone is too thin to hold screws into the wall
+  if(c.type!=='base')add('Hanging rail',iw,4,'case',c.type==='wall'&&c.h>=20?2:1,0,1,c.type==='wall'&&c.h>=20?'inside the back, one under the top and one on the bottom; screw through them into the wall studs':'inside the back, under the top; screw through it into the wall studs');
+  if(tall)add('Fixed shelf',iw,dp,'case',1,FF?0:iw,0,j(bf,split?`top face ${fr(BASE_H)} in above the floor, level with the base cabinets`:''));
+  const sl=iw-1/16;
+  // shelves over 32 in sag over time: a hardwood strip on the front edge stiffens them (it replaces the banding)
+  add('Shelf',sl,dp-1,'case',c.s,sl>32?0:sl,0,sl>32?'over 32 in long: glue a 3/4 × 1-1/2 hardwood strip on the front edge instead of banding, so it does not sag':'band front edge');
   if(toe)add('Toe kick',iw,toe,'case',1,0);
   add('Back',Hb,W,'back',1,0,1);
-  if(FF){add('Face frame stile',Hb,1.5,'ff',2);add('Face frame rail',W-3,1.5,'ff',c.type==='tall'?3:2)}
-  const n=W>24?2:1,rows=c.type==='tall'?2:1;let dw,dh;
-  if(FF){const ow=W-3,oh=c.type==='tall'?(Hb-4.5)/2:Hb-3;dw=n===1?ow+1:(ow+1-1/8)/2;dh=oh+1}
-  else{dw=n===1?W-1/8:(W-1/4)/2;dh=rows===1?Hb-1/8:(Hb-1/4)/2}
-  if(S.doors)add('Door',dh,dw,'case',n*rows,2*(dw+dh));
-  return{P,hw:{h:n*rows*hinges(dh,dw,S),pins:4*c.s,pulls:n*rows}};
+  if(FF){add('Face frame stile',Hb,1.5,'ff',2);add('Face frame rail',W-3,1.5,'ff',tall?3:2)}
+  const n=W>24?2:1;
+  // door rows, bottom to top: height and how far the door's bottom edge is above the floor
+  let dw,rows;
+  if(FF){const ow=W-3;dw=n===1?ow+1:(ow+1-1/8)/2;
+    if(!tall)rows=[{h:Hb-3+1,y:toe+1}];
+    else if(split)rows=[{h:BASE_H-toe-3+1,y:toe+1},{h:c.h-1.5-BASE_H+1,y:BASE_H-0.5}];
+    else{const oh=(Hb-4.5)/2;rows=[{h:oh+1,y:toe+1},{h:oh+1,y:toe+oh+3-0.5}]}}
+  else{dw=n===1?W-1/8:(W-1/4)/2;
+    if(!tall)rows=[{h:Hb-1/8,y:toe+1/16}];
+    else if(split)rows=[{h:BASE_H-toe-1/8,y:toe+1/16},{h:Hb-(BASE_H-toe)-1/8,y:BASE_H+1/16}];
+    else{const h=(Hb-1/4)/2;rows=[{h,y:toe+1/16},{h,y:toe+1/16+h+1/8}]}}
+  // fixed shelf top face (tall cabinets), for the drawing
+  const mid=!tall?null:split?BASE_H:FF?toe+(Hb-4.5)/2+3:toe+Hb/2+T/2;
+  if(S.doors){if(rows.length===2&&rows[0].h!==rows[1].h){add('Door',rows[0].h,dw,'case',n,2*(dw+rows[0].h),0,'band all 4 edges');add('Upper door',rows[1].h,dw,'case',n,2*(dw+rows[1].h),0,'band all 4 edges')}
+    else add('Door',rows[0].h,dw,'case',n*rows.length,2*(dw+rows[0].h),0,'band all 4 edges')}
+  return{P,rows,dw,n,mid,lift,hw:{h:rows.reduce((t,r)=>t+n*hinges(r.h,dw,S),0),pins:4*c.s,pulls:n*rows.length}};
 }
 
 function pack(pcs,SL,SW,k,grain){

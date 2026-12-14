@@ -17,9 +17,15 @@ for(let it=0;it<3000;it++){
   const {P}=parts(c,S),g=n=>P.find(p=>p.name===n),T=S.t,toe=type==='wall'?0:S.toe,iw=c.w-2*T,dp=(S.style==='ff'?c.d-.75:c.d)-S.bt;
   const ex=(n,l,w,q)=>{const p=g(n);if(!p||!near(p.l,l)||!near(p.w,w)||(q&&p.q!==q)){errs++;console.log('ERR',n,c,S.style,S.toe,p)}};
   ex('Side',c.h,dp,2);ex('Bottom',iw,dp,1);ex('Back',c.h-toe,c.w,1);
-  if(toe){ex('Toe kick',iw,toe,1);const N=S.style==='ff'?2.25:3;if(!g('Side').note.includes(fr(N))){errs++;console.log('notch note',g('Side').note)}}else if(g('Toe kick')||g('Side').note){errs++;console.log('toe0 has kick')}
+  if(toe){ex('Toe kick',iw,toe,1);const N=S.style==='ff'?2.25:3;if(!g('Side').note.includes(fr(N))){errs++;console.log('notch note',g('Side').note)}}else if(g('Toe kick')||/notch/.test(g('Side').note||'')){errs++;console.log('toe0 has kick')}
   // inside height check: box opening = h - toe - 2T must equal back - 2T
-  if(S.style==='fl'&&g('Door')){const rows=type==='tall'?2:1;if(!near(g('Door').l*rows+(rows-1)/8,c.h-toe-1/8)){errs++;console.log('door h',c,g('Door'))}}
+  if(S.style==='fl'&&g('Door')){const up=g('Upper door'),rows=type==='tall'?2:1,sum=up?g('Door').l+up.l+1/8:g('Door').l*rows+(rows-1)/8;if(!near(sum,c.h-toe-1/8)){errs++;console.log('door h',c,g('Door'))}
+    // tall: lower doors match a 34-1/2 in base cabinet's doors
+    if(type==='tall'&&up&&!near(g('Door').l,34.5-toe-1/8)){errs++;console.log('tall lower door',c,g('Door'))}}
+  // face frame tall: lower door matches a face frame base door, upper door spans from 34-1/2 to the top rail
+  if(S.style==='ff'&&type==='tall'&&g('Upper door')&&(!near(g('Door').l,34.5-toe-2)||!near(g('Upper door').l,c.h-35))){errs++;console.log('ff tall doors',c,g('Door'),g('Upper door'))}
+  // wall and tall cabinets get hanging rails, base cabinets none
+  {const hr=g('Hanging rail'),want=type==='base'?0:type==='wall'&&c.h>=20?2:1;if((hr?hr.q:0)!==want||(hr&&(!near(hr.l,iw)||hr.w!==4))){errs++;console.log('hanging rail',c,hr)}}
   // pack and verify geometry
   const pcs=[];P.forEach(p=>{for(let j=0;j<p.q;j++)if(p.m==='case')pcs.push({...p,id:p.name})});
   const r=pack(pcs,S.SL,S.SW,S.k,S.grain);nc++;ns+=r.sheets.length;
