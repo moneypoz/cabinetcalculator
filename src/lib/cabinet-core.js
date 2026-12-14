@@ -2,10 +2,13 @@
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function fr(x){if(!isFinite(x))return'–';const n=Math.round(x*16);let w=Math.floor(n/16),r=n-w*16;if(!r)return String(w);let d=16;while(r%2===0){r/=2;d/=2}return (w?w+' ':'')+r+'/'+d}
 const tName=t=>({0.71875:'3/4 plywood',0.6875:'3/4 plywood',0.75:'3/4 MDF',0.708661:'18 mm Baltic birch',0.59375:'5/8 plywood',0.46875:'1/2 plywood'}[t]||t.toFixed(3)+' in plywood');
-// hinge count: the larger of the height chart (900/1600/2000 mm) and the door-weight rule (2 up to 6 kg, 3 up to 12 kg), +1 if wider than 600 mm
+// hinge count (Blum guidance): the larger of the height chart (2 up to 900 mm, 3 up to 1600, 4 up to 2000, else 5) and the
+// door-weight rule (2 up to 6 kg, 3 up to 12 kg, 4 up to 17 kg), +1 if wider than 600 mm. Weight = area x thickness x density:
+// plywood about 560 kg/m3, Baltic birch about 680, MDF about 800 (kg per sq ft per inch of thickness: 1.33, 1.6, 1.9).
 // toe kick sits 3 in back from the front of the box (or face frame)
 const notch=S=>S.style==='ff'?2.25:3;
-const hinges=(h,w,S)=>{const byH=h<=35.5?2:h<=63?3:h<=79?4:5,kg=h*w/144*S.t*(S.mdf?1.9:1.33),byW=kg<=6?2:kg<=12?3:kg<=17?4:5;return Math.max(byH,byW)+(w>23.6?1:0)};
+const MM=25.4,dens=S=>S.mdf?1.9:Math.abs(S.t-0.708661)<1e-6?1.6:1.33;
+const hinges=(h,w,S)=>{const byH=h<=900/MM+1e-9?2:h<=1600/MM+1e-9?3:h<=2000/MM+1e-9?4:5,kg=h*w/144*S.t*dens(S),byW=kg<=6?2:kg<=12?3:kg<=17?4:5;return Math.max(byH,byW)+(w>600/MM+1e-9?1:0)};
 
 function parts(c,S){
   const T=S.t,B=S.bt,FF=S.style==='ff',W=c.w;

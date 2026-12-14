@@ -106,7 +106,7 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
     <li>Appliances go in this order: fridge at the left end, then the range, then the sink base with the dishwasher on its right. Move them in the list to match your kitchen.</li>
     <li>The space left over is filled with base cabinets in 3 in steps, 9 to 36 in wide, as even as possible. Cabinets go between the range and sink first, then beside the fridge, then at the end.</li>
     <li>What can't be filled in 3 in steps becomes fillers at the wall ends, at least 1-1/2 in each.</li>
-    <li>Wall cabinets sit above each base cabinet, the sink and the dishwasher, the same width, 18 in above the countertop. There is none over the range, to leave room for a hood, and none over the sink if you tick the window box. Over the fridge goes a short cabinet: 15 in with 30 in wall cabinets, 18 in with 36 in, 24 in with 42 in.</li>
+    <li>Wall cabinets sit above each base cabinet, the sink and the dishwasher, the same width, 18 in above the countertop. There is none over the range, to leave room for a hood, and none over the sink if you tick the window box. Over the fridge goes a short cabinet: 12 in with 30 in wall cabinets, 18 in with 36 in, 24 in with 42 in. That leaves 72 in above the floor, room for most fridges up to 71 in tall. Check your fridge's height and the air gap its manual asks for.</li>
     <li>Base cabinets are 34-1/2 in tall with a built-in 4 in toe kick and 24 in deep. Wall cabinets are 12 in deep. Sink bases have no shelf.</li>
   </ul>
 </div>
@@ -136,7 +136,8 @@ const $=s=>document.querySelector(s);
 const DEFS={t:0.71875,bt:0.21875,mdf:false,SL:96,SW:48,k:0.125,toe:4,extra:10,doors:true,grain:true,style:'fl'};
 const BW=[9,12,15,18,21,24,27,30,33,36],MINF=1.5,BASEH=34.5,UPY=54;
 const NM={fridge:'Fridge',range:'Range',sink:'Sink base',dw:'Dishwasher',base:'Base cabinet'};
-const OVERF={30:15,36:18,42:24},WSH={30:2,36:2,42:3};
+// over-fridge cabinet height: leaves 72 in under it, so fridges up to about 71 in tall fit with air space above
+const OVERF={30:12,36:18,42:24},WSH={30:2,36:2,42:3};
 let st={len:168,fridge:36,range:30,sink:36,dw:24,lw:true,rw:true,uh:30,win:false,style:'fl'},items=[];
 
 // split u steps of 3 in into the fewest cabinets of 9 to 36 in, as even as possible
@@ -217,7 +218,13 @@ function calc(){
   if(apw+minf>st.len+1e-9)bad.push(`Your appliances and fillers need ${ftin(apw+minf)}, but the wall is ${ftin(st.len)}. Pick a smaller appliance or set one to None above, or move one to another wall.`);
   else if(e.left<-1e-9)bad.push(`The layout is ${fr(-e.left)} in longer than the wall. Make a base cabinet smaller or remove one.`);
   else{[[st.lw,e.L,'left'],[st.rw,e.R,'right']].forEach(([w,v,s])=>{if(w&&items.length&&v<MINF-1e-9)bad.push(`The ${s} filler is only ${fr(v)} in. Doors may hit the wall. Make a cabinet 3 in smaller.`)});
-    const room=e.left-(st.lw?MINF:0)-(st.rw?MINF:0);if(room>=9-1e-9)bad.push(`There is ${fr(room)} in of unused space. Add a cabinet or make one wider.`)}
+    const room=e.left-(st.lw?MINF:0)-(st.rw?MINF:0);if(room>=9-1e-9)bad.push(`There is ${fr(room)} in of unused space. Add a cabinet or make one wider.`)
+    // counter next to the range (NKBA: at least 12 in on one side and 15 in on the other)
+    const run=(i,d)=>{let s=0;for(let j=i+d;j>=0&&j<items.length;j+=d){const k=items[j].k;if(k==='fridge'||k==='range')break;s+=items[j].w}return s};
+    items.forEach((t,i)=>{if(t.k!=='range')return;const a=run(i,-1),b=run(i,1);if(Math.min(a,b)<12-1e-9||Math.max(a,b)<15-1e-9)bad.push(`The range has ${fr(a)} in of counter on its left and ${fr(b)} in on its right. Kitchen planning guides (NKBA) ask for at least 12 in on one side and 15 in on the other, for safety. Move it or add a base cabinet.`)});
+    // a dishwasher at the end of the run has no cabinet side to hold the countertop
+    [0,items.length-1].forEach(i=>{if(items[i]&&items[i].k==='dw')bad.push('The dishwasher is at the end of the run. Add a finished end panel beside it to hold up the countertop (not in the cut list), or move it.')});
+  }
   [...new Map([...cs.over,...bs.over].map(p=>[p.id,p])).values()].forEach(p=>bad.push(`Part ${p.id} (${p.name.toLowerCase()}) is bigger than a 4×8 sheet.`));
   $('#warn').innerHTML=bad.length?`<div class="warn">${bad.map(esc).join('<br>')}</div>`:'';$('#warn').hidden=!bad.length;
   const pl=(n,a,b)=>n===1?a:b,sp=(n,b)=>b>n?`${n} needed + ${b-n} extra for mistakes`:(n?'Leftover covers mistakes':'');

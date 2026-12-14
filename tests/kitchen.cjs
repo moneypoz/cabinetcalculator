@@ -47,7 +47,7 @@ for(let it=0;it<1500;it++){
   // wall cabinets: same x and width as every base cabinet, sink, dishwasher and fridge; none over the range
   let x=e.L;const wall=j.cabs.filter(c=>c.type==='wall'),bc=j.cabs.filter(c=>c.type==='base');
   items.forEach(t=>{const wc=wall.find(c=>near(c.x,x)),b=bc.find(c=>near(c.x,x));
-    if(o.uh){if(t.k==='range'||(o.win&&t.k==='sink')?wc:!wc||wc.w!==t.w)bad('wall cabinet over',t.k,o);if(wc&&wc.h!==(t.k==='fridge'?{30:15,36:18,42:24}[o.uh]:o.uh))bad('wall height',o,wc)}else if(wc)bad('wall cabinet with none chosen',o);
+    if(o.uh){if(t.k==='range'||(o.win&&t.k==='sink')?wc:!wc||wc.w!==t.w)bad('wall cabinet over',t.k,o);if(wc&&wc.h!==(t.k==='fridge'?{30:12,36:18,42:24}[o.uh]:o.uh))bad('wall height',o,wc)}else if(wc)bad('wall cabinet with none chosen',o);
     if((t.k==='base'||t.k==='sink')!==!!b||(b&&(b.w!==t.w||b.h!==34.5||b.d!==24||b.s!==(t.k==='sink'?0:1))))bad('base cabinet',t,b);x+=t.w});
   // cut list: every cabinet's parts equal the main calculator's, times how many
   const want2=new Map();const key=p=>[p.name.split(' (')[0],p.l.toFixed(6),p.w.toFixed(6)].join('|');
