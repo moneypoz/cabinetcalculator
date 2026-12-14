@@ -70,31 +70,33 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
 <section class="right" aria-label="Results">
   <div id="warn"></div>
   <div class="pan">
-    <div class="row"><h2 id="figt">Your cabinet</h2><div class="ctabs" id="ctabs"></div></div>
-    <div class="fig" id="fig"></div>
-    <p class="small" style="margin:6px 0 0">Drawn to scale. Letters match the cut list.</p>
+    <div class="row"><h2>What to buy</h2><div class="acts"><button type="button" class="btn ghost" id="print">Print</button><button type="button" class="btn ghost" id="copy">Copy</button><span id="msg" aria-live="polite"></span></div></div>
+    <p class="lead" id="sum"></p>
+    <ul class="buy" id="buy"></ul>
   </div>
-  <div class="duo">
+  <details class="det" id="det">
+    <summary>Show cut list and drawings</summary>
     <div class="pan">
-      <h2>What to buy</h2>
-      <ul class="buy" id="buy"></ul>
+      <div class="row"><h2 id="figt">Your cabinet</h2><div class="ctabs" id="ctabs"></div></div>
+      <div class="fig" id="fig"></div>
+      <p class="small" style="margin:6px 0 0">Drawn to scale. Letters match the cut list.</p>
+    </div>
+    <div class="pan">
+      <h2>Cut list</h2>
+      <div class="scroll"><table id="cl"><thead><tr><th>ID</th><th>Part</th><th class="n">Qty</th><th class="n">Length</th><th class="n">Width</th></tr></thead><tbody></tbody></table></div>
+      <p class="small" style="margin:8px 0 0">Inches, to the nearest 1/16. Length runs with the wood grain. Cut one part first and check it.</p>
     </div>
     <div class="pan" id="cut1">
       <h2>How to cut it</h2>
       <div id="sh1"></div>
       <a class="more-link" href="#diagrams" id="more">See every sheet</a>
     </div>
-  </div>
-  <div class="pan">
-    <div class="row"><h2>Cut list</h2><div class="acts"><button type="button" class="btn ghost" id="print">Print</button><button type="button" class="btn ghost" id="copy">Copy</button><span id="msg" aria-live="polite"></span></div></div>
-    <div class="scroll"><table id="cl"><thead><tr><th>ID</th><th>Part</th><th class="n">Qty</th><th class="n">Length</th><th class="n">Width</th></tr></thead><tbody></tbody></table></div>
-    <p class="small" style="margin:8px 0 0">Inches, to the nearest 1/16. Length runs with the wood grain. Cut one part first and check it.</p>
-  </div>
+  </details>
 </section>
 </div>
 </div></main>
 
-<section class="band" id="diagrams" style="padding-top:0"><div class="wrap">
+<section class="band" id="diagrams" style="padding-top:0" hidden><div class="wrap">
   <h2>Cutting diagram</h2>
   <p class="small" style="margin:0">Each box is a part, drawn to scale. The letter matches the ID in the cut list. Gaps are the saw blade.</p>
   <div class="sheets" id="sheets"></div>
@@ -178,7 +180,7 @@ const opt=(arr,v,f)=>arr.map(x=>`<option value="${x}"${x==v?' selected':''}>${f(
 function drawCabs(){
   const S=mode==='s';
   $('#cabs').innerHTML=cabs.map((c,i)=>{
-    const head=`<div class="cabh"><div><label for="ty${i}">${cabs.length>1?'Cabinet '+(i+1):'Cabinet type'}</label><select id="ty${i}" data-i="${i}" data-k="type">${opt(['base','base1','base3','base4','wall','tall'],kind(c),t=>NAME[t])}</select></div>
+    const head=`<div class="cabh"><div><label for="ty${i}">${cabs.length>1?'Cabinet '+(i+1):'Cabinet type'}</label><select id="ty${i}" data-i="${i}" data-k="type">${opt(S?['base','wall','tall']:['base','base1','base3','base4','wall','tall'],kind(c),t=>NAME[t])}</select></div>
      <div class="q"><label for="q${i}">How many</label><input type="number" id="q${i}" data-i="${i}" data-k="q" value="${c.q}" min="1" step="1" inputmode="numeric"></div>
      <button type="button" class="x" data-del="${i}" aria-label="Remove cabinet ${i+1}"${cabs.length<2?' disabled':''}>×</button></div>`;
     const K=kind(c);
@@ -232,6 +234,8 @@ function calc(){
     [Math.ceil(band/12*(1+S.extra/100)),'ft of edge banding','For the plywood edges you can see']
   ].filter(x=>x&&x[0]);
   lastBuy=items;
+  const nCab=cabs.reduce((t,c)=>t+Math.max(1,Math.round(c.q||1)),0),nPart=rows.filter(r=>!r.grp).reduce((t,r)=>t+r.q,0);
+  $('#sum').textContent=`${nCab} ${pl(nCab,'cabinet','cabinets')}, ${nPart} parts to cut. Open the cut list below for every size.`;
   $('#buy').innerHTML=items.map(([v,l,s])=>`<li><b>${v}</b><span>${esc(l)}${s?`<small>${esc(s)}</small>`:''}</span></li>`).join('');
   $('#warn').innerHTML=bad.length?`<div class="warn">${bad.map(esc).join('<br>')}</div>`:'';
   $('#warn').hidden=!bad.length;
@@ -307,7 +311,7 @@ function drawCab(){
       if(rw.kind==='door'){const hx=rw.n===1||k===0?1.6:rw.w-1.6,hc=hinges(rw.h,rw.w,S);for(let h=0;h<hc;h++){const hy=y+3+(rw.h-6)*h/(hc-1);out+=`<circle cx="${X(o3,x+hx)}" cy="${Y(hy)}" r="3.2" fill="var(--bg)" stroke="var(--ink)" stroke-width="1"/>`}}
       else if(rw.kind==='drawer')out+=`<path d="M${X(o3,x+rw.w/2-3)} ${Y(y+rw.h-2.2)}h${6*sc}" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>`}
       tag(o3,rw.kind==='drawer'?rw.w*0.2:rw.w/2,rw.y+rw.h/2,ids[nm(rw,r)])});
-    dimH(o3,0,G.rows[0].w,0,fr(G.rows[0].w)+'"');lbl(X(o3,dW/2),Y(c.h)-14,nF>1?`Fronts (${nF})`:'Door');
+    dimH(o3,0,G.rows[0].w,0,fr(G.rows[0].w)+'"');lbl(X(o3,dW/2),Y(c.h)-14,nF>1?`${G.rows.every(r=>r.kind==='door')?'Doors':'Fronts'} (${nF})`:'Door');
     if(!narrow){const xr=X(o3,dW)+16;G.rows.forEach(rw=>dimV(xr,rw.y,rw.y+rw.h,fr(rw.h)+'"'))}}
   out=`<svg viewBox="0 0 ${Wp} ${Hq}" role="img" aria-label="Scale drawing of the cabinet with parts lettered" font-family="Barlow,sans-serif" style="paint-order:stroke">${out}</svg>`;
   fig.innerHTML=out;
@@ -320,8 +324,9 @@ function setMode(m){
   mode=m;try{localStorage.setItem('cc-mode',m)}catch(e){}
   $('#m-s').setAttribute('aria-pressed',m==='s');$('#m-a').setAttribute('aria-pressed',m==='a');
   $('#adv').hidden=m==='s';
-  $('#mtxt').textContent=m==='s'?'Standard sizes. Good for a first build.':'Any size, materials, style and saw settings.';
-  if(m==='s')cabs=cabs.map(c=>({...c,d:DEF[kind(c)].d,s:DEF[kind(c)].s}));
+  $('#mtxt').textContent=m==='s'?'Standard sizes. Good for a first build. Drawers and other options are in Advanced.':'Any size, drawers, materials, style and saw settings.';
+  // Simple mode has no drawer cabinets: they turn back into plain base cabinets
+  if(m==='s')cabs=cabs.map(c=>({...c,dr:0,d:DEF[c.type].d,s:DEF[c.type].s}));
   drawCabs();calc();
 }
 const setStyle=s=>{style=s;$('#st-fl').setAttribute('aria-pressed',s==='fl');$('#st-ff').setAttribute('aria-pressed',s==='ff');
@@ -338,6 +343,14 @@ const say=t=>{$('#msg').textContent=t;setTimeout(()=>$('#msg').textContent='',30
 $('#print').addEventListener('click',()=>{try{window.print()}catch(e){say('Printing is blocked here. Use your browser menu.')}});
 $('#copy').addEventListener('click',async()=>{const txt=asText();
   try{await navigator.clipboard.writeText(txt);$('#msg').textContent='Copied'}catch(e){$('#msg').textContent='Copy is blocked here. Select the table instead.'}setTimeout(()=>$('#msg').textContent='',2500)});
+// details: the cut list and drawings open on request; the cutting diagram section follows them. Printing shows everything.
+const det=$('#det'),showDet=()=>{$('#diagrams').hidden=!det.open;det.querySelector('summary').textContent=det.open?'Hide cut list and drawings':'Show cut list and drawings';if(det.open)drawCab()};
+det.addEventListener('toggle',showDet);
+const openDet=()=>{if(!det.open){det.open=true;showDet()}};
+addEventListener('hashchange',()=>{if(location.hash==='#diagrams')openDet()});
+document.querySelectorAll('a[href="#diagrams"]').forEach(a=>a.addEventListener('click',openDet));
+addEventListener('beforeprint',openDet);
+if(location.hash==='#diagrams')openDet();
 setMode(mode);
 }
 </script>

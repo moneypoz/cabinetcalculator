@@ -114,4 +114,12 @@ K.reset({len:168});if(kw.document.querySelector('#warn').textContent)bad('defaul
   if(!/side-mount/.test(kw.document.querySelector('#buy').textContent))bad('kitchen buy list has no slides')}
 K.reset({len:168,fronts:0});{const j=K.job({fronts:0});if(j.cabs.some(c=>c.dr))bad('doors only kitchen has drawers')}
 K.reset({len:168,fronts:1});
+// simple layout: shopping list shows first, cut list and diagrams wait behind "Show details"; Simple mode offers no drawer types
+{const d=mw.document;mw.TT.setMode('s');n++;
+  if(d.querySelector('#det').open||!d.querySelector('#diagrams').hidden)bad('details should start closed');
+  if(!d.querySelector('#cl tbody tr'))bad('cut list must still be built while closed');
+  if([...d.querySelectorAll('#ty0 option')].map(o=>o.value).join()!=='base,wall,tall')bad('simple mode types');
+  mw.TT.setMode('a');if(![...d.querySelectorAll('#ty0 option')].some(o=>o.value==='base3'))bad('advanced mode needs drawer types');
+  mw.TT.setMode('s');d.querySelector('#det').open=true;d.querySelector('#det').dispatchEvent(new mw.Event('toggle'));if(d.querySelector('#diagrams').hidden)bad('opening details shows the cutting diagram');
+  const k=kw.document;if(k.querySelector('#det').open||k.querySelector('#opts').open||!k.querySelector('#diagrams').hidden)bad('kitchen details and options should start closed')}
 console.log(`hand-worked checks: ${n}, errors: ${errs}`);process.exitCode=errs?1:0;

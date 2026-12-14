@@ -44,7 +44,7 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
     <div><label for="ft" class="hint" style="margin:0">Feet</label><input type="number" id="ft" value="14" min="0" step="1" inputmode="numeric"></div>
     <div><label for="in" class="hint" style="margin:0">Inches</label><input type="number" id="in" value="0" min="0" step="0.125" inputmode="decimal"></div>
   </div>
-  <p class="hint">Measure one straight wall, corner to corner, at countertop height (36 in up). For an L-shaped kitchen, do each wall on its own, but measure the second wall from the front of the first wall's base cabinets (24 in out from the corner), not from the corner. Otherwise the two runs overlap in the corner.</p>
+  <p class="hint">Measure one straight wall, corner to corner, at countertop height. L-shaped kitchen? See Options.</p>
 
   <div class="g4 fld">
     <div><label for="fridge">Fridge space</label><select id="fridge"><option value="0">None</option><option value="30">30 in</option><option value="33">33 in</option><option value="36" selected>36 in</option></select></div>
@@ -52,6 +52,8 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
     <div><label for="sink">Sink base</label><select id="sink"><option value="0">None</option><option value="24">24 in</option><option value="27">27 in</option><option value="30">30 in</option><option value="33">33 in</option><option value="36" selected>36 in</option></select></div>
     <div><label for="dw">Dishwasher</label><select id="dw"><option value="0">None</option><option value="18">18 in</option><option value="24" selected>24 in</option></select></div>
   </div>
+  <details class="det fld" id="opts"><summary>Options</summary><div>
+  <p class="hint" style="margin-top:0">For an L-shaped kitchen, do each wall on its own, but measure the second wall from the front of the first wall's base cabinets (24 in out from the corner), not from the corner. Otherwise the two runs overlap in the corner.</p>
   <label class="chk"><input type="checkbox" id="lw" checked> Left end touches a wall</label>
   <label class="chk"><input type="checkbox" id="rw" checked> Right end touches a wall</label>
   <p class="hint">A filler strip of at least 1-1/2 in goes at each wall end so doors can open without hitting the wall. A fridge against a wall usually needs a gap too, so its door opens wide enough to pull the drawers out. Check its install guide and add that gap to the fridge space.</p>
@@ -71,18 +73,14 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
     <button type="button" class="btn ghost add" id="addb">+ Add base cabinet</button>
     <div class="tot"><span>Cabinets and appliances <b id="used"></b></span><span>Fillers <b id="fil"></b></span><span>Wall <b id="wall"></b></span></div>
   </div>
+  </div></details>
 </aside>
 
 <section class="right" aria-label="Results">
   <div id="warn" hidden></div>
-  <div class="pan">
-    <h2>Your wall</h2>
-    <p class="hint swipe">Swipe sideways to see the whole wall.</p><div class="kfig" id="kfig"></div>
-    <div class="leg"><span><i style="background:var(--ply)"></i>Cabinet you build</span><span><i style="background:var(--sheet)"></i>Appliance</span><span><i style="background:var(--bk)"></i>Filler</span><span>Numbers match the cut list.</span></div>
-  </div>
   <div class="duo">
     <div class="pan">
-      <h2>What to buy</h2>
+      <div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2>What to buy</h2><div class="acts"><button type="button" class="btn ghost" id="print">Print</button> <button type="button" class="btn ghost" id="copy">Copy</button> <span id="msg" aria-live="polite"></span></div></div>
       <ul class="buy" id="buy"></ul>
     </div>
     <div class="pan">
@@ -91,15 +89,23 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
     </div>
   </div>
   <div class="pan">
-    <div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2>Cut list</h2><div class="acts"><button type="button" class="btn ghost" id="print">Print</button> <button type="button" class="btn ghost" id="copy">Copy</button> <span id="msg" aria-live="polite"></span></div></div>
-    <div class="scroll"><table id="cl"><thead><tr><th>ID</th><th>Part</th><th class="n">Qty</th><th class="n">Length</th><th class="n">Width</th></tr></thead><tbody></tbody></table></div>
-    <p class="small" style="margin:8px 0 0">Inches, to the nearest 1/16. Length runs with the wood grain. Quantities are for all cabinets of that size. Cut one part first and check it.</p>
+    <h2>Your wall</h2>
+    <p class="hint swipe">Swipe sideways to see the whole wall.</p><div class="kfig" id="kfig"></div>
+    <div class="leg"><span><i style="background:var(--ply)"></i>Cabinet you build</span><span><i style="background:var(--sheet)"></i>Appliance</span><span><i style="background:var(--bk)"></i>Filler</span><span>Numbers match the cut list.</span></div>
   </div>
+  <details class="det" id="det">
+    <summary>Show cut list and cutting diagrams</summary>
+    <div class="pan">
+      <h2>Cut list</h2>
+      <div class="scroll"><table id="cl"><thead><tr><th>ID</th><th>Part</th><th class="n">Qty</th><th class="n">Length</th><th class="n">Width</th></tr></thead><tbody></tbody></table></div>
+      <p class="small" style="margin:8px 0 0">Inches, to the nearest 1/16. Length runs with the wood grain. Quantities are for all cabinets of that size. Cut one part first and check it.</p>
+    </div>
+  </details>
 </section>
 </div>
 </div></main>
 
-<section class="band" id="diagrams" style="padding-top:0"><div class="wrap">
+<section class="band" id="diagrams" style="padding-top:0" hidden><div class="wrap">
   <h2>Cutting diagram</h2>
   <p class="small" style="margin:0">Each box is a part, drawn to scale. The letter matches the ID in the cut list. Gaps are the saw blade.</p>
   <div class="sheets" id="sheets"></div>
@@ -310,6 +316,13 @@ const asText=()=>['KITCHEN CABINET CUT LIST (cabinetcalculator.com)','',`WALL: $
   'CUT LIST (inches: qty, length x width; length runs with the grain)',...J.rows.map(r=>r.grp?'\n'+r.grp:`${r.id}  ${r.name}  x${r.q}  ${fr(r.l)} x ${fr(r.w)}`)].join('\n').replace(/\n{3,}/g,'\n\n');
 $('#print').addEventListener('click',()=>{try{window.print()}catch(e){}});
 $('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(asText());$('#msg').textContent='Copied'}catch(e){$('#msg').textContent='Copy is blocked here. Select the table instead.'}setTimeout(()=>$('#msg').textContent='',2500)});
+// cut list and cutting diagrams open on request; printing shows everything
+const det=$('#det'),showDet=()=>{$('#diagrams').hidden=!det.open;det.querySelector('summary').textContent=det.open?'Hide cut list and cutting diagrams':'Show cut list and cutting diagrams'};det.addEventListener('toggle',showDet);
+const openDet=()=>{if(!det.open){det.open=true;showDet()}};
+addEventListener('hashchange',()=>{if(location.hash==='#diagrams')openDet()});
+document.querySelectorAll('a[href="#diagrams"]').forEach(a=>a.addEventListener('click',openDet));
+addEventListener('beforeprint',()=>{openDet();$('#opts').open=true});
+if(location.hash==='#diagrams')openDet();
 /*hook*/reset();
 }
 </script>

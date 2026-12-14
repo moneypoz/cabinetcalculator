@@ -102,6 +102,12 @@ select:focus,input:focus,button:focus-visible{outline:2px solid var(--acc);outli
 .duo{display:grid;gap:16px}
 @media(min-width:1000px){.duo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
 .duo .sh{border:0;padding:0}
+.det>:not(summary){margin-top:16px}
+.det>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1.5px solid var(--ink);border-radius:8px;font-weight:700;font-size:16px;background:var(--pan)}
+.det>summary::-webkit-details-marker{display:none}
+.det>summary::after{content:'▾';font-size:14px}
+.det[open]>summary::after{content:'▴'}
+.lead{margin:0 0 4px;color:var(--mut);font-size:15px}
 .more-link{display:inline-block;margin-top:8px;font-size:14px;color:var(--acc);font-weight:600}
 @media(max-width:560px){.top nav{display:none}}
 .sheets{display:grid;gap:14px;margin-top:10px}
@@ -127,7 +133,7 @@ tr.grp td{background:var(--sheet);font-weight:600;padding-top:9px}
 #msg{font-size:14px;color:var(--acc);margin-left:8px}
 @media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}}
 .acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-@media print{:root{color-scheme:light}body{background:#fff;font-size:12pt}.top,aside,#cut1,.acts,.more-link,#how,#faq,#ctabs,.small{display:none!important}.band{padding:8px 0}.tool,.duo,.right{display:block}.pan,.sh{border:0;padding:0;margin-bottom:14px;break-inside:avoid}.sheets{display:block}#diagrams h2{break-before:page}#diagrams .sh{break-inside:avoid;margin-bottom:16px}}
+@media print{.det>summary{display:none!important}:root{color-scheme:light}body{background:#fff;font-size:12pt}.top,aside,#cut1,.acts,.more-link,#how,#faq,#ctabs,.small{display:none!important}.band{padding:8px 0}.tool,.duo,.right{display:block}.pan,.sh{border:0;padding:0;margin-bottom:14px;break-inside:avoid}.sheets{display:block}#diagrams h2{break-before:page}#diagrams .sh{break-inside:avoid;margin-bottom:16px}}
 .prose>*{max-width:70ch}.prose h2{margin-top:28px}.prose li{margin-bottom:6px}.prose a{color:var(--acc)}
 .foot{background:var(--ink);color:var(--bg);margin-top:24px}
 .foot .brand{color:var(--bg)}
