@@ -28,6 +28,43 @@ const cases=[
   ['18 base face frame',{type:'base',w:18,h:34.5,d:24,s:1},'ff',{'Face frame rail':[2,15,1.5],Door:[1,28.5,16]},2],
   ['30x30 wall face frame',{type:'wall',w:30,h:30,d:12,s:2},'ff',{Side:[2,30,11.03125],'Face frame stile':[2,30,1.5],'Face frame rail':[2,27,1.5],Door:[2,28,13.9375]},4],
 ];
+// DRAWERS, worked by hand. 30 in base, 34-1/2 high, 4 in toe kick: box height Hb = 30-1/2, inside width 30 - 2 × 23/32 = 28-9/16,
+// inside depth 24 - 7/32 = 23-25/32 (frameless) or 24 - 3/4 - 7/32 = 23-1/32 (face frame).
+// Frameless fronts: 30-1/2 - 1/8 = 30-3/8 of front; top front 6; a 3-stack splits (30-3/8 - 6 - 2 × 1/8) / 2 = 12-1/16.
+// Side-mount: box 28-9/16 - 1 = 27-9/16 wide, front and back 27-9/16 - 2 × 15/32 = 26-5/8, bottom 26-5/8 + 2 × 1/4 - 1/16 = 27-1/16 wide,
+// slide 22 (22 + 1/2 fits 23-25/32; 24 does not), bottom 22 - 15/32 + 1/4 - 1/16 = 21-23/32 long.
+// Heights: bottom drawer space from the floor (4 + 23/32) to the 2nd front (4-1/16 + 12-1/16 + 1/8 = 16-1/4) = 11-17/32, less 1 = 10-1/2;
+// middle 16-1/4 to 28-7/16 = 12-3/16, less 1 = 11-3/16 -> 11; top 28-7/16 to under the top (34-1/2 - 23/32 = 33-25/32) = 5-11/32 -> 4-1/4.
+const dcases=[
+  ['30 base, 3 drawers, frameless, side-mount',{type:'base',w:30,h:34.5,d:24,s:1,dr:3},{style:'fl',slide:'side'},
+    [['Drawer front',2,29.875,12.0625],['Top drawer front',1,29.875,6],['Drawer side',2,22,10.5],['Drawer side',2,22,11],['Drawer side',2,22,4.25],
+     ['Drawer box front',1,26.625,11],['Drawer box back',1,26.625,10.25],['Drawer bottom',3,27.0625,21.71875]],{h:0,pulls:3,pins:0,slides:3,Ls:22},['Shelf','Door']],
+  // drawer over doors: door 30-3/8 - 6 - 1/8 = 24-1/4 tall (2 hinges each, under 900 mm), 14-7/8 wide; one 4-1/4 box; shelf stays
+  ['30 base, drawer over doors, frameless',{type:'base',w:30,h:34.5,d:24,s:1,dr:1},{style:'fl',slide:'side'},
+    [['Door',2,24.25,14.875],['Drawer front',1,29.875,6],['Drawer side',2,22,4.25],['Shelf',1,28.5,22.78125]],{h:4,pulls:3,pins:4,slides:1,Ls:22},['Top drawer front']],
+  // face frame 4-stack: inside the frame 30-1/2 - 3 - 3 × 1-1/2 = 23; top opening 5, the rest (23 - 5) / 3 = 6; fronts +1 = 7 and 6, 30 - 2 = 28 wide.
+  // 5 rails. Spacer strips (23/32) each side: opening 30 - 4 × 23/32 = 27-1/8, box 26-1/8, front 26-1/8 - 15/16 = 25-3/16. Boxes 6 - 1 = 5, top 4. Slide 22.
+  ['30 base, 4 drawers, face frame, side-mount',{type:'base',w:30,h:34.5,d:24,s:1,dr:4},{style:'ff',slide:'side'},
+    [['Face frame rail',5,27,1.5],['Drawer front',3,28,7],['Top drawer front',1,28,6],['Drawer side',6,22,5],['Drawer side',2,22,4],['Drawer box front',3,25.1875,5],['Slide spacer',8,23.03125,3]],{h:0,pulls:4,pins:0,slides:4,Ls:22},[]],
+  // face frame undermount: opening 27, inside box width 27 - 42 mm = 25.346457; box height 5 - 13/16 -> 4; slide 21 (needs 21-15/16, have 23-1/32);
+  // bottom 25.346457 + 7/16 wide, 21 - 19/32 + 3/16 = 20-19/32 long. Door: opening 30-1/2 - 3 - 5 - 1-1/2 = 21, door 22 × (28 - 1/8)/2 = 13-15/16.
+  ['30 base, drawer over doors, face frame, undermount',{type:'base',w:30,h:34.5,d:24,s:1,dr:1},{style:'ff',slide:'under'},
+    [['Door',2,22,13.9375],['Drawer front',1,28,6],['Drawer side',2,21,4],['Drawer box front',1,27-42/25.4,4],['Drawer box back',1,27-42/25.4,3.25],['Drawer bottom',1,27-42/25.4+0.4375,20.59375]],{h:4,pulls:3,pins:4,slides:1,Ls:21,brackets:1},['Slide spacer']],
+  // frameless undermount: inside 28-9/16 - 42 mm; heights 11-17/32 - 13/16 -> 10-1/2, 12-3/16 - 13/16 -> 11-1/4, 5-11/32 - 13/16 -> 4-1/2
+  ['30 base, 3 drawers, frameless, undermount',{type:'base',w:30,h:34.5,d:24,s:1,dr:3},{style:'fl',slide:'under'},
+    [['Drawer side',2,21,10.5],['Drawer side',2,21,11.25],['Drawer side',2,21,4.5],['Drawer box front',1,28.5625-42/25.4,4.5]],{h:0,pulls:3,pins:0,slides:3,Ls:21},[]],
+  // 12 in deep: inside 11-25/32, so a 10 in side-mount slide (10-1/2 fits) and a 9 in undermount (needs 10-15/32)
+  ['12 deep base with drawer, side-mount',{type:'base',w:18,h:34.5,d:12,s:1,dr:1},{style:'fl',slide:'side'},[['Drawer side',2,10,4.25]],{slides:1,Ls:10},[]],
+  ['12 deep base with drawer, undermount',{type:'base',w:18,h:34.5,d:12,s:1,dr:1},{style:'fl',slide:'under'},[['Drawer side',2,9,4.5]],{slides:1,Ls:9},[]],
+];
+for(const [nm,c,o,want,hw,none] of dcases){const r=mw.TT.parts(c,{...S,...o});n++;
+  for(const [k,q,l,w] of want){const p=r.P.find(p=>p.name===k&&near(p.l,l)&&near(p.w,w));if(!p||p.q!==q)bad(nm,k,'want',[q,l,w],'got',r.P.filter(p=>p.name===k).map(p=>[p.q,p.l,p.w]))}
+  for(const k of none)if(r.P.some(p=>p.name===k))bad(nm,'should have no',k);
+  for(const k of ['h','pulls','pins'])if(hw[k]!==undefined&&r.hw[k]!==hw[k])bad(nm,k,'want',hw[k],'got',r.hw[k]);
+  const sl=Object.entries(r.hw.slides);if(sl.length!==1||sl[0][1]!==hw.slides||!sl[0][0].startsWith(hw.Ls+' in'))bad(nm,'slides',sl);
+  if((r.hw.brackets||0)!==(hw.brackets||0))bad(nm,'brackets',r.hw.brackets)}
+// a 9 in deep base has no room for any slide: warn, no drawer box
+{const r=mw.TT.parts({type:'base',w:18,h:34.5,d:9,s:1,dr:1},S);n++;if(!r.D.warn.length||r.P.some(p=>p.name==='Drawer side'))bad('9 deep drawer warning')}
 for(const [nm,c,style,want,hw] of cases){const r=mw.TT.parts(c,{...S,style});n++;
   for(const [k,[q,l,w]] of Object.entries(want)){const p=r.P.find(p=>p.name===k);if(!p||p.q!==q||!near(p.l,l)||!near(p.w,w))bad(nm,k,'want',[q,l,w],'got',p&&[p.q,p.l,p.w])}
   if(r.hw.h!==hw)bad(nm,'hinges want',hw,'got',r.hw.h)}
@@ -70,4 +107,11 @@ for(const [uh,h] of [[30,12],[36,18],[42,24]]){K.reset({len:168,fridge:36,range:
 K.reset({len:129,fridge:36,range:30,sink:36,dw:24,uh:30});const kwarn=kw.document.querySelector('#warn').textContent;
 if(!/NKBA/.test(kwarn))bad('range landing warning missing',lay(),kwarn);if(!/end panel/.test(kwarn))bad('dishwasher end warning missing');
 K.reset({len:168});if(kw.document.querySelector('#warn').textContent)bad('default kitchen warns');
+// default kitchen: bases get a drawer over the doors, the 36 in sink base a 6 in false front (35-7/8 wide) and no drawer box
+{const j=K.job({}),sink=j.cabs.find(c=>c.role==='Sink base'),r=mw.TT.parts(sink,j.S);n++;
+  if(!r.P.some(p=>p.name==='False front'&&near(p.l,35.875)&&near(p.w,6))||r.P.some(p=>p.name==='Drawer side'))bad('sink false front',r.P.map(p=>p.name));
+  if(!j.cabs.filter(c=>c.role==='Base').every(c=>c.dr===(c.w>=12?1:0)))bad('kitchen bases should have a drawer');
+  if(!/side-mount/.test(kw.document.querySelector('#buy').textContent))bad('kitchen buy list has no slides')}
+K.reset({len:168,fronts:0});{const j=K.job({fronts:0});if(j.cabs.some(c=>c.dr))bad('doors only kitchen has drawers')}
+K.reset({len:168,fronts:1});
 console.log(`hand-worked checks: ${n}, errors: ${errs}`);process.exitCode=errs?1:0;

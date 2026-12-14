@@ -41,4 +41,39 @@ for(let it=0;it<3000;it++){
   // area lower bound
   const area=pcs.reduce((t,p)=>t+p.l*p.w,0);if(r.sheets.length<Math.ceil(area/(S.SL*S.SW)-1e-9)){errs++;console.log('sheets below area bound')}
 }
+// 3) drawers on random base cabinets: fronts fill the cabinet face, boxes fit their space and the slide maker's clearances
+let nd=0;
+for(let it=0;it<3000;it++){
+  const S={...S0,style:pick(['fl','ff']),slide:pick(['side','under']),toe:pick([0,3.5,4,4.5]),t:pick([0.71875,0.6875,0.75]),k:pick([0.125,0.0625]),grain:Math.random()<.7};
+  const c={type:'base',w:Math.round(R(12,42)*8)/8,h:pick([34.5,30,36]),d:pick([24,24,21,18]),s:1,dr:pick([1,3,4]),fake:Math.random()<.15};
+  const r=parts(c,S),FF=S.style==='ff',T=S.t,U=S.slide==='under',toe=S.toe,Hb=c.h-toe,dp=(FF?c.d-.75:c.d)-S.bt,rows=r.rows,k=rows.length,g=(n,w)=>r.P.filter(p=>p.name===n&&(w===undefined||near(p.w,w)));
+  const E=(...a)=>{errs++;console.log('DRAWER ERR',JSON.stringify(c),S.style,S.slide,...a.map(x=>JSON.stringify(x)))};nd++;
+  // fronts add up: frameless 1/16 at top and bottom and 1/8 between; face frame openings plus 1-1/2 rails add up to the box height
+  if(!FF){const sum=rows.reduce((t,x)=>t+x.h,0)+(k-1)/8;if(!near(sum,Hb-1/8))E('fronts',sum);rows.forEach((x,i)=>{if(i&&!near(x.y,rows[i-1].y+rows[i-1].h+1/8))E('front gap')})}
+  else{const sum=rows.reduce((t,x)=>t+x.o,0)+1.5*(k+1);if(!near(sum,Hb))E('ff openings',sum);rows.forEach(x=>{if(!near(x.h,x.o+1))E('ff overlay')});if(g('Face frame rail')[0].q!==k+1)E('rails')}
+  if(!near(rows[k-1].h,6))E('top front not 6');
+  const want=c.dr===1?['door',c.fake?'false':'drawer']:Array(c.dr).fill('drawer');if(rows.map(x=>x.kind).join()!==want.join())E('kinds',rows.map(x=>x.kind));
+  // hardware: one pull per door and drawer, hinges only on doors, no shelf in a drawer stack
+  const D=r.D,nd0=D.boxes.length,ndoor=rows.filter(x=>x.kind==='door').length*r.n;
+  if(!D.warn.length&&nd0!==want.filter(x=>x==='drawer').length)E('box count');
+  if(r.hw.pulls!==ndoor+nd0)E('pulls',r.hw);if(c.dr>=2&&(r.hw.h||g('Shelf').length))E('stack has hinges or shelf');
+  if(D.warn.length||!nd0)continue;
+  // width: side-mount 1/2 in each side; undermount inside width = opening - 42 mm. Opening: between sides, spacers or face frame
+  const O=FF?(U?c.w-3:c.w-4*T):c.w-2*T,dt=U?19/32:15/32,inside=D.BW-2*dt;
+  if(U?!near(inside,O-42/25.4):!near(D.BW,O-1))E('box width',D.BW,O);
+  if(FF&&D.BW>c.w-3+1e-9)E('box wider than frame opening');
+  // length: longest slide that fits (side: +1/2 in spare; undermount: Blum minimum inside depth)
+  const L=[10,12,14,16,18,20,22,24,26,28],LU={9:10.46875,12:12.90625,15:15.90625,18:18.90625,21:21.9375},ok=U?Object.keys(LU).map(Number).filter(l=>LU[l]<=dp+1e-9):L.filter(l=>l+.5<=dp+1e-9);
+  if(D.Ls!==ok[ok.length-1])E('slide length',D.Ls,dp);
+  // height: within the clearance, rounded down to 1/4; box inside the cabinet and clear of its neighbours
+  const vc=U?13/16:1;D.boxes.forEach((b,i)=>{if(b.h>b.space-vc+1e-9||b.h<=b.space-vc-1/4+1e-9||Math.abs(b.h*4-Math.round(b.h*4))>1e-9)E('box height',b);
+    if(b.lo<toe+(FF?1.5:T)-1e-9||b.lo+b.space>toe+Hb-(FF?1.5:T)+1e-9)E('box outside cabinet',b);if(i&&b.lo<D.boxes[i-1].lo+D.boxes[i-1].space-1e-9)E('boxes overlap')});
+  // box parts: sides = slide length; front/back between the sides; back 3/4 shorter; bottom fits the 1/4 grooves
+  const fronts=g('Drawer box front');if(!fronts.length||fronts.some(p=>!near(p.l,inside)))E('box front',fronts);
+  g('Drawer box back').forEach(p=>{if(!g('Drawer box front',p.w+.75).length)E('box back')});
+  g('Drawer side').forEach(p=>{if(!near(p.l,D.Ls))E('side length')});
+  const bt=g('Drawer bottom')[0];if(!bt||bt.q!==nd0||!near(bt.l,inside+7/16)||!near(bt.w,D.Ls-dt+3/16))E('bottom',bt);
+  if(g('Drawer side').reduce((t,p)=>t+p.q,0)!==2*nd0)E('side count');
+}
+console.log(`drawer cabinets: ${nd}`);
 console.log(`random cabinets: ${nc}, sheets: ${ns}, errors: ${errs}`);process.exitCode=errs?1:0;
