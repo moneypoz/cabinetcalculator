@@ -27,8 +27,9 @@ for(let u=3;u<=200;u++){const a=split(u),s=a.reduce((x,y)=>x+y,0);if(s!==3*u||a.
 // 3) random walls
 let n=0,nsh=0;
 for(let it=0;it<1500;it++){
-  const o={len:Math.round(R(48,360)*8)/8,fridge:pick([0,30,33,36]),range:pick([0,30,36]),sink:pick([0,24,27,30,33,36]),dw:pick([0,18,24]),lw:Math.random()<.8,rw:Math.random()<.8,uh:pick([0,30,36,42]),win:Math.random()<.3,style:pick(['fl','ff'])};
-  const items=suggest(o),e=ends(o,items),minf=(o.lw?1.5:0)+(o.rw?1.5:0),fixed=o.fridge+o.range+o.sink+o.dw;n++;
+  const o={len:Math.round(R(48,360)*8)/8,fridge:pick([0,30,33,36]),range:pick([0,30,36]),sink:pick([0,24,27,30,33,36]),dw:pick([0,18,24]),lw:Math.random()<.8,rw:Math.random()<.8,uh:pick([0,30,36,42]),win:Math.random()<.3,style:pick(['fl','ff']),fronts:pick([0,1]),slide:pick(['side','under'])};
+  const items=suggest(o);items.forEach(t=>{if(t.k==='base'&&Math.random()<.25)t.dr=pick([0,1,3,4])});
+  const e=ends(o,items),minf=(o.lw?1.5:0)+(o.rw?1.5:0),fixed=o.fridge+o.range+o.sink+o.dw;n++;
   // every appliance once, in order fridge, range, sink, dishwasher
   const ap=items.filter(t=>t.k!=='base').map(t=>t.k).join(),want=['fridge','range','sink','dw'].filter(k=>o[k]).join();if(ap!==want)bad('appliances',o,items);
   if(o.sink&&o.dw){const i=items.findIndex(t=>t.k==='sink');if(items[i+1].k!=='dw')bad('dishwasher not next to sink',o)}
@@ -48,7 +49,7 @@ for(let it=0;it<1500;it++){
   let x=e.L;const wall=j.cabs.filter(c=>c.type==='wall'),bc=j.cabs.filter(c=>c.type==='base');
   items.forEach(t=>{const wc=wall.find(c=>near(c.x,x)),b=bc.find(c=>near(c.x,x));
     if(o.uh){if(t.k==='range'||(o.win&&t.k==='sink')?wc:!wc||wc.w!==t.w)bad('wall cabinet over',t.k,o);if(wc&&wc.h!==(t.k==='fridge'?{30:12,36:18,42:24}[o.uh]:o.uh))bad('wall height',o,wc)}else if(wc)bad('wall cabinet with none chosen',o);
-    if((t.k==='base'||t.k==='sink')!==!!b||(b&&(b.w!==t.w||b.h!==34.5||b.d!==24||b.s!==(t.k==='sink'?0:1))))bad('base cabinet',t,b);x+=t.w});
+    if((t.k==='base'||t.k==='sink')!==!!b||(b&&(b.w!==t.w||b.h!==34.5||b.d!==24||b.s!==(t.k==='sink'||t.dr>=2?0:1)||(b.dr||0)!==(t.k==='sink'?o.fronts:t.dr||0))))bad('base cabinet',t,b);x+=t.w});
   // cut list: every cabinet's parts equal the main calculator's, times how many
   const want2=new Map();const key=p=>[p.name.split(' (')[0],p.l.toFixed(6),p.w.toFixed(6)].join('|');
   j.cabs.forEach(c=>mparts(c,S).P.forEach(p=>want2.set(key(p),(want2.get(key(p))||0)+p.q)));

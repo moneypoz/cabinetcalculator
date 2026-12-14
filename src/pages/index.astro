@@ -55,6 +55,10 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
         <option value="0.125" selected>1/8 in</option>
         <option value="0.09375">3/32 in</option>
         <option value="0.0625">1/16 in</option></select></div>
+      <div><label for="slide">Drawer slides</label><select id="slide">
+        <option value="side" selected>Side-mount ball bearing</option>
+        <option value="under">Undermount (Blum Tandem, Movento)</option></select>
+        <p class="hint">Side-mount: cheaper, 1/2 in plywood boxes. Undermount: hidden, soft-close, 5/8 in boxes.</p></div>
       <div><label for="toe">Toe kick height (in)</label><input type="number" id="toe" value="4" min="0" step="0.25" inputmode="decimal"><p class="hint">Built into base and tall sides, 3 in deep. 0 for none.</p></div>
       <div><label for="extra">Extra for mistakes (%)</label><input type="number" id="extra" value="10" min="0" max="50" step="5" inputmode="numeric"></div>
     </div>
@@ -66,31 +70,33 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
 <section class="right" aria-label="Results">
   <div id="warn"></div>
   <div class="pan">
-    <div class="row"><h2 id="figt">Your cabinet</h2><div class="ctabs" id="ctabs"></div></div>
-    <div class="fig" id="fig"></div>
-    <p class="small" style="margin:6px 0 0">Drawn to scale. Letters match the cut list.</p>
+    <div class="row"><h2>What to buy</h2><div class="acts"><button type="button" class="btn ghost" id="print">Print</button><button type="button" class="btn ghost" id="copy">Copy</button><span id="msg" aria-live="polite"></span></div></div>
+    <p class="lead" id="sum"></p>
+    <ul class="buy" id="buy"></ul>
   </div>
-  <div class="duo">
+  <details class="det" id="det">
+    <summary>Show cut list and drawings</summary>
     <div class="pan">
-      <h2>What to buy</h2>
-      <ul class="buy" id="buy"></ul>
+      <div class="row"><h2 id="figt">Your cabinet</h2><div class="ctabs" id="ctabs"></div></div>
+      <div class="fig" id="fig"></div>
+      <p class="small" style="margin:6px 0 0">Drawn to scale. Letters match the cut list.</p>
+    </div>
+    <div class="pan">
+      <h2>Cut list</h2>
+      <div class="scroll"><table id="cl"><thead><tr><th>ID</th><th>Part</th><th class="n">Qty</th><th class="n">Length</th><th class="n">Width</th></tr></thead><tbody></tbody></table></div>
+      <p class="small" style="margin:8px 0 0">Inches, to the nearest 1/16. Length runs with the wood grain. Cut one part first and check it.</p>
     </div>
     <div class="pan" id="cut1">
       <h2>How to cut it</h2>
       <div id="sh1"></div>
       <a class="more-link" href="#diagrams" id="more">See every sheet</a>
     </div>
-  </div>
-  <div class="pan">
-    <div class="row"><h2>Cut list</h2><div class="acts"><button type="button" class="btn ghost" id="print">Print</button><button type="button" class="btn ghost" id="copy">Copy</button><span id="msg" aria-live="polite"></span></div></div>
-    <div class="scroll"><table id="cl"><thead><tr><th>ID</th><th>Part</th><th class="n">Qty</th><th class="n">Length</th><th class="n">Width</th></tr></thead><tbody></tbody></table></div>
-    <p class="small" style="margin:8px 0 0">Inches, to the nearest 1/16. Length runs with the wood grain. Cut one part first and check it.</p>
-  </div>
+  </details>
 </section>
 </div>
 </div></main>
 
-<section class="band" id="diagrams" style="padding-top:0"><div class="wrap">
+<section class="band" id="diagrams" style="padding-top:0" hidden><div class="wrap">
   <h2>Cutting diagram</h2>
   <p class="small" style="margin:0">Each box is a part, drawn to scale. The letter matches the ID in the cut list. Gaps are the saw blade.</p>
   <div class="sheets" id="sheets"></div>
@@ -112,6 +118,11 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
     <li>Frameless doors cover the front with a 1/16 gap at each edge and 1/8 between a pair: one door W − 1/8 wide, a pair (W − 1/4) ÷ 2 each. Height = H − toe kick − 1/8.</li>
     <li>Face frame: 1-1/2 in wide strips of 3/4 wood, flush with the sides. Rails = W − 3. Doors overlap the opening by 1/2 in each side. The cabinet floor is raised to sit flush with the top of the bottom rail, so there is no lip inside.</li>
     <li>Wider than 24 in gets two doors. Tall cabinets get a fixed shelf at 34-1/2 in, the top of a base cabinet, so the lower doors line up with the base cabinet doors beside them. The upper doors fill the rest.</li>
+    <li>Drawers (base cabinets): the top drawer front is 6 in tall. A drawer stack splits the rest evenly, with 1/8 in between fronts. With a face frame, the top drawer opening is 5 in, the rails between drawers are 1-1/2 in, and each front overlaps its opening by 1/2 in. Drawer fronts are cut with the grain running across.</li>
+    <li>Drawer boxes, side-mount slides: box width = opening − 1 in (the slides take 1/2 in each side). Box height = drawer space − 1 in, rounded down to 1/4 in. Box length = slide length: the longest slide (10 to 28 in, 2 in steps) that fits the inside depth with 1/2 in to spare. 22 in in a standard 24 in deep cabinet. Sides are 1/2 in plywood.</li>
+    <li>Drawer boxes, undermount slides (Blum Tandem or Movento): inside box width = opening − 42 mm (1-21/32 in), Blum's rule. Sides are 5/8 in plywood (Blum allows 1/2 to 5/8 in). Box height = space − 13/16 in, Blum's minimum. Slides are 9 to 21 in long, picked by Blum's minimum inside depth (21 in needs 21-15/16 in).</li>
+    <li>Drawer box joints: sides run full length, the front and back fit between them, glued and nailed. The 1/4 in bottom sits in a 1/4 in deep groove 1/2 in up from the bottom edge, and slides in under the back, which is 3/4 in shorter. Undermount slides need that 1/2 in space under the bottom.</li>
+    <li>Face frame with side-mount slides: a 3 in strip of 3/4 plywood goes inside each side under each slide, so the slide comes out to the frame opening. With undermount slides, use the slide maker's rear brackets instead.</li>
     <li>Only need door sizes, or want inset or partial overlay doors? Use the <a href="/cabinet-door-calculator/" style="color:var(--acc)">cabinet door calculator</a>.</li>
   </ul>
 </div>
@@ -121,7 +132,7 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
   <h3>Hardware</h3>
   <ul class="f">
     <li>Hinges per door: 2 up to 35-7/16 in tall (900 mm), 3 up to 63 in (1600 mm), 4 up to 78-3/4 in (2000 mm), 5 above. Heavy doors get one more (over about 13 lb), and so do doors wider than 600 mm (about 23-5/8 in). Based on hinge maker guidance.</li>
-    <li>4 shelf pins per shelf. One pull per door.</li>
+    <li>4 shelf pins per shelf. One pull per door and drawer. One pair of slides per drawer.</li>
     <li>Edge banding covers the plywood edges you can see, plus all door edges. The cut list says which edges to band. Cut sizes don't subtract the banding, because thin iron-on banding adds almost nothing.</li>
   </ul>
 </div>
@@ -133,7 +144,8 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
     <div><h3>What height do I enter?</h3><p>The finished height without the countertop. A standard base cabinet is 34-1/2 in, which includes the 4 in toe kick. The toe kick is built into the cabinet sides, so there is no separate base to build. Wall cabinets are usually 30, 36 or 42 in.</p>
     <h3>What are standard cabinet sizes?</h3><p>Base cabinets are 34-1/2 in tall (36 in with the countertop) and 24 in deep. Wall cabinets are 12 in deep and 30, 36 or 42 in tall. Tall cabinets are 24 in deep and 84, 90 or 96 in tall. Widths go up in 3 in steps, from 9 in to 36 in for most cabinets, and to 42 in for base cabinets in this calculator.</p>
     <h3>Frameless or face frame?</h3><p>Frameless is a plain plywood box with doors covering the front. It is easier and gives more room inside. Face frame adds a wood frame on the front, the traditional look, and hides small mistakes. Switch in Advanced.</p></div>
-    <div><h3>Is 3/4 plywood really 3/4 inch?</h3><p>Usually not. Most measures 23/32 in. That small difference changes every shelf and bottom size, so the calculator uses the real thickness.</p>
+    <div><h3>How big should drawer boxes be?</h3><p>For side-mount ball bearing slides, make the box 1 in narrower than the opening and at least 1/2 in shorter than the space. Make it as long as the slide. For Blum undermount slides, the inside of the box is the opening minus 42 mm. Pick a drawer base above and the calculator sizes every box, front and slide for you.</p>
+    <h3>Is 3/4 plywood really 3/4 inch?</h3><p>Usually not. Most measures 23/32 in. That small difference changes every shelf and bottom size, so the calculator uses the real thickness.</p>
     <h3>How many sheets of plywood per cabinet?</h3><p>With plywood doors: a 30 in base cabinet fits on one 4×8 sheet of 3/4 plywood, and a 36 in base needs two. A 30 in wall cabinet uses about two thirds of a sheet. A 24 in wide, 84 in tall pantry needs three. Each also needs one sheet of 1/4 plywood for the back, which several cabinets can share.</p>
     <h3>How many sheets for a kitchen?</h3><p>A 10 ft run of base and wall cabinets with plywood doors needs about 7 to 9 sheets of 3/4 plywood plus 3 to 4 sheets of 1/4 for backs. Enter your cabinets for the exact count.</p></div>
   </div>
@@ -143,13 +155,15 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
 <script is:inline>
 {
 const $=s=>document.querySelector(s);
-const DEF={base:{w:30,h:34.5,d:24,s:1},wall:{w:30,h:30,d:12,s:2},tall:{w:24,h:84,d:24,s:4}};
-const NAME={base:'Base',wall:'Wall',tall:'Tall'};
-const WIDTHS={base:[9,12,15,18,21,24,27,30,33,36,39,42],wall:[9,12,15,18,21,24,27,30,33,36],tall:[15,18,24,30,33,36]};
-const HEIGHTS={base:[34.5],wall:[30,36,42],tall:[84,90,96]};
-const HHINT={base:'Without countertop. Includes the 4 in built-in toe kick.',wall:'Box height. 30 in is most common.',tall:'Includes the 4 in built-in toe kick.'};
-const DHINT={base:'Box only, not counting doors. 24 is standard.',wall:'Box only, not counting doors. 12 is standard.',tall:'Box only, not counting doors.'};
-const DEFS={t:0.71875,bt:0.21875,mdf:false,SL:96,SW:48,k:0.125,toe:4,extra:10,doors:true,grain:true,style:'fl'};
+const DEF={base:{w:30,h:34.5,d:24,s:1,dr:0},base1:{w:30,h:34.5,d:24,s:1,dr:1},base3:{w:24,h:34.5,d:24,s:0,dr:3},base4:{w:24,h:34.5,d:24,s:0,dr:4},wall:{w:30,h:30,d:12,s:2},tall:{w:24,h:84,d:24,s:4}};
+const NAME={base:'Base',base1:'Base with drawer',base3:'3-drawer base',base4:'4-drawer base',wall:'Wall',tall:'Tall'};
+// cabinet kind for the menus: base cabinets carry their drawer count (dr)
+const kind=c=>c.type==='base'&&c.dr?'base'+c.dr:c.type,base=k=>k.startsWith('base')?'base':k;
+const WIDTHS={base:[9,12,15,18,21,24,27,30,33,36,39,42],base1:[12,15,18,21,24,27,30,33,36,39,42],base3:[12,15,18,21,24,27,30,33,36],base4:[12,15,18,21,24,27,30,33,36],wall:[9,12,15,18,21,24,27,30,33,36],tall:[15,18,24,30,33,36]};
+const HEIGHTS={base:[34.5],base1:[34.5],base3:[34.5],base4:[34.5],wall:[30,36,42],tall:[84,90,96]};
+const HHINT={base:'Without countertop. Includes the 4 in built-in toe kick.',base1:'Without countertop. 6 in drawer on top, doors below.',base3:'Without countertop. 6 in top drawer, two deep drawers below.',base4:'Without countertop. 6 in top drawer, three drawers below.',wall:'Box height. 30 in is most common.',tall:'Includes the 4 in built-in toe kick.'};
+const DHINT={base:'Box only, not counting doors. 24 is standard.',base1:'Box only, not counting doors. 24 is standard.',base3:'Box only. 24 is standard.',base4:'Box only. 24 is standard.',wall:'Box only, not counting doors. 12 is standard.',tall:'Box only, not counting doors.'};
+const DEFS={t:0.71875,bt:0.21875,mdf:false,SL:96,SW:48,k:0.125,toe:4,extra:10,doors:true,grain:true,style:'fl',slide:'side'};
 let mode='s',style='fl';
 let cabs=[{type:'base',w:30,h:34.5,d:24,s:1,q:1}];
 try{if(localStorage.getItem('cc-mode')==='a')mode='a'}catch(e){}
@@ -159,38 +173,39 @@ function read(){
   const[SL,SW]=$('#sheet').value.split('x').map(Number);
   const num=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>=0?v:d};
   const tv=$('#t').value,tc=parseFloat($('#tc').value);$('#tc').hidden=tv!=='custom';
-  return{t:tv==='custom'?(tc>=0.25&&tc<=1.5?tc:0.71875):+tv,mdf:tv==='0.75',bt:+$('#bt').value,SL,SW,k:+$('#kerf').value,toe:num('#toe',4),extra:num('#extra',10),doors:$('#doors').checked,grain:$('#grain').checked,style};
+  return{t:tv==='custom'?(tc>=0.25&&tc<=1.5?tc:0.71875):+tv,mdf:tv==='0.75',bt:+$('#bt').value,SL,SW,k:+$('#kerf').value,toe:num('#toe',4),extra:num('#extra',10),doors:$('#doors').checked,grain:$('#grain').checked,style,slide:$('#slide').value};
 }
 
 const opt=(arr,v,f)=>arr.map(x=>`<option value="${x}"${x==v?' selected':''}>${f(x)}</option>`).join('');
 function drawCabs(){
   const S=mode==='s';
   $('#cabs').innerHTML=cabs.map((c,i)=>{
-    const head=`<div class="cabh"><div><label for="ty${i}">${cabs.length>1?'Cabinet '+(i+1):'Cabinet type'}</label><select id="ty${i}" data-i="${i}" data-k="type">${opt(['base','wall','tall'],c.type,t=>NAME[t])}</select></div>
+    const head=`<div class="cabh"><div><label for="ty${i}">${cabs.length>1?'Cabinet '+(i+1):'Cabinet type'}</label><select id="ty${i}" data-i="${i}" data-k="type">${opt(S?['base','wall','tall']:['base','base1','base3','base4','wall','tall'],kind(c),t=>NAME[t])}</select></div>
      <div class="q"><label for="q${i}">How many</label><input type="number" id="q${i}" data-i="${i}" data-k="q" value="${c.q}" min="1" step="1" inputmode="numeric"></div>
      <button type="button" class="x" data-del="${i}" aria-label="Remove cabinet ${i+1}"${cabs.length<2?' disabled':''}>×</button></div>`;
-    if(S){const ws=WIDTHS[c.type].includes(c.w)?WIDTHS[c.type]:[...WIDTHS[c.type],c.w].sort((a,b)=>a-b),hs=HEIGHTS[c.type].includes(c.h)?HEIGHTS[c.type]:[...HEIGHTS[c.type],c.h].sort((a,b)=>a-b);
+    const K=kind(c);
+    if(S){const ws=WIDTHS[K].includes(c.w)?WIDTHS[K]:[...WIDTHS[K],c.w].sort((a,b)=>a-b),hs=HEIGHTS[K].includes(c.h)?HEIGHTS[K]:[...HEIGHTS[K],c.h].sort((a,b)=>a-b);
       return `<div class="cab">${head}<div class="g2"><div><label for="w${i}">Width (in)</label><select id="w${i}" data-i="${i}" data-k="w">${opt(ws,c.w,fr)}</select></div>
       <div><label for="h${i}">Height (in)</label><select id="h${i}" data-i="${i}" data-k="h">${opt(hs,c.h,fr)}</select></div></div>
-      <p class="hint">${HHINT[c.type]}</p></div>`}
+      <p class="hint">${HHINT[K]}</p></div>`}
     const f=(k,l,st)=>`<div><label for="${k}${i}">${l}</label><input type="number" id="${k}${i}" data-i="${i}" data-k="${k}" value="${c[k]}" min="0" step="${st}" inputmode="decimal"></div>`;
-    return `<div class="cab">${head}<div class="g2">${f('w','Width (in)',0.125)}${f('h','Height (in)',0.125)}</div><p class="hint">${HHINT[c.type]}</p>
-    <div class="g2" style="margin-top:8px">${f('d','Depth (in)',0.125)}${f('s','Shelves',1)}</div><p class="hint">${DHINT[c.type]}</p></div>`}).join('');
+    return `<div class="cab">${head}<div class="g2">${f('w','Width (in)',0.125)}${f('h','Height (in)',0.125)}</div><p class="hint">${HHINT[K]}</p>
+    <div class="g2" style="margin-top:8px">${f('d','Depth (in)',0.125)}${c.dr>=2?'':f('s','Shelves',1)}</div><p class="hint">${DHINT[K]}</p></div>`}).join('');
 }
 
 let last=[],lastBuy=[],geo=[],act=0;
 function calc(){
-  const S=read();geo=[];let pcs=[],rows=[],ff=[],band=0,hw={h:0,pins:0,pulls:0},bad=[],id=0;
+  const S=read();geo=[];let pcs=[],rows=[],ff=[],band=0,hw={h:0,pins:0,pulls:0,slides:{},brackets:0},bad=[],id=0;
   const lab=n=>{let s='';n++;while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s};
   cabs.forEach((c0,i)=>{
-    const c=mode==='s'?{...c0,d:DEF[c0.type].d,s:DEF[c0.type].s}:c0;
+    const c=mode==='s'?{...c0,d:DEF[kind(c0)].d,s:DEF[kind(c0)].s}:c0;
     if(!(c.w>0&&c.h>0&&c.d>0)){bad.push(`Cabinet ${i+1} needs a width, height and depth.`);return}
     const cc={...c,s:Math.max(0,Math.round(c.s||0))},q=Math.max(1,Math.round(c.q||1)),r=parts(cc,S),ids={};geo[i]={c:cc,S,ids,P:r.P,r};
-    rows.push({grp:`${cabs.length>1?'Cabinet '+(i+1)+': ':''}${NAME[c.type]}, ${fr(c.w)} wide × ${fr(c.h)} high × ${fr(c.d)} deep${q>1?' (make '+q+')':''}`});
+    rows.push({grp:`${cabs.length>1?'Cabinet '+(i+1)+': ':''}${NAME[kind(c)]}, ${fr(c.w)} wide × ${fr(c.h)} high × ${fr(c.d)} deep${q>1?' (make '+q+')':''}`});
     r.P.forEach(p=>{
       if(p.l<=0||p.w<=0){bad.push(`Cabinet ${i+1}: the ${p.name.toLowerCase()} comes out too small. Check the sizes.`);return}
       const L=lab(id++),tq=p.q*q;ids[p.name]=L;
-      rows.push({id:L,name:p.name+(p.m==='back'?' ('+fr(S.bt)+' in)':p.m==='ff'?' (1×2)':'')+(p.note?' ('+p.note+')':''),q:tq,l:p.l,w:p.w});
+      rows.push({id:L,name:p.name+((x=>x?' ('+x+')':'')([(p.m==='back'?fr(S.bt)+' in':p.m==='ff'?'1×2':p.m==='dbox'?(r.D.dt>0.5?'5/8':'1/2')+' in':p.m==='dbot'?'1/4 in':''),p.note].filter(Boolean).join('; '))),q:tq,l:p.l,w:p.w});
       band+=p.band*tq;
       for(let j=0;j<tq;j++){if(p.m==='ff')ff.push(p.l);else pcs.push({...p,id:L})}
     });
@@ -198,26 +213,29 @@ function calc(){
     const shf=r.P.find(p=>p.name==='Shelf');if(shf&&shf.l>36)bad.push(`Cabinet ${i+1}: the shelves are ${fr(shf.l)} in long. Plywood shelves that long sag, even with a hardwood strip. Split it into two cabinets or add a divider in the middle.`);
     r.P.filter(p=>p.m!=='ff'&&Math.max(p.l,p.w)>S.SL-0.5+1e-9&&Math.max(p.l,p.w)<=S.SL+1e-9).forEach(p=>bad.push(`Cabinet ${i+1}: the ${p.name.toLowerCase()} is ${fr(Math.max(p.l,p.w))} in long, the full length of the sheet. There is no room to trim a damaged or out-of-square factory end. Measure your sheets first, or pick a 4×10 sheet in Advanced.`));
     r.P.filter(p=>p.m==='ff'&&p.l>96).forEach(p=>bad.push(`Cabinet ${i+1}: the ${p.name.toLowerCase()} is ${fr(p.l)} in long, more than an 8 ft board. Buy 10 ft 1×2 boards for it.`));
-    hw.h+=r.hw.h*q;hw.pins+=r.hw.pins*q;hw.pulls+=r.hw.pulls*q;
+    r.D.warn.forEach(t=>bad.push(`Cabinet ${i+1}: ${t}`));
+    addHw(hw,r.hw,q);
   });
-  const cs=pack(pcs.filter(p=>p.m==='case'),S.SL,S.SW,S.k,S.grain),bs=pack(pcs.filter(p=>p.m==='back'),S.SL,S.SW,S.k,true);
-  [...new Map([...cs.over,...bs.over].map(p=>[p.id,p])).values()].forEach(p=>bad.push(`Part ${p.id} (${p.name.toLowerCase()}, ${fr(p.l)} × ${fr(p.w)}) is bigger than the sheet. Pick a bigger sheet in Advanced.`));
-  const nC=cs.sheets.length,nB=bs.sheets.length,nF=pack1d(ff,96,S.k),A=S.SL*S.SW,ar=a=>a.reduce((t,x)=>t+x.l*x.w,0);
-const sv=(n,used,unit)=>n?Math.max(n,Math.ceil(used*(1+S.extra/100)/unit-1e-9)):0;
-  const bC=sv(nC,ar(pcs.filter(p=>p.m==='case')),A),bB=sv(nB,ar(pcs.filter(p=>p.m==='back')),A),bF=sv(nF,ff.reduce((t,x)=>t+x+S.k,0),96);
+  const SG=sheetGroups(pcs,S),cs=SG[0].r;
+  [...new Map(SG.flatMap(g=>g.r.over).map(p=>[p.id,p])).values()].forEach(p=>bad.push(`Part ${p.id} (${p.name.toLowerCase()}, ${fr(p.l)} × ${fr(p.w)}) is bigger than the sheet. Pick a bigger sheet in Advanced.`));
+  const nC=SG[0].n,nF=pack1d(ff,96,S.k);
+  const sv=(n,used,unit)=>n?Math.max(n,Math.ceil(used*(1+S.extra/100)/unit-1e-9)):0;
+  const bF=sv(nF,ff.reduce((t,x)=>t+x+S.k,0),96);
   const sz=S.SL===96&&S.SW===48?'4×8 ft':S.SL===120?'4×10 ft':S.SL===60?'5×5 ft':'49×97 in';
   const sp=(n,b)=>b>n?`${n} needed + ${b-n} extra for mistakes`:(n?'Leftover covers mistakes':'');
   const pl=(n,a,b)=>n===1?a:b;
   const items=[
-    [bC,`${pl(bC,'sheet','sheets')} of ${tName(S.t)}, ${sz}`,sp(nC,bC)],
-    [bB,`${pl(bB,'sheet','sheets')} of ${fr(S.bt)} in plywood for backs, ${sz}`,sp(nB,bB)],
+    ...SG.map(g=>[g.b,`${pl(g.b,'sheet','sheets')} of ${g.buy}, ${sz}`,sp(g.n,g.b)]),
     S.style==='ff'?[bF,`${pl(bF,'board','boards')} of 1×2 wood, 8 ft, for face frames`,sp(nF,bF)]:null,
     [hw.h,`${S.style==='ff'?'face frame':'full overlay'} hinges`,''],
-    [hw.pulls,pl(hw.pulls,'door pull','door pulls'),''],
+    ...slideBuy(hw),
+    [hw.pulls,pl(hw.pulls,'pull','pulls'),'One per door and drawer'],
     hw.pins?[hw.pins,'shelf pins',''] :null,
     [Math.ceil(band/12*(1+S.extra/100)),'ft of edge banding','For the plywood edges you can see']
   ].filter(x=>x&&x[0]);
   lastBuy=items;
+  const nCab=cabs.reduce((t,c)=>t+Math.max(1,Math.round(c.q||1)),0),nPart=rows.filter(r=>!r.grp).reduce((t,r)=>t+r.q,0);
+  $('#sum').textContent=`${nCab} ${pl(nCab,'cabinet','cabinets')}, ${nPart} parts to cut. Open the cut list below for every size.`;
   $('#buy').innerHTML=items.map(([v,l,s])=>`<li><b>${v}</b><span>${esc(l)}${s?`<small>${esc(s)}</small>`:''}</span></li>`).join('');
   $('#warn').innerHTML=bad.length?`<div class="warn">${bad.map(esc).join('<br>')}</div>`:'';
   $('#warn').hidden=!bad.length;
@@ -229,12 +247,12 @@ const sv=(n,used,unit)=>n?Math.max(n,Math.ceil(used*(1+S.extra/100)/unit-1e-9)):
     return `<div class="sh"><p><b>${esc(mat)}, sheet ${i+1} of ${tot}</b><span>${Math.round(used/(S.SL*S.SW)*100)}% used</span></p>
     <svg viewBox="-0.5 -0.5 ${S.SL+1} ${S.SW+1}" role="img" aria-label="${esc(mat)} sheet ${i+1} cutting diagram" font-family="Barlow,sans-serif"><rect x="0" y="0" width="${S.SL}" height="${S.SW}" fill="var(--sheet)" stroke="var(--mut)" stroke-width=".3" stroke-dasharray="1.2 .8"/>${rects}</svg></div>`};
   $('#sh1').innerHTML=cs.sheets.length?draw(cs.sheets[0],0,nC,tName(S.t),'--ply'):'';
-  const tot=nC+nB;$('#more').textContent=tot>1?`See all ${tot} sheets`:'See full size';
-  $('#sheets').innerHTML=cs.sheets.map((s,i)=>draw(s,i,nC,tName(S.t),'--ply')).join('')+bs.sheets.map((s,i)=>draw(s,i,nB,fr(S.bt)+' in back','--bk')).join('');
+  const tot=SG.reduce((t,g)=>t+g.n,0);$('#more').textContent=tot>1?`See all ${tot} sheets`:'See full size';
+  $('#sheets').innerHTML=SG.map(g=>g.r.sheets.map((s,i)=>draw(s,i,g.n,g.mat,g.cls)).join('')).join('');
   $('#cl tbody').innerHTML=rows.map(r=>r.grp?`<tr class="grp"><td colspan="5">${esc(r.grp)}</td></tr>`:`<tr><td><span class="id">${r.id}</span></td><td>${esc(r.name)}</td><td class="n">${r.q}</td><td class="n">${fr(r.l)}</td><td class="n">${fr(r.w)}</td></tr>`).join('');
   last=rows;
   if(act>=cabs.length)act=cabs.length-1;
-  $('#ctabs').innerHTML=cabs.length>1?cabs.map((c,i)=>`<button type="button" data-a="${i}" aria-pressed="${i===act}">${i+1}. ${NAME[c.type]} ${fr(c.w)}</button>`).join(''):'';
+  $('#ctabs').innerHTML=cabs.length>1?cabs.map((c,i)=>`<button type="button" data-a="${i}" aria-pressed="${i===act}">${i+1}. ${NAME[base(kind(c))]} ${fr(c.w)}</button>`).join(''):'';
   drawCab();
 }
 const fig=$('#fig');
@@ -243,8 +261,8 @@ function drawCab(){
   if(!g||!Wp){fig.innerHTML='';return}
   const{c,S,ids,P,r:G}=g,FF=S.style==='ff',T=S.t,W=c.w,toe=c.type==='wall'?0:S.toe,Hb=c.h-toe,dp=(FF?c.d-0.75:c.d)-S.bt;
   $('#figt').textContent=`${NAME[c.type]} cabinet, ${fr(W)} × ${fr(c.h)}`;
-  const door=P.find(p=>p.name==='Door'),n=G.n,rows=G.rows.length;
-  const dW=door?n*G.dw+(n-1)/8:0;
+  const door=S.doors&&G.rows.length,nF=G.rows.reduce((t,r)=>t+r.n,0);
+  const dW=door?Math.max(...G.rows.map(r=>r.n*r.w+(r.n-1)/8)):0;
   const gap=Wp<520?22:40,mL=30,mB=34,mT=30,narrow=Wp<520,mR=narrow?6:34;
   const spanW=W+c.d+(door?dW:0),avail=Wp-mL-mR-gap*(door?2:1);let sc=Math.min(avail/spanW,(360-mT-mB)/c.h);
   const need=Math.round(Math.max(180,c.h*sc+mT+mB));if(Math.abs(need-Hp)>2){fig.style.height=need+'px'}
@@ -267,9 +285,11 @@ function drawCab(){
   const sh=[];let fixedY=null;
   if(c.type==='tall'){fixedY=G.mid-tt;rect(o1,tt,fixedY,W-2*tt,tt,'var(--ply)');const lo=Math.ceil(c.s/2),up=c.s-lo;
     for(let j=1;j<=lo;j++)sh.push(bY+tt+(fixedY-bY-tt)*j/(lo+1));for(let j=1;j<=up;j++)sh.push(fixedY+tt+(toe+Hb-tt-fixedY-tt)*j/(up+1))}
-  else{const lo=bY+tt+(hr&&hr.q>1?4:0),hi=toe+Hb-tt-(hr?4:0);for(let j=1;j<=c.s;j++)sh.push(lo+(hi-lo-tt)*j/(c.s+1))}
+  else{const B=G.D.boxes,lo=bY+tt+(hr&&hr.q>1?4:0),hi=B.length?Math.min(...B.map(b=>b.lo)):toe+Hb-tt-(hr?4:0),ns=P.find(p=>p.name==='Shelf')?.q||0;for(let j=1;j<=ns;j++)sh.push(lo+(hi-lo-tt)*j/(ns+1))}
   sh.forEach(y=>rect(o1,tt+.1,y,W-2*tt-.2,tt,'var(--ply)'));
-  if(FF){const fw=1.5;rect(o1,0,toe,fw,Hb,'var(--plye)');rect(o1,W-fw,toe,fw,Hb,'var(--plye)');rect(o1,fw,toe,W-2*fw,fw,'var(--plye)');rect(o1,fw,toe+Hb-fw,W-2*fw,fw,'var(--plye)');if(c.type==='tall')rect(o1,fw,G.mid-fw,W-2*fw,fw,'var(--plye)')}
+  // drawer boxes, seen from the front, with their slides
+  G.D.boxes.forEach((b,j)=>{const x=(W-b.w)/2;rect(o1,x,b.y,b.w,b.h,'var(--sheet)');if(j===G.D.boxes.length-1)tag(o1,W/2,b.y+b.h/2,ids['Drawer box front'])});
+  if(FF){const fw=1.5;rect(o1,0,toe,fw,Hb,'var(--plye)');rect(o1,W-fw,toe,fw,Hb,'var(--plye)');rect(o1,fw,toe,W-2*fw,fw,'var(--plye)');rect(o1,fw,toe+Hb-fw,W-2*fw,fw,'var(--plye)');if(c.type==='tall')rect(o1,fw,G.mid-fw,W-2*fw,fw,'var(--plye)');G.rows.forEach((r,j)=>{if(r.ob!==undefined&&j<G.rows.length-1)rect(o1,fw,r.ob+r.o,W-2*fw,fw,'var(--plye)')})}
   tag(o1,FF?0.75:tt/2,toe+Hb*0.62,FF?ids['Face frame stile']:ids['Side']);
   tag(o1,W/2,FF?toe+0.75:bY+tt/2,FF?ids['Face frame rail']:ids['Bottom']);
   tag(o1,W*(FF?0.7:0.5),toe+Hb-tt/2,ids[c.type==='base'?'Top strip':'Top']);
@@ -286,11 +306,12 @@ function drawCab(){
   tag(o2,fz+dp/2,toe+Hb/2,ids['Side']);
   dimH(o2,0,c.d,0,fr(c.d)+'"');lbl(X(o2,c.d/2),Y(c.h)-14,'Side');
   // doors
-  if(door){const up=P.find(p=>p.name==='Upper door');
-    G.rows.forEach((rw,r)=>{for(let k=0;k<n;k++){const x=k*(G.dw+1/8),y=rw.y;rect(o3,x,y,G.dw,rw.h,'var(--ply)');
-      const hx=n===1||k===0?1.6:G.dw-1.6,hc=hinges(rw.h,G.dw,S);for(let h=0;h<hc;h++){const hy=y+3+(rw.h-6)*h/(hc-1);out+=`<circle cx="${X(o3,x+hx)}" cy="${Y(hy)}" r="3.2" fill="var(--bg)" stroke="var(--ink)" stroke-width="1"/>`}}
-      tag(o3,G.dw/2,rw.y+rw.h/2,ids[r&&up?'Upper door':'Door'])});
-    dimH(o3,0,G.dw,0,fr(G.dw)+'"');lbl(X(o3,dW/2),Y(c.h)-14,n*rows>1?`Doors (${n*rows})`:'Door');
+  if(door){const up=P.find(p=>p.name==='Upper door'),nm=(rw,r)=>rw.kind==='false'?'False front':rw.kind==='drawer'?(rw.top&&ids['Top drawer front']?'Top drawer front':'Drawer front'):r&&up?'Upper door':'Door';
+    G.rows.forEach((rw,r)=>{for(let k=0;k<rw.n;k++){const x=k*(rw.w+1/8),y=rw.y;rect(o3,x,y,rw.w,rw.h,'var(--ply)');
+      if(rw.kind==='door'){const hx=rw.n===1||k===0?1.6:rw.w-1.6,hc=hinges(rw.h,rw.w,S);for(let h=0;h<hc;h++){const hy=y+3+(rw.h-6)*h/(hc-1);out+=`<circle cx="${X(o3,x+hx)}" cy="${Y(hy)}" r="3.2" fill="var(--bg)" stroke="var(--ink)" stroke-width="1"/>`}}
+      else if(rw.kind==='drawer')out+=`<path d="M${X(o3,x+rw.w/2-3)} ${Y(y+rw.h-2.2)}h${6*sc}" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>`}
+      tag(o3,rw.kind==='drawer'?rw.w*0.2:rw.w/2,rw.y+rw.h/2,ids[nm(rw,r)])});
+    dimH(o3,0,G.rows[0].w,0,fr(G.rows[0].w)+'"');lbl(X(o3,dW/2),Y(c.h)-14,nF>1?`${G.rows.every(r=>r.kind==='door')?'Doors':'Fronts'} (${nF})`:'Door');
     if(!narrow){const xr=X(o3,dW)+16;G.rows.forEach(rw=>dimV(xr,rw.y,rw.y+rw.h,fr(rw.h)+'"'))}}
   out=`<svg viewBox="0 0 ${Wp} ${Hq}" role="img" aria-label="Scale drawing of the cabinet with parts lettered" font-family="Barlow,sans-serif" style="paint-order:stroke">${out}</svg>`;
   fig.innerHTML=out;
@@ -303,17 +324,18 @@ function setMode(m){
   mode=m;try{localStorage.setItem('cc-mode',m)}catch(e){}
   $('#m-s').setAttribute('aria-pressed',m==='s');$('#m-a').setAttribute('aria-pressed',m==='a');
   $('#adv').hidden=m==='s';
-  $('#mtxt').textContent=m==='s'?'Standard sizes. Good for a first build.':'Any size, materials, style and saw settings.';
-  if(m==='s')cabs=cabs.map(c=>({...c,d:DEF[c.type].d,s:DEF[c.type].s}));
+  $('#mtxt').textContent=m==='s'?'Standard sizes. Good for a first build. Drawers and other options are in Advanced.':'Any size, drawers, materials, style and saw settings.';
+  // Simple mode has no drawer cabinets: they turn back into plain base cabinets
+  if(m==='s')cabs=cabs.map(c=>({...c,dr:0,d:DEF[c.type].d,s:DEF[c.type].s}));
   drawCabs();calc();
 }
 const setStyle=s=>{style=s;$('#st-fl').setAttribute('aria-pressed',s==='fl');$('#st-ff').setAttribute('aria-pressed',s==='ff');
   $('#sthint').textContent=s==='fl'?'Plain box, doors cover the whole front. Easiest to build.':'Wood frame on the front, traditional look. Doors overlap the frame by 1/2 in.';calc()};
 $('#cabs').addEventListener('input',e=>{const el=e.target,i=+el.dataset.i,k=el.dataset.k;if(!k)return;$('#ex').hidden=true;
-  if(k==='type'){cabs[i]={...cabs[i],type:el.value,...DEF[el.value]};drawCabs();$('#ty'+i).focus()}else cabs[i][k]=parseFloat(el.value);calc()});
+  if(k==='type'){cabs[i]={...cabs[i],dr:0,type:base(el.value),...DEF[el.value]};drawCabs();$('#ty'+i).focus()}else cabs[i][k]=parseFloat(el.value);calc()});
 $('#cabs').addEventListener('click',e=>{const d=e.target.dataset.del;if(d===undefined||cabs.length<2)return;cabs.splice(+d,1);drawCabs();calc()});
 $('#addc').addEventListener('click',()=>{$('#ex').hidden=true;cabs.push({type:'base',...DEF.base,q:1});act=cabs.length-1;drawCabs();calc();$('#ty'+(cabs.length-1)).focus()});
-['#t','#tc','#bt','#sheet','#kerf','#toe','#extra','#doors','#grain'].forEach(s=>$(s).addEventListener('input',calc));
+['#t','#tc','#bt','#sheet','#kerf','#toe','#extra','#doors','#grain','#slide'].forEach(s=>$(s).addEventListener('input',calc));
 $('#m-s').addEventListener('click',()=>setMode('s'));$('#m-a').addEventListener('click',()=>setMode('a'));
 $('#st-fl').addEventListener('click',()=>setStyle('fl'));$('#st-ff').addEventListener('click',()=>setStyle('ff'));
 const asText=()=>['CABINET CUT LIST (cabinetcalculator.com)','','WHAT TO BUY',...lastBuy.map(([v,l,s])=>`${v}  ${l}${s?' ('+s+')':''}`),'','CUT LIST (inches: qty, length x width; length runs with the grain)',...last.map(r=>r.grp?'\n'+r.grp:`${r.id}  ${r.name}  x${r.q}  ${fr(r.l)} x ${fr(r.w)}`)].join('\n').replace(/\n{3,}/g,'\n\n');
@@ -321,6 +343,14 @@ const say=t=>{$('#msg').textContent=t;setTimeout(()=>$('#msg').textContent='',30
 $('#print').addEventListener('click',()=>{try{window.print()}catch(e){say('Printing is blocked here. Use your browser menu.')}});
 $('#copy').addEventListener('click',async()=>{const txt=asText();
   try{await navigator.clipboard.writeText(txt);$('#msg').textContent='Copied'}catch(e){$('#msg').textContent='Copy is blocked here. Select the table instead.'}setTimeout(()=>$('#msg').textContent='',2500)});
+// details: the cut list and drawings open on request; the cutting diagram section follows them. Printing shows everything.
+const det=$('#det'),showDet=()=>{$('#diagrams').hidden=!det.open;det.querySelector('summary').textContent=det.open?'Hide cut list and drawings':'Show cut list and drawings';if(det.open)drawCab()};
+det.addEventListener('toggle',showDet);
+const openDet=()=>{if(!det.open){det.open=true;showDet()}};
+addEventListener('hashchange',()=>{if(location.hash==='#diagrams')openDet()});
+document.querySelectorAll('a[href="#diagrams"]').forEach(a=>a.addEventListener('click',openDet));
+addEventListener('beforeprint',openDet);
+if(location.hash==='#diagrams')openDet();
 setMode(mode);
 }
 </script>
