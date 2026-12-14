@@ -4,7 +4,7 @@ import core from '../lib/cabinet-core.js?raw';
 const schema = {"@context": "https://schema.org", "@type": "WebApplication", "name": "Cabinet Calculator", "applicationCategory": "DesignApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "url": "https://cabinetcalculator.com/", "description": "Cut list, plywood shopping list and cutting diagram for base, wall and tall cabinets, frameless or face frame."};
 ---
 <Base title="Cabinet Calculator: Free Cut List and Plywood Calculator" description="Free cabinet calculator for base, wall and tall cabinets. Get every part size, a cut list, how many sheets of plywood to buy, and a cutting diagram." schema={schema}>
-<Fragment slot="nav"><a href="#calc">Calculator</a><a href="#diagrams">Cutting diagram</a><a href="#how">How it works</a><a href="#faq">Questions</a><a href="/kitchen-cabinet-calculator/">Whole kitchen</a></Fragment>
+<Fragment slot="nav"><a href="#calc">Calculator</a><a href="#diagrams">Cutting diagram</a><a href="#how">How it works</a><a href="#faq">Questions</a><a href="/kitchen-cabinet-calculator/">Whole kitchen</a><a href="/kitchen-cabinet-cost-calculator/">Cost</a></Fragment>
 <header class="band" id="top" style="padding-bottom:0"><div class="wrap">
 <h1>Cabinet Calculator</h1>
 <p class="lede">A free cut list calculator for base, wall and tall cabinets. Pick your sizes. You get a shopping list, every part size to cut, and a diagram of how to cut each sheet of plywood.</p>
@@ -20,7 +20,7 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
     </div>
     <p id="mtxt">Standard sizes. Good for a first build.</p>
   </div>
-  <p class="ex" id="ex">Example below: one 30 in base cabinet. Change it to yours. Planning a whole wall? Try the <a href="/kitchen-cabinet-calculator/" style="color:var(--acc)">kitchen cabinet calculator</a>.</p>
+  <p class="ex" id="ex">Example below: one 30 in base cabinet. Change it to yours. Planning a whole wall? Try the <a href="/kitchen-cabinet-calculator/" style="color:var(--acc)">kitchen cabinet calculator</a>. Pricing a kitchen? See the <a href="/kitchen-cabinet-cost-calculator/" style="color:var(--acc)">cabinet cost calculator</a>.</p>
   <div id="cabs"></div>
   <button type="button" class="btn ghost add" id="addc">+ Add another cabinet</button>
 
