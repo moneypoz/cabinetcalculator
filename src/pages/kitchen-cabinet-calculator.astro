@@ -25,7 +25,10 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
 .kfig svg{display:block;width:100%;min-width:560px;height:auto}
 .leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin-top:6px}
 .leg i{display:inline-block;width:12px;height:12px;border:1px solid var(--plye);vertical-align:-1px;margin-right:4px}
-@media print{.kfig svg{min-width:0}}
+.tot{flex-wrap:wrap;gap:4px 12px}
+.swipe{display:none;margin:0 0 4px}
+@media(max-width:620px){.swipe{display:block}}
+@media print{.kfig svg{min-width:0}.swipe{display:none}}
 </style>
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1>Kitchen Cabinet Calculator</h1>
@@ -40,7 +43,7 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
     <div><label for="ft" class="hint" style="margin:0">Feet</label><input type="number" id="ft" value="14" min="0" step="1" inputmode="numeric"></div>
     <div><label for="in" class="hint" style="margin:0">Inches</label><input type="number" id="in" value="0" min="0" step="0.125" inputmode="decimal"></div>
   </div>
-  <p class="hint">One straight wall, corner to corner. For an L-shaped kitchen, do each wall on its own.</p>
+  <p class="hint">Measure one straight wall, corner to corner, at countertop height (36 in up). For an L-shaped kitchen, do each wall on its own.</p>
 
   <div class="g4 fld">
     <div><label for="fridge">Fridge space</label><select id="fridge"><option value="0">None</option><option value="30">30 in</option><option value="33">33 in</option><option value="36" selected>36 in</option></select></div>
@@ -50,16 +53,17 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
   </div>
   <label class="chk"><input type="checkbox" id="lw" checked> Left end touches a wall</label>
   <label class="chk"><input type="checkbox" id="rw" checked> Right end touches a wall</label>
-  <p class="hint">A filler of at least 1-1/2 in goes at each wall end so doors clear the wall.</p>
-  <div class="fld"><label for="uh">Wall cabinets</label><select id="uh"><option value="0">None</option><option value="30" selected>30 in tall</option><option value="36">36 in tall</option><option value="42">42 in tall</option></select></div>
+  <p class="hint">A filler strip of at least 1-1/2 in goes at each wall end so doors can open without hitting the wall.</p>
+  <label class="chk" id="winl"><input type="checkbox" id="win"> Window over the sink (no wall cabinet there)</label>
+  <div class="fld"><label for="uh">Wall cabinets</label><select id="uh"><option value="0">None</option><option value="30" selected>30 in tall</option><option value="36">36 in tall</option><option value="42">42 in tall</option></select><p class="hint">Hung 18 in above the countertop. On an 8 ft ceiling, 30 in leaves a 12 in gap above, 42 in goes to the ceiling.</p></div>
   <div class="fld"><span class="lab">Cabinet style</span><div class="seg" role="group" aria-label="Cabinet style" style="margin-top:3px"><button type="button" id="st-fl" aria-pressed="true">Frameless</button><button type="button" id="st-ff" aria-pressed="false">Face frame</button></div></div>
 
   <div class="adv">
-    <div class="row" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3>Layout, left to right</h3><button type="button" class="btn ghost" id="reset" style="min-height:34px;padding:4px 10px;font-size:14px">Reset</button></div>
-    <p class="hint" style="margin-top:0">Suggested sizes. Change a width, move or remove a cabinet. Changing anything above resets this list.</p>
+    <div class="row" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3>Layout, left to right</h3><button type="button" class="btn ghost" id="reset" style="min-height:34px;padding:4px 10px;font-size:14px">Reset to suggested</button></div>
+    <p class="hint" style="margin-top:0">These sizes fit your wall. Change a width, move items with the arrows, or remove one. Changing anything above starts this list over.</p>
     <ul class="lay" id="lay"></ul>
     <button type="button" class="btn ghost add" id="addb">+ Add base cabinet</button>
-    <div class="tot"><span>Used <b id="used"></b></span><span>Wall <b id="wall"></b></span></div>
+    <div class="tot"><span>Cabinets and appliances <b id="used"></b></span><span>Fillers <b id="fil"></b></span><span>Wall <b id="wall"></b></span></div>
   </div>
 </aside>
 
@@ -67,7 +71,7 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
   <div id="warn" hidden></div>
   <div class="pan">
     <h2>Your wall</h2>
-    <div class="kfig" id="kfig"></div>
+    <p class="hint swipe">Swipe sideways to see the whole wall.</p><div class="kfig" id="kfig"></div>
     <div class="leg"><span><i style="background:var(--ply)"></i>Cabinet you build</span><span><i style="background:var(--sheet)"></i>Appliance</span><span><i style="background:var(--bk)"></i>Filler</span><span>Numbers match the cut list.</span></div>
   </div>
   <div class="duo">
@@ -102,7 +106,7 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
     <li>Appliances go in this order: fridge at the left end, then the range, then the sink base with the dishwasher on its right. Move them in the list to match your kitchen.</li>
     <li>The space left over is filled with base cabinets in 3 in steps, 9 to 36 in wide, as even as possible. Cabinets go between the range and sink first, then beside the fridge, then at the end.</li>
     <li>What can't be filled in 3 in steps becomes fillers at the wall ends, at least 1-1/2 in each.</li>
-    <li>Wall cabinets sit above each base cabinet, the sink and the dishwasher, the same width, 18 in above the countertop. There is none over the range, to leave room for a hood. Over the fridge goes a short cabinet: 15 in with 30 in wall cabinets, 18 in with 36 in, 24 in with 42 in.</li>
+    <li>Wall cabinets sit above each base cabinet, the sink and the dishwasher, the same width, 18 in above the countertop. There is none over the range, to leave room for a hood, and none over the sink if you tick the window box. Over the fridge goes a short cabinet: 12 in with 30 in wall cabinets, 18 in with 36 in, 24 in with 42 in. That leaves 72 in above the floor, room for most fridges up to 71 in tall. Check your fridge's height and the air gap its manual asks for.</li>
     <li>Base cabinets are 34-1/2 in tall with a built-in 4 in toe kick and 24 in deep. Wall cabinets are 12 in deep. Sink bases have no shelf.</li>
   </ul>
 </div>
@@ -132,8 +136,9 @@ const $=s=>document.querySelector(s);
 const DEFS={t:0.71875,bt:0.21875,mdf:false,SL:96,SW:48,k:0.125,toe:4,extra:10,doors:true,grain:true,style:'fl'};
 const BW=[9,12,15,18,21,24,27,30,33,36],MINF=1.5,BASEH=34.5,UPY=54;
 const NM={fridge:'Fridge',range:'Range',sink:'Sink base',dw:'Dishwasher',base:'Base cabinet'};
-const OVERF={30:15,36:18,42:24},WSH={30:2,36:2,42:3};
-let st={len:168,fridge:36,range:30,sink:36,dw:24,lw:true,rw:true,uh:30,style:'fl'},items=[];
+// over-fridge cabinet height: leaves 72 in under it, so fridges up to about 71 in tall fit with air space above
+const OVERF={30:12,36:18,42:24},WSH={30:2,36:2,42:3};
+let st={len:168,fridge:36,range:30,sink:36,dw:24,lw:true,rw:true,uh:30,win:false,style:'fl'},items=[];
 
 // split u steps of 3 in into the fewest cabinets of 9 to 36 in, as even as possible
 function split(u){const n=Math.ceil(u/12),a=[];for(let i=0;i<n;i++)a.push(3*(Math.floor(u/n)+(i<u%n?1:0)));return a}
@@ -162,7 +167,7 @@ function cabinets(o,items,e){
   const out=[];let x=e.L;
   items.forEach(t=>{
     if(t.k==='base'||t.k==='sink')out.push({x,type:'base',w:t.w,h:BASEH,d:24,s:t.k==='sink'?0:1,role:t.k==='sink'?'Sink base':'Base'});
-    if(o.uh&&t.k!=='range')out.push(t.k==='fridge'?{x,type:'wall',w:t.w,h:OVERF[o.uh],d:12,s:0,role:'Over fridge'}:{x,type:'wall',w:t.w,h:o.uh,d:12,s:WSH[o.uh],role:'Wall'});
+    if(o.uh&&t.k!=='range'&&!(o.win&&t.k==='sink'))out.push(t.k==='fridge'?{x,type:'wall',w:t.w,h:OVERF[o.uh],d:12,s:0,role:'Over fridge'}:{x,type:'wall',w:t.w,h:o.uh,d:12,s:WSH[o.uh],role:'Wall'});
     x+=t.w});
   return out;
 }
@@ -172,7 +177,7 @@ function fillerParts(o,items,e,S){
   [[o.lw,e.L,items[0]],[o.rw,e.R,items[items.length-1]]].forEach(([wall,w,t])=>{
     if(!wall||w<1/16-1e-9)return;
     if(t.k==='base'||t.k==='sink')P.push({name:'Base filler',l:BASEH-S.toe,w,m:'case',q:1,band:0,rot:false});
-    if(o.uh&&t.k!=='range')P.push({name:'Wall filler',l:t.k==='fridge'?OVERF[o.uh]:o.uh,w,m:'case',q:1,band:0,rot:false});
+    if(o.uh&&t.k!=='range'&&!(o.win&&t.k==='sink'))P.push({name:'Wall filler',l:t.k==='fridge'?OVERF[o.uh]:o.uh,w,m:'case',q:1,band:0,rot:false});
   });
   return P;
 }
@@ -204,14 +209,22 @@ function drawList(){
     <span class="nm">${NM[t.k]}</span>${t.k==='base'?`<select data-w="${i}" aria-label="Base cabinet ${i+1} width">${opt(BW,t.w)}</select>`:`<span class="fixw">${fr(t.w)}</span>`}
     <button type="button" class="x" data-del="${i}" aria-label="Remove ${NM[t.k]}">×</button></li>`).join('')||'<li><span class="nm">Nothing yet. Add a base cabinet.</span></li>';
 }
-const ftin=x=>{const f=Math.floor(x/12+1e-9),i=x-f*12;return (f?f+' ft ':'')+(i>1e-9||!f?fr(i)+' in':'').trim()};
+const ftin=x=>{const f=Math.floor(x/12+1e-9),i=x-f*12;return ((f?f+' ft ':'')+(i>1e-9||!f?fr(i)+' in':'')).trim()};
 let J=null;
 function calc(){
   J=job(st,items);const{S,e,G,rows,cs,bs,nC,nB,nF,bC,bB,bF,hw,band}=J,bad=[];
-  $('#used').textContent=ftin(e.used);$('#wall').textContent=ftin(st.len);
-  if(e.left<-1e-9)bad.push(`The layout is ${fr(-e.left)} in longer than the wall. Make a cabinet smaller or remove one.`);
+  $('#used').textContent=ftin(e.used);$('#fil').textContent=e.left>=0?fr(e.left)+' in':'none';$('#wall').textContent=ftin(st.len);
+  const apw=items.filter(t=>t.k!=='base').reduce((a,t)=>a+t.w,0),minf=(st.lw?MINF:0)+(st.rw?MINF:0);
+  if(apw+minf>st.len+1e-9)bad.push(`Your appliances and fillers need ${ftin(apw+minf)}, but the wall is ${ftin(st.len)}. Pick a smaller appliance or set one to None above, or move one to another wall.`);
+  else if(e.left<-1e-9)bad.push(`The layout is ${fr(-e.left)} in longer than the wall. Make a base cabinet smaller or remove one.`);
   else{[[st.lw,e.L,'left'],[st.rw,e.R,'right']].forEach(([w,v,s])=>{if(w&&items.length&&v<MINF-1e-9)bad.push(`The ${s} filler is only ${fr(v)} in. Doors may hit the wall. Make a cabinet 3 in smaller.`)});
-    const room=e.left-(st.lw?MINF:0)-(st.rw?MINF:0);if(room>=9-1e-9)bad.push(`There is ${fr(room)} in of unused space. Add a cabinet or make one wider.`)}
+    const room=e.left-(st.lw?MINF:0)-(st.rw?MINF:0);if(room>=9-1e-9)bad.push(`There is ${fr(room)} in of unused space. Add a cabinet or make one wider.`)
+    // counter next to the range (NKBA: at least 12 in on one side and 15 in on the other)
+    const run=(i,d)=>{let s=0;for(let j=i+d;j>=0&&j<items.length;j+=d){const k=items[j].k;if(k==='fridge'||k==='range')break;s+=items[j].w}return s};
+    items.forEach((t,i)=>{if(t.k!=='range')return;const a=run(i,-1),b=run(i,1);if(Math.min(a,b)<12-1e-9||Math.max(a,b)<15-1e-9)bad.push(`The range has ${fr(a)} in of counter on its left and ${fr(b)} in on its right. Kitchen planning guides (NKBA) ask for at least 12 in on one side and 15 in on the other, for safety. Move it or add a base cabinet.`)});
+    // a dishwasher at the end of the run has no cabinet side to hold the countertop
+    [0,items.length-1].forEach(i=>{if(items[i]&&items[i].k==='dw')bad.push('The dishwasher is at the end of the run. Add a finished end panel beside it to hold up the countertop (not in the cut list), or move it.')});
+  }
   [...new Map([...cs.over,...bs.over].map(p=>[p.id,p])).values()].forEach(p=>bad.push(`Part ${p.id} (${p.name.toLowerCase()}) is bigger than a 4×8 sheet.`));
   $('#warn').innerHTML=bad.length?`<div class="warn">${bad.map(esc).join('<br>')}</div>`:'';$('#warn').hidden=!bad.length;
   const pl=(n,a,b)=>n===1?a:b,sp=(n,b)=>b>n?`${n} needed + ${b-n} extra for mistakes`:(n?'Leftover covers mistakes':'');
@@ -242,12 +255,12 @@ function drawWall(){
   if(st.rw)o+=`<path d="M${mx+st.len} ${Y(0)}V${Y(top+4)}" stroke="var(--ink)" stroke-width="1.2"/>`;
   // fillers
   if(items.length)[[st.lw,0,e.L,items[0]],[st.rw,st.len-e.R,e.R,items[items.length-1]]].forEach(([w,x,v,t])=>{if(!w||v<1/16-1e-9)return;
-    if(t.k==='base'||t.k==='sink')R(x,S.toe,v,BASEH-S.toe,'var(--bk)');if(st.uh&&t.k!=='range'){const h=t.k==='fridge'?OVERF[st.uh]:st.uh;R(x,t.k==='fridge'?top-h:UPY,v,h,'var(--bk)')}});
+    if(t.k==='base'||t.k==='sink')R(x,S.toe,v,BASEH-S.toe,'var(--bk)');if(st.uh&&t.k!=='range'&&!(st.win&&t.k==='sink')){const h=t.k==='fridge'?OVERF[st.uh]:st.uh;R(x,t.k==='fridge'?top-h:UPY,v,h,'var(--bk)')}});
   let x=e.L,cnt=0;const toe=S.toe;
   items.forEach(t=>{const w=t.w,cx=x+w/2;
     if(t.k==='base'||t.k==='sink'){R(x,toe,w,BASEH-toe,'var(--ply)');o+=`<rect x="${(mx+x).toFixed(2)}" y="${Y(toe).toFixed(2)}" width="${w.toFixed(2)}" height="${toe}" fill="var(--mut)" opacity=".35"/>`;
       if(w>24)o+=`<path d="M${mx+cx} ${Y(toe+1)}V${Y(BASEH-1)}" stroke="var(--plye)" stroke-width=".35"/>`;
-      R(x,BASEH,w,1.5,'var(--plye)');if(t.k==='sink')o+=`<path d="M${mx+cx-9} ${Y(BASEH+1.5)}v3h18v-3" fill="none" stroke="var(--ink)" stroke-width=".4"/>`}
+      R(x,BASEH,w,1.5,'var(--plye)');if(t.k==='sink'&&st.win){R(x+3,UPY-6,w-6,Math.max(24,(st.uh||30)-6),'none');T(cx,UPY+8,'Window',3,'var(--mut)',500)}if(t.k==='sink')o+=`<path d="M${mx+cx-9} ${Y(BASEH+1.5)}v3h18v-3" fill="none" stroke="var(--ink)" stroke-width=".4"/>`}
     if(t.k==='dw'){R(x,0,w,BASEH,'var(--sheet)');R(x,BASEH,w,1.5,'var(--plye)');T(cx,BASEH/2,'DW',3.4,'var(--mut)')}
     if(t.k==='range'){R(x,0,w,36,'var(--sheet)');T(cx,20,'Range',3.4,'var(--mut)');if(st.uh){o+=`<path d="M${mx+x+2} ${Y(UPY+6)}L${mx+cx-5} ${Y(top-2)}H${mx+cx+5}L${mx+x+w-2} ${Y(UPY+6)}Z" fill="none" stroke="var(--mut)" stroke-width=".4" stroke-dasharray="1.2 .8"/>`;T(cx,UPY+9,'Hood',3,'var(--mut)',500)}}
     if(t.k==='fridge'){R(x,0,w,70,'var(--sheet)');T(cx,36,'Fridge',3.4,'var(--mut)')}
@@ -261,10 +274,11 @@ function drawWall(){
 }
 
 function readTop(){const n=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>=0?v:d};
-  st={...st,len:n('#ft',0)*12+n('#in',0),fridge:+$('#fridge').value,range:+$('#range').value,sink:+$('#sink').value,dw:+$('#dw').value,lw:$('#lw').checked,rw:$('#rw').checked,uh:+$('#uh').value}}
+  $('#winl').hidden=!+$('#sink').value;
+  st={...st,win:$('#win').checked&&!!+$('#sink').value,len:n('#ft',0)*12+n('#in',0),fridge:+$('#fridge').value,range:+$('#range').value,sink:+$('#sink').value,dw:+$('#dw').value,lw:$('#lw').checked,rw:$('#rw').checked,uh:+$('#uh').value}}
 function reset(){readTop();items=suggest(st);drawList();calc()}
 ['#ft','#in','#fridge','#range','#sink','#dw','#lw','#rw'].forEach(s=>$(s).addEventListener('input',reset));
-$('#uh').addEventListener('input',()=>{readTop();calc()});
+['#uh','#win'].forEach(s=>$(s).addEventListener('input',()=>{readTop();calc()}));
 $('#reset').addEventListener('click',reset);
 const setStyle=s=>{st.style=s;$('#st-fl').setAttribute('aria-pressed',s==='fl');$('#st-ff').setAttribute('aria-pressed',s==='ff');calc()};
 $('#st-fl').addEventListener('click',()=>setStyle('fl'));$('#st-ff').addEventListener('click',()=>setStyle('ff'));

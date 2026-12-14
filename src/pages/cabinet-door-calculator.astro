@@ -95,7 +95,7 @@ input[type=text]{font:16px Barlow,sans-serif;color:var(--ink);background:var(--b
 <div>
   <h2>Hinges</h2>
   <ul class="f">
-    <li>Hinges per door: 2 up to 35 in tall, 3 up to 63 in, 4 up to 79 in, 5 above. Heavy doors get one more (over about 13 lb), and so do doors wider than 23-1/2 in. Weight assumes 3/4 plywood doors. MDF doors are heavier, so add a hinge if you're close.</li>
+    <li>Hinges per door: 2 up to 35-7/16 in tall (900 mm), 3 up to 63 in (1600 mm), 4 up to 78-3/4 in (2000 mm), 5 above. Heavy doors get one more (over about 13 lb), and so do doors wider than 600 mm (about 23-5/8 in). Weight assumes 3/4 plywood doors. MDF doors are heavier, so add a hinge if you're close.</li>
     <li>Full overlay doors use full overlay concealed hinges. Partial overlay doors on a face frame use face frame hinges sold by overlay amount, such as 1/2 in. Inset doors use inset hinges.</li>
     <li>Buy the hinges before you size the doors. Check the hinge maker's chart for the overlay and gap it gives.</li>
   </ul>
@@ -125,7 +125,7 @@ function parseIn(s){s=String(s).trim().replace(/(″|"|”|inches|inch|in)$/i,''
   const m=s.match(/^(?:(\d+(?:\.\d*)?|\.\d+)(?:[\s-]+|$))?(?:(\d+)\/(\d+))?$/);if(!s||!m)return NaN;
   const whole=m[1]?parseFloat(m[1]):0;if(m[2]===undefined)return m[1]?whole:NaN;if(+m[3]===0)return NaN;return whole+(+m[2])/(+m[3])}
 // hinge count: same rule as the cabinet calculator (3/4 plywood door, 23/32 actual)
-const hinges=(h,w)=>{const byH=h<=35.5?2:h<=63?3:h<=79?4:5,kg=h*w/144*0.71875*1.33,byW=kg<=6?2:kg<=12?3:kg<=17?4:5;return Math.max(byH,byW)+(w>23.6?1:0)};
+const MM=25.4,hinges=(h,w)=>{const byH=h<=900/MM+1e-9?2:h<=1600/MM+1e-9?3:h<=2000/MM+1e-9?4:5,kg=h*w/144*0.71875*1.33,byW=kg<=6?2:kg<=12?3:kg<=17?4:5;return Math.max(byH,byW)+(w>600/MM+1e-9?1:0)};
 // o: {ty:'fo'|'po'|'in', w, h, n:'auto'|1|2, r, ov, g}
 function doors(o){
   const {ty,w,h}=o;let one,dh,pair,pg;
@@ -152,7 +152,8 @@ function calc(){
   if(!(o.h>=3&&o.h<=120))bad.push((ty==='fo'?'Height':'Opening height')+' must be a number from 3 to 120.');
   const r=bad.length?null:doors(o);
   if(r&&(r.dw<2||r.dh<2))bad.push('That opening is too small for this many doors.');
-  $('#err').textContent=bad.join(' ');
+  const wide=r&&!bad.length&&r.dw>650/25.4?`Each door is ${frD(r.dw)} in wide. Hinge makers only cover doors up to about 25-1/2 in (650 mm). ${r.n===1?'Use 2 doors.':'Split the opening into two cabinets.'}`:'';
+  $('#err').textContent=[...bad,wide].filter(Boolean).join(' ');
   if(bad.length){$('#big').textContent='–';$('#alt').textContent='';$('#buy').innerHTML='';$('#fig').innerHTML='';last='';return}
   const {n,dw,dh,pg}=r,mm=x=>(x*25.4).toFixed(1).replace(/\.0$/,''),dec=x=>(+x.toFixed(4)).toString();
   $('#rt').textContent=n===1?'Door size':'Door size, each of 2';

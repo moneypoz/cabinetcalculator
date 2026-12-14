@@ -118,7 +118,7 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
   <p>Parts are laid out the way you cut on a table saw: rip a long strip, then cut parts from it. Every cut loses one blade width. The count comes from that real layout, not from dividing area, so it won't come up short. Then it checks you have at least 10% left over for mistakes. If not, it adds a sheet.</p>
   <h3>Hardware</h3>
   <ul class="f">
-    <li>Hinges per door: 2 up to 35 in tall, 3 up to 63 in, 4 up to 79 in, 5 above. Heavy doors get one more (over about 13 lb), and so do doors wider than 23-1/2 in. Based on hinge maker guidance.</li>
+    <li>Hinges per door: 2 up to 35-7/16 in tall (900 mm), 3 up to 63 in (1600 mm), 4 up to 78-3/4 in (2000 mm), 5 above. Heavy doors get one more (over about 13 lb), and so do doors wider than 600 mm (about 23-5/8 in). Based on hinge maker guidance.</li>
     <li>4 shelf pins per shelf. One pull per door.</li>
     <li>Edge banding covers the plywood edges you can see, plus all door edges.</li>
   </ul>
@@ -192,6 +192,8 @@ function calc(){
       band+=p.band*tq;
       for(let j=0;j<tq;j++){if(p.m==='ff')ff.push(p.l);else pcs.push({...p,id:L})}
     });
+    const dr=r.P.find(p=>p.name==='Door');if(dr&&dr.w>650/25.4)bad.push(`Cabinet ${i+1}: each door is ${fr(dr.w)} in wide. Hinge makers only cover doors up to about 25-1/2 in (650 mm). Split it into two cabinets.`);
+    r.P.filter(p=>p.m==='ff'&&p.l>96).forEach(p=>bad.push(`Cabinet ${i+1}: the ${p.name.toLowerCase()} is ${fr(p.l)} in long, more than an 8 ft board. Buy 10 ft 1×2 boards for it.`));
     hw.h+=r.hw.h*q;hw.pins+=r.hw.pins*q;hw.pulls+=r.hw.pulls*q;
   });
   const cs=pack(pcs.filter(p=>p.m==='case'),S.SL,S.SW,S.k,S.grain),bs=pack(pcs.filter(p=>p.m==='back'),S.SL,S.SW,S.k,true);
