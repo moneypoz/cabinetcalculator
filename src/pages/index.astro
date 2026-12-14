@@ -104,12 +104,14 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
     <li>Sides: H × (D − B). Face frame: depth uses D − 3/4.</li>
     <li>Toe kick (base and tall): cut a notch at the front bottom of each side, toe kick height × 3 in deep (2-1/4 in with a face frame, so the kick sits 3 in behind the frame). Toe kick board: (W − 2T) × toe kick height, fits in the notch under the bottom.</li>
     <li>Bottom, top, fixed shelf: (W − 2T) × (D − B). Sides run full height outside the bottom and top.</li>
-    <li>Base top: two 4 in strips, (W − 2T) × 4.</li>
-    <li>Shelf: (W − 2T − 1/16) × (D − B − 1), set back 1 in.</li>
+    <li>Joints: butt joints, glued and screwed (pocket screws or 1-5/8 in cabinet screws). If you cut dadoes or rabbets instead, add their depth to the bottom, top and shelf widths.</li>
+    <li>Base top: two 4 in strips, (W − 2T) × 4. The front one lies flat. The back one stands on edge against the back, so you can screw through it into the wall studs.</li>
+    <li>Wall and tall cabinets: 4 in hanging rails, (W − 2T) × 4, inside the back. One under the top, plus one on the bottom of wall cabinets 20 in or taller. A 1/4 in back is too thin to hang a cabinet from, so the screws go through the rails into the studs.</li>
+    <li>Shelf: (W − 2T − 1/16) × (D − B − 1), set back 1 in. Over 32 in long, glue a 3/4 × 1-1/2 hardwood strip on the front edge instead of banding, so it doesn't sag. Over 36 in, add a divider.</li>
     <li>Back: W × (H − toe kick), from the bottom up, nailed over the back edges.</li>
     <li>Frameless doors cover the front with a 1/16 gap at each edge and 1/8 between a pair: one door W − 1/8 wide, a pair (W − 1/4) ÷ 2 each. Height = H − toe kick − 1/8.</li>
-    <li>Face frame: 1-1/2 in wide strips of 3/4 wood, flush with the sides. Rails = W − 3. Doors overlap the opening by 1/2 in each side.</li>
-    <li>Wider than 24 in gets two doors. Tall cabinets get a fixed middle shelf and upper and lower doors.</li>
+    <li>Face frame: 1-1/2 in wide strips of 3/4 wood, flush with the sides. Rails = W − 3. Doors overlap the opening by 1/2 in each side. The cabinet floor is raised to sit flush with the top of the bottom rail, so there is no lip inside.</li>
+    <li>Wider than 24 in gets two doors. Tall cabinets get a fixed shelf at 34-1/2 in, the top of a base cabinet, so the lower doors line up with the base cabinet doors beside them. The upper doors fill the rest.</li>
     <li>Only need door sizes, or want inset or partial overlay doors? Use the <a href="/cabinet-door-calculator/" style="color:var(--acc)">cabinet door calculator</a>.</li>
   </ul>
 </div>
@@ -120,7 +122,7 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
   <ul class="f">
     <li>Hinges per door: 2 up to 35-7/16 in tall (900 mm), 3 up to 63 in (1600 mm), 4 up to 78-3/4 in (2000 mm), 5 above. Heavy doors get one more (over about 13 lb), and so do doors wider than 600 mm (about 23-5/8 in). Based on hinge maker guidance.</li>
     <li>4 shelf pins per shelf. One pull per door.</li>
-    <li>Edge banding covers the plywood edges you can see, plus all door edges.</li>
+    <li>Edge banding covers the plywood edges you can see, plus all door edges. The cut list says which edges to band. Cut sizes don't subtract the banding, because thin iron-on banding adds almost nothing.</li>
   </ul>
 </div>
 </div></section>
@@ -183,7 +185,7 @@ function calc(){
   cabs.forEach((c0,i)=>{
     const c=mode==='s'?{...c0,d:DEF[c0.type].d,s:DEF[c0.type].s}:c0;
     if(!(c.w>0&&c.h>0&&c.d>0)){bad.push(`Cabinet ${i+1} needs a width, height and depth.`);return}
-    const cc={...c,s:Math.max(0,Math.round(c.s||0))},q=Math.max(1,Math.round(c.q||1)),r=parts(cc,S),ids={};geo[i]={c:cc,S,ids,P:r.P};
+    const cc={...c,s:Math.max(0,Math.round(c.s||0))},q=Math.max(1,Math.round(c.q||1)),r=parts(cc,S),ids={};geo[i]={c:cc,S,ids,P:r.P,r};
     rows.push({grp:`${cabs.length>1?'Cabinet '+(i+1)+': ':''}${NAME[c.type]}, ${fr(c.w)} wide × ${fr(c.h)} high × ${fr(c.d)} deep${q>1?' (make '+q+')':''}`});
     r.P.forEach(p=>{
       if(p.l<=0||p.w<=0){bad.push(`Cabinet ${i+1}: the ${p.name.toLowerCase()} comes out too small. Check the sizes.`);return}
@@ -193,6 +195,8 @@ function calc(){
       for(let j=0;j<tq;j++){if(p.m==='ff')ff.push(p.l);else pcs.push({...p,id:L})}
     });
     const dr=r.P.find(p=>p.name==='Door');if(dr&&dr.w>650/25.4)bad.push(`Cabinet ${i+1}: each door is ${fr(dr.w)} in wide. Hinge makers only cover doors up to about 25-1/2 in (650 mm). Split it into two cabinets.`);
+    const shf=r.P.find(p=>p.name==='Shelf');if(shf&&shf.l>36)bad.push(`Cabinet ${i+1}: the shelves are ${fr(shf.l)} in long. Plywood shelves that long sag, even with a hardwood strip. Split it into two cabinets or add a divider in the middle.`);
+    r.P.filter(p=>p.m!=='ff'&&Math.max(p.l,p.w)>S.SL-0.5+1e-9&&Math.max(p.l,p.w)<=S.SL+1e-9).forEach(p=>bad.push(`Cabinet ${i+1}: the ${p.name.toLowerCase()} is ${fr(Math.max(p.l,p.w))} in long, the full length of the sheet. There is no room to trim a damaged or out-of-square factory end. Measure your sheets first, or pick a 4×10 sheet in Advanced.`));
     r.P.filter(p=>p.m==='ff'&&p.l>96).forEach(p=>bad.push(`Cabinet ${i+1}: the ${p.name.toLowerCase()} is ${fr(p.l)} in long, more than an 8 ft board. Buy 10 ft 1×2 boards for it.`));
     hw.h+=r.hw.h*q;hw.pins+=r.hw.pins*q;hw.pulls+=r.hw.pulls*q;
   });
@@ -237,10 +241,10 @@ const fig=$('#fig');
 function drawCab(){
   const g=geo[act],Wp=fig.clientWidth,Hp=fig.clientHeight;
   if(!g||!Wp){fig.innerHTML='';return}
-  const{c,S,ids,P}=g,FF=S.style==='ff',T=S.t,W=c.w,toe=c.type==='wall'?0:S.toe,Hb=c.h-toe,dp=(FF?c.d-0.75:c.d)-S.bt;
+  const{c,S,ids,P,r:G}=g,FF=S.style==='ff',T=S.t,W=c.w,toe=c.type==='wall'?0:S.toe,Hb=c.h-toe,dp=(FF?c.d-0.75:c.d)-S.bt;
   $('#figt').textContent=`${NAME[c.type]} cabinet, ${fr(W)} × ${fr(c.h)}`;
-  const door=P.find(p=>p.name==='Door'),n=W>24?2:1,rows=c.type==='tall'?2:1;
-  const dW=door?n*door.w+(n-1)/8:0,dH=door?rows*door.l+(rows-1)/8:0;
+  const door=P.find(p=>p.name==='Door'),n=G.n,rows=G.rows.length;
+  const dW=door?n*G.dw+(n-1)/8:0;
   const gap=Wp<520?22:40,mL=30,mB=34,mT=30,narrow=Wp<520,mR=narrow?6:34;
   const spanW=W+c.d+(door?dW:0),avail=Wp-mL-mR-gap*(door?2:1);let sc=Math.min(avail/spanW,(360-mT-mB)/c.h);
   const need=Math.round(Math.max(180,c.h*sc+mT+mB));if(Math.abs(need-Hp)>2){fig.style.height=need+'px'}
@@ -257,19 +261,21 @@ function drawCab(){
   rect(o1,0,toe,W,Hb,'var(--bk)');
   const tt=th(T);rect(o1,0,0,tt,c.h,'var(--ply)');rect(o1,W-tt,0,tt,c.h,'var(--ply)');
   if(toe){rect(o1,tt,0,W-2*tt,toe,'var(--ply)');tag(o1,W*0.3,toe/2,ids['Toe kick'])}
-  rect(o1,tt,toe,W-2*tt,tt,'var(--ply)');rect(o1,tt,toe+Hb-tt,W-2*tt,tt,'var(--ply)');
+  const bY=toe+G.lift;rect(o1,tt,bY,W-2*tt,tt,'var(--ply)');rect(o1,tt,toe+Hb-tt,W-2*tt,tt,'var(--ply)');
+  // hanging rails sit against the back: under the top, and on the bottom of taller wall cabinets
+  const hr=P.find(p=>p.name==='Hanging rail');if(hr){rect(o1,tt,toe+Hb-tt-4,W-2*tt,4,'var(--plye)');if(hr.q>1)rect(o1,tt,bY+tt,W-2*tt,4,'var(--plye)');tag(o1,W*0.3,toe+Hb-tt-2,ids['Hanging rail'])}
   const sh=[];let fixedY=null;
-  if(c.type==='tall'){fixedY=toe+Hb/2-tt/2;rect(o1,tt,fixedY,W-2*tt,tt,'var(--ply)');const lo=Math.ceil(c.s/2),up=c.s-lo;
-    for(let j=1;j<=lo;j++)sh.push(toe+tt+(fixedY-toe-tt)*j/(lo+1));for(let j=1;j<=up;j++)sh.push(fixedY+tt+(toe+Hb-tt-fixedY-tt)*j/(up+1))}
-  else for(let j=1;j<=c.s;j++)sh.push(toe+tt+(Hb-3*tt)*j/(c.s+1));
+  if(c.type==='tall'){fixedY=G.mid-tt;rect(o1,tt,fixedY,W-2*tt,tt,'var(--ply)');const lo=Math.ceil(c.s/2),up=c.s-lo;
+    for(let j=1;j<=lo;j++)sh.push(bY+tt+(fixedY-bY-tt)*j/(lo+1));for(let j=1;j<=up;j++)sh.push(fixedY+tt+(toe+Hb-tt-fixedY-tt)*j/(up+1))}
+  else{const lo=bY+tt+(hr&&hr.q>1?4:0),hi=toe+Hb-tt-(hr?4:0);for(let j=1;j<=c.s;j++)sh.push(lo+(hi-lo-tt)*j/(c.s+1))}
   sh.forEach(y=>rect(o1,tt+.1,y,W-2*tt-.2,tt,'var(--ply)'));
-  if(FF){const fw=1.5;rect(o1,0,toe,fw,Hb,'var(--plye)');rect(o1,W-fw,toe,fw,Hb,'var(--plye)');rect(o1,fw,toe,W-2*fw,fw,'var(--plye)');rect(o1,fw,toe+Hb-fw,W-2*fw,fw,'var(--plye)');if(c.type==='tall')rect(o1,fw,toe+Hb/2-fw/2,W-2*fw,fw,'var(--plye)')}
+  if(FF){const fw=1.5;rect(o1,0,toe,fw,Hb,'var(--plye)');rect(o1,W-fw,toe,fw,Hb,'var(--plye)');rect(o1,fw,toe,W-2*fw,fw,'var(--plye)');rect(o1,fw,toe+Hb-fw,W-2*fw,fw,'var(--plye)');if(c.type==='tall')rect(o1,fw,G.mid-fw,W-2*fw,fw,'var(--plye)')}
   tag(o1,FF?0.75:tt/2,toe+Hb*0.62,FF?ids['Face frame stile']:ids['Side']);
-  tag(o1,W/2,toe+tt/2,FF?ids['Face frame rail']:ids['Bottom']);
+  tag(o1,W/2,FF?toe+0.75:bY+tt/2,FF?ids['Face frame rail']:ids['Bottom']);
   tag(o1,W*(FF?0.7:0.5),toe+Hb-tt/2,ids[c.type==='base'?'Top strip':'Top']);
   if(fixedY!==null)tag(o1,W*0.5,fixedY+tt/2,ids['Fixed shelf']);
   if(sh.length)tag(o1,W*0.3,sh[0]+tt/2,ids['Shelf']);
-  const fy=sh.length?Math.min(sh[0],fixedY??1e9):(fixedY??toe+Hb);tag(o1,W*0.72,(toe+tt+fy)/2,ids['Back']);
+  const fy=sh.length?Math.min(sh[0],fixedY??1e9):(fixedY??toe+Hb);tag(o1,W*0.72,(bY+tt+fy)/2,ids['Back']);
   dimH(o1,0,W,0,fr(W)+'"');dimV(o1-12,0,c.h,fr(c.h)+'"');lbl(X(o1,W/2),Y(c.h)-14,narrow?'Front':'Front, doors off');
   // side view
   const fz=FF?0.75:0;
@@ -280,12 +286,12 @@ function drawCab(){
   tag(o2,fz+dp/2,toe+Hb/2,ids['Side']);
   dimH(o2,0,c.d,0,fr(c.d)+'"');lbl(X(o2,c.d/2),Y(c.h)-14,'Side');
   // doors
-  if(door){const by=toe+(FF?Hb-dH:0)/2+(FF?0:0.0625);
-    for(let r=0;r<rows;r++)for(let k=0;k<n;k++){const x=k*(door.w+1/8),y=by+r*(door.l+1/8);rect(o3,x,y,door.w,door.l,'var(--ply)');
-      const hx=n===1||k===0?1.6:door.w-1.6,hc=hinges(door.l,door.w,S);for(let h=0;h<hc;h++){const hy=y+3+(door.l-6)*h/(hc-1);out+=`<circle cx="${X(o3,x+hx)}" cy="${Y(hy)}" r="3.2" fill="var(--bg)" stroke="var(--ink)" stroke-width="1"/>`}}
-    tag(o3,door.w/2,by+door.l/2,ids['Door']);
-    dimH(o3,0,door.w,0,fr(door.w)+'"');lbl(X(o3,dW/2),Y(c.h)-14,n*rows>1?`Doors (${n*rows})`:'Door');
-    if(!narrow){const xr=X(o3,dW)+16;dimV(xr,by,by+door.l,fr(door.l)+'"')}}
+  if(door){const up=P.find(p=>p.name==='Upper door');
+    G.rows.forEach((rw,r)=>{for(let k=0;k<n;k++){const x=k*(G.dw+1/8),y=rw.y;rect(o3,x,y,G.dw,rw.h,'var(--ply)');
+      const hx=n===1||k===0?1.6:G.dw-1.6,hc=hinges(rw.h,G.dw,S);for(let h=0;h<hc;h++){const hy=y+3+(rw.h-6)*h/(hc-1);out+=`<circle cx="${X(o3,x+hx)}" cy="${Y(hy)}" r="3.2" fill="var(--bg)" stroke="var(--ink)" stroke-width="1"/>`}}
+      tag(o3,G.dw/2,rw.y+rw.h/2,ids[r&&up?'Upper door':'Door'])});
+    dimH(o3,0,G.dw,0,fr(G.dw)+'"');lbl(X(o3,dW/2),Y(c.h)-14,n*rows>1?`Doors (${n*rows})`:'Door');
+    if(!narrow){const xr=X(o3,dW)+16;G.rows.forEach(rw=>dimV(xr,rw.y,rw.y+rw.h,fr(rw.h)+'"'))}}
   out=`<svg viewBox="0 0 ${Wp} ${Hq}" role="img" aria-label="Scale drawing of the cabinet with parts lettered" font-family="Barlow,sans-serif" style="paint-order:stroke">${out}</svg>`;
   fig.innerHTML=out;
 }
