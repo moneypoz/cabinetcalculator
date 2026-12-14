@@ -7,6 +7,13 @@ const url = new URL(path, Astro.site).href;
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- Google tag / Google Analytics (see /privacy/) -->
+<script is:inline async src="https://www.googletagmanager.com/gtm.js?id=GTM-K7QRTZ62"></script>
+<script is:inline>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{title}</title>
