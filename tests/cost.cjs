@@ -24,22 +24,29 @@ const faq=[...d.querySelectorAll('.faq-a')].map(p=>p.textContent).join(' ');
 const T=k=>D.tiers.find(t=>t.k===k);
 [rng(D.diy),rng(T('stock').instT),rng(T('stock').cabT),rng(T('rta').cabT),rng(T('semi').instT),rng(T('custom').instT)].forEach(s=>{if(!faq.includes(s))bad('FAQ is missing',s)});
 // FAQ per-foot prices are the price table's
-PR.TIERS.forEach(t=>{[t.cab,t.inst].filter(Boolean).forEach(p=>{if(!faq.includes(`${usd(p[0])} to ${usd(p[1])}`))bad('FAQ per-foot price missing',t.k,p)})});
-if(!faq.includes(`${usd(T('rta').labor[0])} to ${usd(T('rta').labor[1])} per linear foot`))bad('FAQ labor');
+PR.TIERS.forEach(t=>{if(!faq.includes(`${usd(t.cab[0])} to ${usd(t.cab[1])}`))bad('FAQ per-foot price missing',t.k,t.cab)});
+if(!faq.includes(`${usd(T('stock').labor[0])} to ${usd(T('stock').labor[1])} per linear foot`))bad('FAQ labor');
+// 10 x 10 install labor in the FAQ = 20 ft x labor
+if(!faq.includes(rng(T('stock').labor.map(v=>v*20))))bad('FAQ 10x10 labor');
+[rng(T('semi').cabT),rng(T('custom').cabT),rng(T('rta').cabT)].forEach(x=>{if(!faq.includes(x))bad('FAQ is missing',x)});
 // FAQ schema matches the visible answers
 const ld=[...d.querySelectorAll('script[type="application/ld+json"]')].map(s=>JSON.parse(s.textContent)).flat().find(x=>x['@type']==='FAQPage');
 if(!ld||ld.mainEntity.map(q=>q.acceptedAnswer.text).join(' ')!==faq)bad('FAQ schema differs from the page');
 // every source is linked
-if((read(C).match(/class="src"[\s\S]*?<\/ol>/)[0].match(/<li>/g)||[]).length<11)bad('sources missing');
+if((read(C).match(/class="src"[\s\S]*?<\/ol>/)[0].match(/<li>/g)||[]).length<17)bad('sources missing');
+// the Home Depot cabinet prices quoted in the FAQ: 278.52 + 219.00 is about $500, over 2.5 ft about $200 a foot
+if(Math.round((278.52+219)/100)*100!==500||Math.round((278.52+219)/2.5/10)*10!==200)bad('FAQ store price math');
 
 // 2) price table sanity: low under high, installed at least cabinets only
-PR.TIERS.forEach(t=>{if(!(t.cab[0]<t.cab[1]))bad('cab range',t.k);const inst=t.inst||t.cab.map((v,i)=>v+t.labor[i]);if(inst[0]<t.cab[0]||inst[1]<t.cab[1])bad('installed under cabinets only',t.k)});
+PR.TIERS.forEach(t=>{if(!(t.cab[0]<t.cab[1])||!(t.labor[0]<t.labor[1])||t.labor[0]<=0)bad('price range',t.k)});
+// tiers go up in price
+for(let i=2;i<PR.TIERS.length;i++)if(PR.TIERS[i].cab[0]<PR.TIERS[i-1].cab[0])bad('tier order',PR.TIERS[i].k);
 Object.entries(PR.DIY).forEach(([k,v])=>{if(Array.isArray(v)&&!(v[0]<=v[1]&&v[0]>0))bad('DIY price',k,v)});
 
-// 3) hand-worked: 10 ft = stock $500 to $1,000 cabinets only, $1,000 to $3,000 installed; RTA installed (60+50)x10 to (220+100)x10
+// 3) hand-worked: 10 ft = stock $1,250 to $4,000 cabinets only, (125+75)x10 = $2,000 to (400+200)x10 = $6,000 installed; RTA installed (90+75)x10 to (375+240)x10
 {const c=cost({...def,ft:10});const s=c.tiers.find(t=>t.k==='stock'),r=c.tiers.find(t=>t.k==='rta');
-  if(!near(s.cabT[0],500)||!near(s.cabT[1],1000)||!near(s.instT[0],1000)||!near(s.instT[1],3000))bad('10 ft stock',s.cabT,s.instT);
-  if(!near(r.instT[0],1100)||!near(r.instT[1],3200))bad('10 ft RTA installed',r.instT);
+  if(!near(s.cabT[0],1250)||!near(s.cabT[1],4000)||!near(s.instT[0],2000)||!near(s.instT[1],6000))bad('10 ft stock',s.cabT,s.instT);
+  if(!near(r.instT[0],1650)||!near(r.instT[1],6150))bad('10 ft RTA installed',r.instT);
   // one corner takes 2 ft off the run that is built; two corners 4 ft
   if(c.len!==96||cost({...def,ft:10,shape:2}).len!==72||cost({...def,ft:10,shape:0}).len!==120)bad('corner allowance')}
 
@@ -47,7 +54,7 @@ Object.entries(PR.DIY).forEach(([k,v])=>{if(Array.isArray(v)&&!(v[0]<=v[1]&&v[0]
 for(let it=0;it<400;it++){
   const o={ft:Math.round(R(4,60)*2)/2,shape:pick([0,1,2]),fridge:pick([0,30,33,36]),range:pick([0,30,36]),sink:pick([0,24,27,30,33,36]),dw:pick([0,18,24]),uh:pick([0,30,36,42]),slide:pick(['side','under'])};
   const c=cost(o);n++;
-  c.tiers.forEach(t=>{const inst=t.inst||t.cab.map((v,i)=>v+t.labor[i]);[0,1].forEach(i=>{if(!near(c.tiers.find(x=>x.k===t.k).cabT[i],t.cab[i]*o.ft)||!near(t.instT[i],inst[i]*o.ft))bad('tier math',o,t.k)})});
+  c.tiers.forEach(t=>{[0,1].forEach(i=>{if(!near(t.cabT[i],t.cab[i]*o.ft)||!near(t.instT[i],(t.cab[i]+t.labor[i])*o.ft))bad('tier math',o,t.k)})});
   if(!near(c.len,o.ft*12-24*o.shape)&&c.len!==0)bad('run length',o,c.len);
   const k={len:c.len,fridge:o.fridge,range:o.range,sink:o.sink,dw:o.dw,lw:true,rw:true,uh:o.uh,win:false,style:'fl',fronts:1,slide:o.slide};
   const j=job(k,suggest(k)),q=re=>c.lines.filter(l=>re.test(l.name)).reduce((s,l)=>s+l.q,0);
@@ -55,7 +62,7 @@ for(let it=0;it<400;it++){
   if(q(/hinges/)!==j.hw.h)bad('hinges',o);if(q(/pulls?$/)!==j.hw.pulls)bad('pulls',o);
   if(q(/drawer slides/)!==Object.values(j.hw.slides).reduce((a,b)=>a+b,0))bad('slides',o);
   const bft=Math.ceil(j.band/12*1.1);if(q(/edge banding/)!==Math.ceil(bft/250))bad('banding',o);
-  if(q(/screws/)!==j.cabs.length)bad('misc',o);
+  if(q(/screws/)!==j.cabs.length||q(/paint/)!==j.cabs.length)bad('misc or finish',o);
   // each line = qty x price, total = sum of lines
   c.lines.forEach(l=>{if(!near(l.t[0],l.q*l.p[0])||!near(l.t[1],l.q*l.p[1]))bad('line math',l)});
   [0,1].forEach(i=>{if(!near(c.diy[i],c.lines.reduce((s,l)=>s+l.t[i],0)))bad('DIY total',o)});
