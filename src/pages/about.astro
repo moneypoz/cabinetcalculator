@@ -2,25 +2,43 @@
 import Base from '../layouts/Base.astro';
 ---
 <Base title="About CabinetCalculator.com" description="What CabinetCalculator.com is, how its cut lists and sheet counts are worked out, and how we check them for accuracy." path="/about/">
-<Fragment slot="nav"><a href="/">Calculator</a><a href="/privacy/">Privacy</a></Fragment>
 <main class="band"><div class="wrap prose">
 <h1>About</h1>
 <p class="lede">CabinetCalculator.com is a free cabinet calculator for people building their own cabinets. Enter your cabinet sizes and you get every part size, how much plywood and hardware to buy, and a diagram of how to cut each sheet.</p>
 
 <h2>Why it exists</h2>
-<p>Most cabinet calculators do one small piece of the job, or bury it under dozens of settings. This one goes from cabinet sizes straight to a cut list and a shopping list, with standard sizes ready to go and everything else under Advanced.</p>
+<p>Most free cabinet calculators count cabinets from feet of wall, or size doors only. To build a cabinet you need the size of every part and how to fit them on a sheet. This site gives you that for free, with no sign-up, and keeps the extra settings out of the way under Advanced.</p>
 
 <h2>How the numbers are worked out</h2>
 <ul>
 <li>Part sizes use the real thickness of your plywood, not the label size. Most 3/4 plywood is 23/32 in, and that difference changes every shelf and bottom.</li>
 <li>Base and tall cabinets have a built-in toe kick: the sides run to the floor with a notch at the front.</li>
 <li>Sheet counts come from an actual cutting layout that allows one saw blade width for every cut, not from dividing the area. If there's less than 10% left over for mistakes, it adds a sheet.</li>
-<li>Hinge counts follow hinge maker guidance for door height and weight.</li>
+<li>Hinge counts follow Blum's chart for door height and weight.</li>
+<li>Undermount drawer boxes follow Blum's sizing rules. Kitchen layouts follow the NKBA rule for counter space beside the range.</li>
+<li>Construction follows common shop practice, checked against Kreg's cabinet-making guide, Popular Woodworking and WOODWEB: a hanging rail inside wall cabinets, shelves no longer than 36 in, and butt joints glued and screwed.</li>
 </ul>
 <p>Every formula is listed on the <a href="/#how">calculator page</a>.</p>
 
-<h2>How we check it</h2>
-<p>Each change is tested against thousands of random cabinets. The test checks that every part is on a sheet, that no parts overlap, that each cut has room for the blade, and that the part sizes match the formulas. The test is part of the site's code, and it has to pass with zero errors.</p>
+<h2 id="check">How we check it</h2>
+<p>Before any change goes live, automated tests run with it and must pass with zero errors:</p>
+<ul>
+<li>6,000 random cabinets, with and without drawers: every part is on a sheet, no parts overlap, each cut has room for the blade, and every size matches the formulas.</li>
+<li>7,000 door sizes, checked against the cabinet calculator.</li>
+<li>1,500 random kitchen walls: the cabinets and fillers add up to the wall exactly, using standard widths.</li>
+<li>31 cabinets worked out by hand, compared number for number.</li>
+<li>400 kitchens priced on the cost calculator.</li>
+</ul>
+
+<h2>What we've fixed</h2>
+<p>When we find a mistake, we fix it and say so here.</p>
+<ul>
+<li>December 14, 2026: with 30 in wall cabinets, the cabinet over the fridge was 15 in tall, leaving too little room for most fridges. It is now 12 in, leaving 72 in underneath.</li>
+<li>December 14, 2026: wall cabinets now have hanging rails. A 1/4 in back alone is too thin to screw a loaded cabinet to the wall.</li>
+<li>December 14, 2026: shelves over 32 in now get a hardwood strip on the front edge so they don't sag. Over 36 in, the calculator tells you to add a divider.</li>
+<li>December 14, 2026: face frame cabinets no longer have a lip inside at the bottom rail.</li>
+<li>December 14, 2026: cabinet prices on the cost calculator were raised to real store prices. Cost guides that average homeowner reports ran too low.</li>
+</ul>
 
 <h2>A note on accuracy</h2>
 <p>Sizes are a guide. Plywood varies from sheet to sheet, so measure yours, cut one part first, and check it before you cut the rest.</p>

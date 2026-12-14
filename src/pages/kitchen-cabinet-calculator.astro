@@ -1,11 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
+import { MATH_CHECKED } from '../lib/checked.js';
 import core from '../lib/cabinet-core.js?raw';
 import kcore from '../lib/kitchen-core.js?raw';
 const schema = {"@context": "https://schema.org", "@type": "WebApplication", "name": "Kitchen Cabinet Calculator", "applicationCategory": "DesignApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "url": "https://cabinetcalculator.com/kitchen-cabinet-calculator/", "description": "Enter a kitchen wall length and appliances. Get the cabinet sizes that fit, a drawing of the wall, a full cut list and how many sheets of plywood to buy."};
 ---
 <Base title="Kitchen Cabinet Calculator: Layout, Cabinet Sizes and Cut List" description="Free kitchen cabinet calculator. Enter your wall length and appliances to get the cabinet sizes that fit, a layout drawing, a cut list for every cabinet and how many sheets of plywood to buy." path="/kitchen-cabinet-calculator/" schema={schema}>
-<Fragment slot="nav"><a href="#calc">Kitchen calculator</a><a href="#diagrams">Cutting diagram</a><a href="#how">How it works</a><a href="#faq">Questions</a><a href="/kitchen-cabinet-cost-calculator/">Cost</a><a href="/">Single cabinet</a></Fragment>
 <style is:global>
 .fld{margin-top:12px}
 .g4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
@@ -35,6 +35,7 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1>Kitchen Cabinet Calculator</h1>
 <p class="lede">Enter your wall length and appliances. You get the cabinet sizes that fit, a drawing of the wall, a cut list for every cabinet, and how many sheets of plywood to buy.</p>
+<p class="checked">Math checked {MATH_CHECKED} against thousands of test cabinets, 0 errors. <a href="/about/#check">How we check it</a></p>
 </div></header>
 
 <main class="band" id="calc"><div class="wrap">
