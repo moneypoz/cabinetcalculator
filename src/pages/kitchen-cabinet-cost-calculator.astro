@@ -2,21 +2,22 @@
 import Base from '../layouts/Base.astro';
 import core from '../lib/cabinet-core.js?raw';
 import kcore from '../lib/kitchen-core.js?raw';
-import { CHECKED, TIERS, DIY, SOURCES } from '../lib/prices.js';
+import { CHECKED, TIERS, DIY, SOURCES, EXTRAS } from '../lib/prices.js';
 const url = 'https://cabinetcalculator.com/kitchen-cabinet-cost-calculator/';
 // FAQ answers: the numbers are the calculator's own results for the examples, checked by tests/cost.cjs
 const faq = [
-  ['How much do kitchen cabinets cost?', 'For a 10 × 10 ft kitchen (about 20 linear feet), stock cabinets cost $2,000 to $6,000 installed, semi-custom $3,000 to $13,000 and custom $10,000 to $24,000. RTA cabinets cost $1,200 to $4,400 before you put them together. Countertops, sink and appliances are extra.'],
-  ['How much do cabinets cost per linear foot?', 'Installed: stock $100 to $300, semi-custom $150 to $650, custom $500 to $1,200. Cabinets only: stock $50 to $100, RTA $60 to $220, semi-custom $75 to $400, custom $300 to $750.'],
-  ['Is it cheaper to build your own kitchen cabinets?', 'Cheaper than having cabinets installed, but not always cheaper than buying basic ones. For a 10 × 10 L-shaped kitchen with a fridge, range, sink base and dishwasher, the plywood and hardware for every base and wall cabinet cost about $1,300 to $2,100, with plywood doors. Basic stock cabinets cost $1,000 to $2,000 and RTA $1,200 to $4,400 before installing. Installed stock cabinets cost $2,000 to $6,000. Building your own gets you solid plywood boxes in exactly the sizes your wall needs, but takes many weekends and the tools.'],
-  ['What is a linear foot of cabinets?', 'One foot along the wall where cabinets go, measured once, even where there are base and wall cabinets. Appliance spaces are counted. A 10 × 10 ft L-shaped kitchen is about 20 linear feet.'],
-  ['How much does it cost to install kitchen cabinets?', 'Labor for stock cabinets is about $50 to $100 per linear foot, so $1,000 to $2,000 for a 10 × 10 kitchen. Semi-custom and custom cost more to install. The installed prices above include labor.'],
+  ['How much do kitchen cabinets cost?', 'For a 10 × 10 ft kitchen (20 ft of wall), the cabinets alone cost about $1,800 to $7,500 for RTA, $2,500 to $8,000 for stock, $5,000 to $15,000 for semi-custom and $12,000 to $30,000 for custom. Installed, stock costs $4,000 to $12,000, semi-custom $6,500 to $19,000 and custom $13,500 to $34,000. Countertops, sink and appliances are extra.'],
+  ['How much do cabinets cost per linear foot?', 'Cabinets only: RTA $90 to $375, stock $125 to $400, semi-custom $250 to $750, custom $600 to $1,500. Installing adds about $75 to $200 per linear foot.'],
+  ['Is it cheaper to build your own kitchen cabinets?', 'Yes, if you own the tools. For a 10 × 10 L-shaped kitchen with a fridge, range, sink base and dishwasher, the plywood, hardware and paint for every base and wall cabinet cost about $1,400 to $2,300, with plywood doors. The same kitchen in stock cabinets costs $2,500 to $8,000 before installing. Building takes many weekends.'],
+  ['What is a linear foot of cabinets?', 'One foot along the wall where cabinets go, measured once, even where there are base and wall cabinets. Appliance spaces are counted. Cabinet sellers count a 10 × 10 ft L-shaped kitchen as 20 linear feet.'],
+  ['How much does it cost to install kitchen cabinets?', 'Installers charge about $75 to $200 per linear foot, so $1,500 to $4,000 for a 10 × 10 kitchen. Removing old cabinets adds $350 to $1,000. The installed prices above include installing, not removal.'],
+  ['Why do other sites show lower prices?', 'Cost guides like HomeAdvisor and Angi average what homeowners report, including small and partial jobs, so they show $50 to $100 per foot for stock cabinets. Real 2026 store prices are higher: at Home Depot, a 30 in base and a 30 in wall cabinet from the cheapest in-stock line cost about $500 together, about $200 per foot of wall.'],
 ];
 const schema = [
   { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Kitchen Cabinet Cost Calculator', applicationCategory: 'DesignApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, url, description: 'Estimate what kitchen cabinets cost: build them yourself, RTA, stock, semi-custom or custom, with ' + CHECKED + ' prices from dated sources.' },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
 ];
-const data = `const PR=${JSON.stringify({ TIERS, DIY })};`;
+const data = `const PR=${JSON.stringify({ TIERS, DIY, EXTRAS })};`;
 ---
 <Base title="Kitchen Cabinet Cost Calculator (2026 Prices): DIY vs RTA vs Stock vs Custom" description="Free kitchen cabinet cost calculator. Enter your wall length to see what cabinets cost to build yourself, or to buy RTA, stock, semi-custom or custom, installed. 2026 prices with sources." path="/kitchen-cabinet-cost-calculator/" schema={schema}>
 <Fragment slot="nav"><a href="#calc">Cost calculator</a><a href="#how">How it works</a><a href="#sources">Sources</a><a href="#faq">Questions</a><a href="/kitchen-cabinet-calculator/">Plan your kitchen</a></Fragment>
@@ -102,15 +103,16 @@ const data = `const PR=${JSON.stringify({ TIERS, DIY })};`;
 <div>
   <h2>How the cost is worked out</h2>
   <ul class="f">
-    <li><b>Buying:</b> your feet of wall times each option's price per linear foot from the cost guides below. Installed prices include labor. RTA installed adds the labor for stock cabinets. Totals are rounded to the nearest $100.</li>
+    <li><b>Buying:</b> your feet of wall times each option's price per linear foot. Cabinet prices come from real 2026 store prices and 10 × 10 kitchen prices (a 10 × 10 kitchen is 20 ft of wall). Installed adds an installer's labor; for RTA it also covers putting them together. Totals are rounded to the nearest $100.</li>
+    <li><b>Why other sites show less:</b> cost guides like HomeAdvisor and Angi average what homeowners report, including small and partial jobs. Current store prices for a full kitchen are higher, especially with 2026 tariffs on imported cabinets.</li>
     <li><b>Building:</b> the calculator lays out your kitchen the same way as the <a href="/kitchen-cabinet-calculator/" style="color:var(--acc)">kitchen cabinet calculator</a>: base cabinets with a drawer over the doors, a sink base, wall cabinets above, plywood doors and drawer fronts. For each corner it takes 2 ft off, because the second wall starts in front of the first wall's base cabinets. It counts the sheets of plywood from a real cutting layout, plus spare for mistakes, then every hinge, slide, pull and foot of edge banding. The low price uses the cheaper store prices, the high one the dearer ones.</li>
-    <li><b>Not included:</b> countertops, sink, appliances, paint or finish, tools, delivery, tax, removing old cabinets, and corner cabinets (lazy Susan or blind corner).</li>
+    <li><b>Not included:</b> countertops, sink, appliances, tools, tax, and corner cabinets (lazy Susan or blind corner). {EXTRAS}</li>
   </ul>
 </div>
 <div>
   <h2>Which option is right for you?</h2>
   <ul class="f">
-    <li><b>Build them yourself</b> if you have a table saw or track saw, a drill and some weekends. It costs about the same as basic stock cabinets, far less than installed ones, and every cabinet fits your wall exactly.</li>
+    <li><b>Build them yourself</b> if you have a table saw or track saw, a drill and some weekends. It costs the least, and every cabinet fits your wall exactly.</li>
     <li><b>RTA</b> if you want the lowest price for a finished look and can follow instructions. Allow 30 to 45 minutes per cabinet to put them together.</li>
     <li><b>Stock</b> if you want it done fast. Home centers keep common sizes ready to take home.</li>
     <li><b>Semi-custom or custom</b> for odd sizes, special finishes, or a kitchen you will keep for decades.</li>
@@ -147,7 +149,7 @@ const each=([a,b])=>{const f=x=>'$'+(Number.isInteger(x)?x:x.toFixed(2));return 
 // o: ft = feet of wall with cabinets, shape = corners (0, 1, 2), appliances in inches, uh = wall cabinet height, slide
 function cost(o){
   const lf=o.ft,len=Math.max(0,o.ft*12-24*o.shape);
-  const tiers=PR.TIERS.map(t=>{const cab=t.cab.map(v=>v*lf),inst=t.inst?t.inst.map(v=>v*lf):t.cab.map((v,i)=>(v+t.labor[i])*lf);return{...t,cabT:cab,instT:inst}});
+  const tiers=PR.TIERS.map(t=>{const inst=t.cab.map((v,i)=>v+t.labor[i]);return{...t,inst,cabT:t.cab.map(v=>v*lf),instT:inst.map(v=>v*lf)}});
   // build it yourself: lay out one straight run (corners taken off) and price the job's shopping list
   const k={len,fridge:o.fridge,range:o.range,sink:o.sink,dw:o.dw,lw:true,rw:true,uh:o.uh,win:false,style:'fl',fronts:1,slide:o.slide};
   const fixed=o.fridge+o.range+o.sink+o.dw+2*MINF,fits=fixed<=len+1e-9;
@@ -162,6 +164,7 @@ function cost(o){
   const bft=Math.ceil(j.band/12*(1+j.S.extra/100)),rolls=Math.ceil(bft/D.bandRoll);
   add(rolls,`${pl(rolls,'roll','rolls')} of edge banding, ${D.bandRoll} ft (you need ${bft} ft)`,D.band);
   add(j.cabs.length,'cabinets’ worth of screws, glue and shelf pins',D.misc,'estimate');
+  add(j.cabs.length,'cabinets’ worth of primer and paint, or clear coat',D.finish,'estimate');
   const diy=lines.reduce((s,l)=>[s[0]+l.t[0],s[1]+l.t[1]],[0,0]);
   const nb=j.cabs.filter(c=>c.type==='base').length,nw=j.cabs.filter(c=>c.type==='wall').length;
   return{lf,len,tiers,diy,lines,fits,nb,nw,j,items};
@@ -176,17 +179,17 @@ function calc(){
   $('#warn').innerHTML=bad.length?`<div class="warn">${bad.map(esc).join('<br>')}</div>`:'';$('#warn').hidden=!bad.length;
   const stock=C.tiers.find(t=>t.k==='stock');
   $('#s-diy').textContent=C.fits?rng(C.diy):'–';
-  $('#s-diy2').textContent=C.fits?`Plywood and hardware for ${C.nb} base and ${C.nw} wall ${pl2(C.nw)}. Tools not included.`:'';
+  $('#s-diy2').textContent=C.fits?`Plywood, hardware and paint for ${C.nb} base and ${C.nw} wall ${pl2(C.nw)}. Tools not included.`:'';
   $('#s-stock').textContent=rng(stock.instT);
   $('#s-stock2').textContent=`${st.ft} linear ft at ${usd(stock.inst[0])} to ${usd(stock.inst[1])} a foot.`;
   // table: every option on the same scale, bar = installed range
-  const rows=[{k:'diy',name:'Build them yourself',note:'Plywood and hardware. Your labor.',cabT:C.fits?C.diy:null,instT:C.fits?C.diy:null,own:1},...C.tiers];
+  const rows=[{k:'diy',name:'Build them yourself',note:'Plywood, hardware and paint. Your labor.',cabT:C.fits?C.diy:null,instT:C.fits?C.diy:null,own:1},...C.tiers];
   const max=Math.max(...rows.filter(r=>r.instT).map(r=>r.instT[1]));
   $('#ct tbody').innerHTML=rows.map(r=>{const per=r.own?'':`<small>${usd(r.cab[0])} to ${usd(r.cab[1])} a ft</small>`,
-    iper=r.own?'<small>you install</small>':`<small>${(r.inst||r.cab.map((v,i)=>v+r.labor[i])).map(usd).join(' to ')} a ft</small>`,
+    iper=r.own?'<small>you install</small>':`<small>${r.inst.map(usd).join(' to ')} a ft</small>`,
     bar=r.instT?`<div class="bar" aria-hidden="true"><i style="left:${(r.instT[0]/max*100).toFixed(1)}%;width:${Math.max(1,(r.instT[1]-r.instT[0])/max*100).toFixed(1)}%"></i></div>`:'';
     return `<tr${r.own?' class="me"':''} data-k="${r.k}"><td>${esc(r.name)}<small>${esc(r.note)}</small></td><td class="n" data-l="Cabinets only"><b>${r.cabT?rng(r.cabT):'–'}</b>${per}</td><td class="n" data-l="Installed"><b>${r.instT?rng(r.instT):'–'}</b>${iper}${bar}</td></tr>`}).join('');
-  $('#lfnote').textContent=`Based on ${st.ft} linear ft. Ranges are wide because quality, brand and region vary. Countertops, appliances and finish are extra.`;
+  $('#lfnote').textContent=`Based on ${st.ft} linear ft. Ranges are wide because quality, brand and region vary. Countertops and appliances are extra. ${PR.EXTRAS}`;
   // shopping list
   $('#dl tbody').innerHTML=C.fits?C.lines.map(l=>`<tr><td class="n">${l.q}</td><td>${esc(l.name)}${l.note?` <span class="small">(${l.note})</span>`:''}</td><td class="n">${each(l.p)}</td><td class="n">${l.t[0]===l.t[1]?usd(l.t[0]):usd(l.t[0])+' to '+usd(l.t[1])}</td></tr>`).join(''):'';
   $('#dl tfoot').innerHTML=C.fits?`<tr><th colspan="3">Total</th><th class="n">${usd(C.diy[0])} to ${usd(C.diy[1])}</th></tr>`:'';
