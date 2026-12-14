@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro';
 ---
 <Base title="About CabinetCalculator.com" description="What CabinetCalculator.com is, how its cut lists and sheet counts are worked out, and how we check them for accuracy." path="/about/">
-<Fragment slot="nav"><a href="/">Calculator</a><a href="/privacy/">Privacy</a></Fragment>
 <main class="band"><div class="wrap prose">
 <h1>About</h1>
 <p class="lede">CabinetCalculator.com is a free cabinet calculator for people building their own cabinets. Enter your cabinet sizes and you get every part size, how much plywood and hardware to buy, and a diagram of how to cut each sheet.</p>
@@ -19,7 +18,7 @@ import Base from '../layouts/Base.astro';
 </ul>
 <p>Every formula is listed on the <a href="/#how">calculator page</a>.</p>
 
-<h2>How we check it</h2>
+<h2 id="check">How we check it</h2>
 <p>Each change is tested against thousands of random cabinets. The test checks that every part is on a sheet, that no parts overlap, that each cut has room for the blade, and that the part sizes match the formulas. The test is part of the site's code, and it has to pass with zero errors.</p>
 
 <h2>A note on accuracy</h2>
