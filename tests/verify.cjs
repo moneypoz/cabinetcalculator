@@ -1,6 +1,6 @@
 // Accuracy check: loads the built calculator and tests part sizes and sheet layouts on thousands of random cabinets. Run: npm run build && npm test
 const {JSDOM}=require('jsdom');const fs=require('fs');
-let html=fs.readFileSync(process.argv[2]||require('path').join(__dirname,'../dist/index.html'),'utf8').replace('setMode(mode);\n}','globalThis.TT={parts,pack,fr,calc,drawCab,buildSteps};setMode(mode);\n}');
+let html=fs.readFileSync(process.argv[2]||require('path').join(__dirname,'../dist/index.html'),'utf8').replace('setMode(mode);\n}','globalThis.TT={parts,pack,fr,calc,drawCab,buildSteps,buildGeo};setMode(mode);\n}');
 const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.ResizeObserver=class{observe(){}};Object.defineProperty(w.HTMLElement.prototype,'clientWidth',{get(){return 800}});Object.defineProperty(w.HTMLElement.prototype,'clientHeight',{get(){return 300}})}});
 const w=dom.window,d=w.document,{parts,pack,fr}=w.TT;
 // 1) default page output
@@ -76,17 +76,18 @@ for(let it=0;it<3000;it++){
   if(g('Drawer side').reduce((t,p)=>t+p.q,0)!==2*nd0)E('side count');
 }
 console.log(`drawer cabinets: ${nd}`);
-// 4) build steps: every part letter they name belongs to that cabinet, every part gets used, no broken text
-{const {buildSteps}=w.TT;let nb=0;const E=(...a)=>{errs++;console.log('BUILD STEPS ERR',...a.map(x=>typeof x==='object'?JSON.stringify(x):x))};
+// 4) build guide: every step names real parts, every cut part is in a step, every drawing key exists, no broken text
+{const {buildSteps,buildGeo}=w.TT;let nb=0;const E=(...a)=>{errs++;console.log('BUILD STEPS ERR',...a.map(x=>typeof x==='object'?JSON.stringify(x):x))};
 for(let it=0;it<2000;it++){
   const type=pick(['base','wall','tall']),S={...S0,style:pick(['fl','ff']),toe:pick([0,4]),doors:Math.random()<.8,slide:pick(['side','under'])};
   const c={type,w:pick([9,12,15,18,21,24,27,30,33,36]),h:type==='base'?34.5:type==='wall'?pick([12,15,18,30,36,42]):pick([84,90,96]),d:type==='wall'?12:24,s:Math.floor(R(0,3)),dr:type==='base'?pick([0,1,3,4]):0};
   const r=parts(c,S),ids={};r.P.forEach((p,i)=>ids[p.name]=String.fromCharCode(65+i));
-  const st=buildSteps({c,S,ids,r}),txt=st.join(' ');nb++;
-  if(/undefined|NaN|null|\(\)/.test(txt))E('build steps text',c,S,txt);
-  (txt.match(/\(([A-Z]{1,2})\)/g)||[]).forEach(m=>{if(!Object.values(ids).includes(m.slice(1,-1)))E('build steps letter',m,c)});
-  // every cut part (except drawer and false fronts, handled in their own step) is named in a step
-  r.P.forEach(p=>{if(/front$/i.test(p.name)&&!/box front/i.test(p.name))return;if(!txt.includes(`(${ids[p.name]})`)&&!txt.includes(ids[p.name]+')'))E('build steps miss part',p.name,c,S.style)});
+  const g={c,S,ids,r,P:r.P},st=buildSteps(g),G=buildGeo(g),txt=st.map(s=>s.t+' '+s.x).join(' ');nb++;
+  if(/undefined|NaN|null/.test(txt))E('build steps text',c,S,txt);
+  const named=new Set(st.flatMap(s=>s.parts));named.forEach(n=>{if(!ids[n])E('step names a part not in the cut list',n,c)});
+  r.P.forEach(p=>{if(!named.has(p.name))E('cut part missing from the steps',p.name,c,S.style,S.slide)});
+  st.forEach(s=>[...s.add,...s.hi].forEach(k=>{if(k!=='nohw'&&!(G[k]&&G[k].length))E('drawing key has no parts',k,s.t,c,S.style)}));
+  Object.values(G).flat().forEach(b=>{if(!(b.x1>b.x0&&b.y1>b.y0&&b.z1>b.z0)||[b.x0,b.x1,b.y0,b.y1,b.z0,b.z1].some(v=>!isFinite(v)))E('bad 3D box',b,c)});
   if(c.type==='tall'&&!/tip over/.test(txt))E('tall without tip warning',c);
 }
 console.log(`build steps: ${nb}`);}
