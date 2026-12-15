@@ -93,6 +93,27 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
       <a class="more-link" href="#diagrams" id="more">See every sheet</a>
     </div>
   </details>
+  <details class="det" id="bld">
+    <summary>Show how to build it</summary>
+    <div class="pan prose-s">
+      <h2>Before you start</h2>
+      <!-- Later: affiliate links for the tools below go here (update the Privacy page first). -->
+      <p class="small" style="margin-top:0">Tools you need:</p>
+      <ul class="f">
+        <li>A saw that cuts plywood straight: a table saw, or a circular saw or track saw with a straight guide. Many stores will make a few cuts for you, which helps if full sheets don't fit in your car.</li>
+        <li>A drill/driver, a jigsaw (for the toe kick notches), a square and a tape measure.</li>
+        <li>Two or more clamps, 24 in or longer.</li>
+        <li>Wood glue, 1-5/8 in cabinet screws, and 1 in brad nails or staples for the back.</li>
+        <li>A household iron and an edge banding trimmer.</li>
+        <li>A 35 mm Forstner bit or a hinge jig for the door hinges, and a shelf pin jig if you have shelves.</li>
+        <li>Nice to have: a pocket hole jig and a brad nailer.</li>
+      </ul>
+      <p class="small">Buy flat sheets. Measure the plywood's thickness. If it isn't 23/32 in, set it in Advanced so every size is right. Wear safety glasses and hearing protection, and get help carrying full sheets.</p>
+      <h2 id="bt" style="margin-top:18px">How to build it</h2>
+      <p class="small" id="bnote" style="margin-top:0"></p>
+      <ol class="steps" id="steps"></ol>
+    </div>
+  </details>
 </section>
 </div>
 </div></main>
@@ -254,8 +275,43 @@ function calc(){
   last=rows;
   if(act>=cabs.length)act=cabs.length-1;
   $('#ctabs').innerHTML=cabs.length>1?cabs.map((c,i)=>`<button type="button" data-a="${i}" aria-pressed="${i===act}">${i+1}. ${NAME[base(kind(c))]} ${fr(c.w)}</button>`).join(''):'';
-  drawCab();
+  drawCab();drawSteps();
 }
+// step-by-step build guide for one cabinet, using its cut list letters (butt joints, glued and screwed, as in "How the sizes are worked out")
+function buildSteps(g){
+  const {c,S,ids,r}=g,FF=S.style==='ff',type=c.type,toe=type==='wall'?0:S.toe,L=n=>ids[n]?` (${ids[n]})`:'',has=n=>!!ids[n];
+  const U=Object.keys(r.D.slides||{}).some(k=>/undermount/.test(k)),st=[];
+  st.push(`Cut every part, using the cutting diagram. Cut one side${L('Side')} first and check it against the cut list. Write each part's letter on it in pencil, and mark which face of each side will show.`);
+  if(toe)st.push(`Cut a notch at the front bottom of each side${L('Side')}, ${fr(toe)} in high and ${fr(notch(S))} in deep. This makes the toe kick. A jigsaw works.`);
+  st.push(`Iron edge banding onto the edges the cut list says to band, and trim it flush. It's easiest now, while the parts are loose.`);
+  if(has('Shelf'))st.push(`Drill shelf pin holes on the inside face of both sides: two rows, about 2 in from the front and back edges. A shelf pin jig keeps the holes level from side to side.`);
+  const up=toe+r.lift;
+  st.push(`Glue and screw the bottom${L('Bottom')} between the sides, flush with their front and back edges, ${up>0?`with its underside ${fr(up)} in up from the bottom ends of the sides`:'flush with the bottom ends of the sides'}. Drive 1-5/8 in cabinet screws through the sides into the bottom's edge about every 6 in, or use pocket screws from underneath. Clamp it square while you work.`);
+  if(has('Toe kick'))st.push(`Glue and screw the toe kick${L('Toe kick')} between the sides, under the bottom, with its front face level with the back of the notches.`);
+  if(has('Top strip'))st.push(`Glue and screw the two top strips${L('Top strip')} between the sides, flush with the top. Lay the front one flat, flush with the front. Stand the back one on edge, flush with the back. You'll screw through it into the wall later.`);
+  if(has('Top'))st.push(`Glue and screw the top${L('Top')} between the sides, flush with the top ends and the front and back edges.`);
+  if(has('Hanging rail')){const two=r.P.find(p=>p.name==='Hanging rail').q>1;st.push(`Glue and screw the hanging rail${two?'s':''}${L('Hanging rail')} between the sides, standing on edge, flush with the back edges, ${two?'one right under the top and one right on top of the bottom':'right under the top'}. You'll screw through ${two?'them':'it'} into the wall later.`)}
+  if(has('Fixed shelf'))st.push(`Glue and screw the fixed shelf${L('Fixed shelf')} between the sides, flush with the front and back edges, with its top face ${fr(r.mid)} in up from the bottom ends of the sides.${r.mid===34.5?' That is level with your base cabinets, so the door lines match.':''}`);
+  st.push(`Measure the two diagonals of the box. When they're the same, it's square. Then glue and nail the back${L('Back')} over the back edges with 1 in brads or staples every 4 to 6 in${toe?`, its bottom edge ${fr(toe)} in up, level with the top of the notches`:', covering the whole back'}. The back holds the box square.`);
+  if(FF)st.push(`Build the face frame: glue the rails${L('Face frame rail')} between the stiles${L('Face frame stile')} with pocket screws from the back, placed to match the openings in the drawing. The bottom rail's top edge is level with the top of the cabinet floor. Glue and nail the frame to the front of the box, flush with the outside of the sides.`);
+  if(r.D.boxes.length){
+    st.push(`Build each drawer box: glue and nail the box front${L('Drawer box front')} and back${L('Drawer box back')} between the sides${L('Drawer side')}, with the grooves lined up. Slide the bottom${L('Drawer bottom')} in from the back and nail it to the back. Check the box is square before the glue sets.`);
+    st.push(U?`Fit the undermount slides to the cabinet sides and the locking devices to the drawer bottoms, and drill the hook holes in the box backs, following the slide maker's instructions.`:`Screw the cabinet half of each slide to the inside of the cabinet${has('Slide spacer')?`, on the slide spacers${L('Slide spacer')}`:''}, level and set back from the front edge by the slide instructions. Screw the drawer half to the box. The boxes are already 1 in narrower than the opening, which the slides need.`);
+  }
+  st.push(`Sand, then paint or finish the box, doors and fronts before any hardware goes on. It's much easier now.`);
+  if(r.D.boxes.length&&S.doors)st.push(`Attach the drawer fronts last. Stick each one in place with double-sided tape, lined up with the gaps in the drawing, then open the drawer and screw through the box front into it with 1 in screws.`);
+  if(has('Door'))st.push(`Drill the 35 mm hinge cup holes in the back of each door${L('Door')}${has('Upper door')?` and upper door${L('Upper door')}`:''}, about 3 to 4 in from the top and bottom, plus one evenly between for each extra hinge. Use the hinge's paper template or a hinge jig. Screw the mounting plates to the inside of the ${FF?'face frame':'sides'}, clip on the doors, and turn the adjusting screws until the gaps are even.`);
+  else if(!S.doors&&r.rows.some(x=>x.kind==='door'))st.push(`Doors aren't in this cut list. Get their sizes and hinge count from the cabinet door calculator.`);
+  if(has('Shelf'))st.push(`Push in the shelf pins and set the shelf${L('Shelf')} on them.`);
+  if(type==='base')st.push(`To install, set it in place and level it with shims under the sides. Find the wall studs and drive 2-1/2 in cabinet screws through the back top strip into each one.`);
+  else if(type==='wall')st.push(`To install, find the wall studs. Hold the cabinet at height (a board screwed to the wall under it helps), level it, and drive 2-1/2 in cabinet screws through each hanging rail into every stud it crosses, at least two per rail.`);
+  else st.push(`To install, level it with shims, find the wall studs, and drive 2-1/2 in cabinet screws through the hanging rail into each one. Always screw a tall cabinet to the wall so it can't tip over.`);
+  return st;
+}
+function drawSteps(){const g=geo[act];if(!g)return;
+  $('#bnote').textContent=cabs.length>1?`Steps for cabinet ${act+1}, ${NAME[kind(g.c)].toLowerCase()} ${fr(g.c.w)} wide. Click another cabinet on the left to see its steps.`:'Letters match the cut list. Butt joints, glued and screwed.';
+  $('#steps').innerHTML=buildSteps(g).map(t=>`<li>${esc(t)}</li>`).join('');
+  $('#steps').querySelectorAll('li').forEach(li=>{if(/cabinet door calculator/.test(li.textContent))li.innerHTML=li.innerHTML.replace('cabinet door calculator','<a href="/cabinet-door-calculator/">cabinet door calculator</a>')})}
 const fig=$('#fig');
 function drawCab(){
   const g=geo[act],Wp=fig.clientWidth,Hp=fig.clientHeight;
@@ -350,7 +406,7 @@ det.addEventListener('toggle',showDet);
 const openDet=()=>{if(!det.open){det.open=true;showDet()}};
 addEventListener('hashchange',()=>{if(location.hash==='#diagrams')openDet()});
 document.querySelectorAll('a[href="#diagrams"]').forEach(a=>a.addEventListener('click',openDet));
-addEventListener('beforeprint',openDet);
+addEventListener('beforeprint',()=>{openDet();$('#bld').open=true});
 if(location.hash==='#diagrams')openDet();
 setMode(mode);
 }
