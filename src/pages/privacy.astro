@@ -1,11 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
-const updated = 'December 14, 2026';
+import { DISCLOSURE } from '../lib/affiliate.js';
+const updated = 'December 15, 2026';
 ---
-<Base title="Privacy | CabinetCalculator.com" description="CabinetCalculator.com privacy policy: what data the cabinet calculator collects, what stays in your browser, and which services the site uses." path="/privacy/">
+<Base title="Privacy | CabinetCalculator.com" description="CabinetCalculator.com privacy policy: what data the cabinet calculator collects, what stays in your browser, and which services the site uses." path="/privacy/" crumb="Privacy">
 <main class="band"><div class="wrap prose">
 <h1>Privacy</h1>
-<p class="lede">Short version: the calculator runs in your browser. We don't ask for your name or email, don't have accounts, and don't run ads. We use Clicky and Google Analytics to count visits so we know which pages help people.</p>
+<p class="lede">Short version: the calculator runs in your browser. We don't ask for your name or email and don't have accounts. We use Clicky and Google Analytics to count visits. Some links to tools and hardware go to Amazon, and we earn a commission if you buy through them.</p>
 <p class="small">Last updated {updated}.</p>
 
 <h2>Your cabinet sizes stay on your device</h2>
@@ -14,17 +15,23 @@ const updated = 'December 14, 2026';
 <h2>What your browser saves</h2>
 <p>The site saves one setting in your browser's local storage: whether you last used Simple or Advanced mode. It is not a tracking cookie and is never sent to us. You can clear it at any time by clearing your browser's site data.</p>
 
+<h2>Amazon affiliate links</h2>
+<p>Some pages link to tools and hardware on Amazon, such as hinges, drawer slides, screws and a saw. The link is marked "(paid link)". If you buy through one, we earn a commission. You don't pay more.</p>
+<p>{DISCLOSURE}</p>
+<p>When you click one of those links, you leave this site and Amazon may set or read cookies to know the visit came from here and to credit a purchase. We don't receive your Amazon account, your payment details, or a list of what you looked at. Amazon reports which purchases earned a commission. See <a href="https://www.amazon.com/gp/help/customer/display.html?nodeId=468496">Amazon's privacy notice</a>.</p>
+<p>The click itself is also recorded in Google Analytics, as described below. The record is the page you were on, the item name (such as "drawer slides"), and the Amazon address. Your cabinet sizes are not included.</p>
+
 <h2>Services the site uses</h2>
 <ul>
 <li><strong>Cloudflare</strong> hosts the site and protects it from attacks. Like any web host, it handles basic request details such as your IP address, browser type and the page you asked for, and it may set a cookie needed for security. See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a>.</li>
 <li><strong>Clicky</strong> gives us visitor statistics: which pages are viewed, how people found the site, and roughly where they are and what device they use. Clicky receives your IP address and browser details when a page loads and may set a cookie to recognize return visits. Your cabinet sizes are never sent to it. See <a href="https://clicky.com/terms/privacy">Clicky's privacy policy</a>.</li>
-<li><strong>Google Analytics</strong> also gives us visitor statistics: which pages are viewed, how people found the site, and roughly where they are and what device they use. It receives your IP address and browser details when a page loads and sets cookies to recognize return visits. Your cabinet sizes are never sent to it. We have turned off Google's optional data sharing, and we don't use it for advertising. You can opt out with <a href="https://tools.google.com/dlpage/gaoptout">Google's opt-out add-on</a>. See <a href="https://policies.google.com/technologies/partner-sites">how Google uses data from sites that use its services</a>.</li>
-<li><strong>Google Fonts</strong> supplies the site's typefaces. Your browser downloads them from Google, which receives your IP address when it does. See <a href="https://policies.google.com/privacy">Google's privacy policy</a>.</li>
+<li><strong>Google Analytics</strong> also gives us visitor statistics: which pages are viewed, how people found the site, and roughly where they are and what device they use. It receives your IP address and browser details when a page loads and sets cookies to recognize return visits. Your cabinet sizes are never sent to it. When you click an Amazon affiliate link, we record that click (the page, the item name, and the link address). We have turned off Google's optional data sharing, and we don't use Google Analytics for advertising. You can opt out with <a href="https://tools.google.com/dlpage/gaoptout">Google's opt-out add-on</a>. See <a href="https://policies.google.com/technologies/partner-sites">how Google uses data from sites that use its services</a>.</li>
+<li><strong>Amazon</strong> receives a visit only if you click an affiliate link, as described above.</li>
 </ul>
 
 <h2>What we don't do</h2>
 <ul>
-<li>No advertising. The only analytics are Clicky and Google Analytics, described above.</li>
+<li>No banner ads or ad networks. The only paid links are the Amazon affiliate links above.</li>
 <li>No accounts, sign-ups or mailing lists.</li>
 <li>We don't sell or share personal information.</li>
 </ul>
@@ -33,6 +40,6 @@ const updated = 'December 14, 2026';
 <p>If you write to <a href="mailto:hello@cabinetcalculator.com">hello@cabinetcalculator.com</a>, we use your email address only to reply to you.</p>
 
 <h2>Changes</h2>
-<p>If we add ads or anything that collects more data, we'll update this page before it goes live and change the date above. Questions about privacy: <a href="mailto:hello@cabinetcalculator.com">hello@cabinetcalculator.com</a>.</p>
+<p>If we add other tracking or advertising, we'll update this page before it goes live and change the date above. Questions about privacy: <a href="mailto:hello@cabinetcalculator.com">hello@cabinetcalculator.com</a>.</p>
 </div></main>
 </Base>

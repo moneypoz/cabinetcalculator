@@ -1,6 +1,8 @@
 // Prices for the kitchen cabinet cost calculator. Every number comes from a dated source listed in SOURCES and shown on the page.
 // Update the numbers and CHECKED together, and re-run npm test (tests/cost.cjs checks the page's worked examples).
 export const CHECKED = 'December 2026';
+// Day the price table was last revised (see the About page). Schema dateModified uses this; the page still shows CHECKED.
+export const CHECKED_ISO = '2026-12-14';
 
 // Buying cabinets, US dollars per linear foot. A linear foot is one foot of wall with cabinets on it, counted once, appliance spaces
 // included: cabinet sellers price a standard 10 x 10 ft L-shaped kitchen as 20 ft of wall (source 5). cab = cabinets only, from
