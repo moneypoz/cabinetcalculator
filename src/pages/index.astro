@@ -280,7 +280,7 @@ function calc(){
   lastBuy=items;
   const nCab=cabs.reduce((t,c)=>t+Math.max(1,Math.round(c.q||1)),0),nPart=rows.filter(r=>!r.grp).reduce((t,r)=>t+r.q,0);
   $('#sum').textContent=`${nCab} ${pl(nCab,'cabinet','cabinets')}, ${nPart} parts to cut. Open the cut list below for every size.`;
-  $('#buy').innerHTML=items.map(([v,l,s])=>`<li><b>${v}</b><span>${esc(l)}${buyAffiliate(l)}${s?`<small>${esc(s)}</small>`:''}</span></li>`).join('');
+  $('#buy').innerHTML=items.map(([v,l,s])=>{const link=buyAffiliate(l),foot=link?`<span class="buy-foot">${s?`<small>${esc(s)}</small>`:''}${link}</span>`:(s?`<small>${esc(s)}</small>`:'');return `<li><b>${v}</b><span>${esc(l)}${foot}</span></li>`}).join('');
   $('#warn').innerHTML=bad.length?`<div class="warn">${bad.map(esc).join('<br>')}</div>`:'';
   $('#warn').hidden=!bad.length;
   const draw=(s,i,tot,mat,cls)=>{

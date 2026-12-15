@@ -114,12 +114,14 @@ select:focus,input:focus,button:focus-visible{outline:2px solid var(--acc);outli
 .adv h3{font-size:17px}
 .ex{font-size:14px;color:var(--mut);margin:0 0 10px}
 .buy{list-style:none;margin:0;padding:0;min-width:0}
-.buy li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;min-width:0;padding:7px 0;border-bottom:1px solid var(--line)}
+.buy li{display:grid;grid-template-columns:3.2em minmax(0,1fr);align-items:baseline;gap:8px;min-width:0;padding:12px 0;border-bottom:1px solid var(--line)}
 .buy li:last-child{border-bottom:0}
-.buy b{flex:0 0 auto;min-width:2.5rem;font:700 28px/1 "Barlow Semi Condensed",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
-.buy li>span{flex:1 1 12em;min-width:0;overflow-wrap:anywhere}
+.buy b{font:700 28px/1 "Barlow Semi Condensed",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.buy li>span{min-width:0;overflow-wrap:anywhere;line-height:1.55}
 .buy li:first-child b{color:var(--acc)}
-.buy small{display:block;min-width:0;overflow-wrap:anywhere;color:var(--mut);font-size:13px}
+.buy small{display:block;min-width:0;overflow-wrap:anywhere;color:var(--mut);font-size:13px;line-height:1.35}
+.buy-foot{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:4px;margin-top:4px;min-width:0}
+.buy-foot small{flex:1 1 8em;margin:0}
 .right{display:grid;gap:16px}
 .top{background:var(--ink);color:var(--bg);padding-block:10px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -147,8 +149,9 @@ select:focus,input:focus,button:focus-visible{outline:2px solid var(--acc);outli
 .checked a{color:var(--acc)}
 .byline{margin:8px 0 0;font-size:14px;color:var(--mut)}
 .disclosure{font-size:13px;color:var(--mut);margin:8px 0;max-width:70ch;overflow-wrap:anywhere}
-.paid{display:inline-block;flex:0 0 auto;white-space:nowrap;overflow-wrap:normal;word-break:normal;margin:2px 0 0 8px;padding:1px 8px;border:1px solid var(--line);border-radius:999px;background:var(--pan);font-size:13px;font-weight:600;line-height:1.5;color:var(--acc);text-decoration:none;vertical-align:baseline}
+.paid{display:inline-block;white-space:nowrap;overflow-wrap:normal;word-break:normal;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:var(--pan);font-size:12px;font-weight:600;line-height:1.3;color:var(--acc);text-decoration:none;vertical-align:baseline}
 .paid:hover{text-decoration:underline}
+.buy-foot .paid{margin-left:auto;flex:0 0 auto}
 .rel{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
 .rel a{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:10px;row-gap:2px;align-items:center;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:12px;text-decoration:none;color:inherit;min-height:72px}
 .rel a:hover{border-color:var(--acc)}

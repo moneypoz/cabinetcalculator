@@ -178,7 +178,7 @@ function calc(){
   $('#alt').textContent=`Width × height. ${dec(dw)} × ${dec(dh)} in, or ${mm(dw)} × ${mm(dh)} mm.`;
   const hingeName=ty==='po'?`${fr32(o.ov)} in overlay face frame hinges`:TY[ty].hinge;
   const rows=[[n,n===1?'door':'doors',n===1?'':`${fr32(pg)} in gap between them`],[n*r.hinges,hingeName,`${r.hinges} per door`],[n,n===1?'door pull':'door pulls','']];
-  $('#buy').innerHTML=rows.map(([v,l,s])=>`<li><b>${v}</b><span>${l}${buyAffiliate(l)}${s?`<small>${s}</small>`:''}</span></li>`).join('');
+  $('#buy').innerHTML=rows.map(([v,l,s])=>{const link=buyAffiliate(l),foot=link?`<span class="buy-foot">${s?`<small>${s}</small>`:''}${link}</span>`:(s?`<small>${s}</small>`:'');return `<li><b>${v}</b><span>${l}${foot}</span></li>`}).join('');
   draw(o,r);
   last=['CABINET DOOR SIZE (cabinetcalculator.com/cabinet-door-calculator/)',`${{fo:'Full overlay',po:'Partial overlay',in:'Inset'}[ty]}, ${ty==='fo'?'cabinet':'opening'} ${frD(o.w)} x ${frD(o.h)} in`,`${n} ${n===1?'door':'doors'}: ${frD(dw)} x ${frD(dh)} in (width x height)${n>1?' each':''}`,`${n*r.hinges} ${hingeName}, ${n} ${n===1?'pull':'pulls'}`].join('\n');
 }

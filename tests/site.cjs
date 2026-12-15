@@ -76,7 +76,12 @@ buyLis.forEach(li => {
   if (!first || first.nodeType !== 3 || /amazon|paid link/i.test(first.textContent)) bad('buy label', span && span.innerHTML);
   const a = span.querySelector('a.paid');
   if (!a) bad('buy link missing', first && first.textContent);
-  else linkOk(a, first.textContent);
+  else {
+    linkOk(a, first.textContent);
+    if (!a.parentElement.classList.contains('buy-foot')) bad('pill not under the name', first.textContent);
+    const note = a.previousElementSibling;
+    if (note && note.tagName !== 'SMALL') bad('note should sit left of the pill', first.textContent);
+  }
 });
 const asText = read('dist/index.html');
 const copyFn = asText.slice(asText.indexOf('const asText='), asText.indexOf('const say='));
@@ -108,7 +113,7 @@ const door = load('dist/cabinet-door-calculator/index.html', 'https://cabinetcal
 const dd = door.window.document;
 const dlinks = [...dd.querySelectorAll('#buy a.paid')];
 if (dlinks.length < 2) bad('door links', dlinks.length);
-dlinks.forEach(a => linkOk(a, 'door'));
+dlinks.forEach(a => { linkOk(a, 'door'); if (!a.parentElement.classList.contains('buy-foot')) bad('door pill placement'); });
 if (![...dd.querySelectorAll('#buy li')].some(li => !li.querySelector('a') && /door/.test(li.textContent))) bad('door row should stay unlinked');
 if (!dd.querySelector('#buy').previousElementSibling || dd.querySelector('#buy').previousElementSibling.textContent !== DISC) bad('door disclosure');
 const doorHtml = read('dist/cabinet-door-calculator/index.html');
@@ -120,7 +125,7 @@ const kitchen = load('dist/kitchen-cabinet-calculator/index.html', 'https://cabi
 const kd = kitchen.window.document;
 const slides = [...kd.querySelectorAll('#buy a.paid')].find(a => a.getAttribute('data-item') === 'drawer slides');
 if (!slides) bad('kitchen drawer slides link');
-else linkOk(slides, 'slides');
+else { linkOk(slides, 'slides'); if (!slides.parentElement.classList.contains('buy-foot')) bad('kitchen pill placement'); }
 const kdisc = kd.querySelector('#buy') && kd.querySelector('#buy').previousElementSibling;
 if (!kdisc || kdisc.textContent !== DISC) bad('kitchen disclosure');
 [...kd.querySelectorAll('#buy li')].forEach(li => {

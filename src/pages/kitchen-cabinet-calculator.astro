@@ -199,7 +199,7 @@ function calc(){
     S.style==='ff'?[bF,`${pl(bF,'board','boards')} of 1×2 wood, 8 ft, for face frames`,sp(nF,bF)]:null,[hw.h,`${S.style==='ff'?'face frame':'full overlay'} hinges`,''],
     ...slideBuy(hw),[hw.pulls,pl(hw.pulls,'pull','pulls'),'One per door and drawer'],hw.pins?[hw.pins,'shelf pins','']:null,[Math.ceil(band/12*(1+S.extra/100)),'ft of edge banding','For the plywood edges you can see']].filter(x=>x&&x[0]);
   J.buy=buy;
-  const li=(a,aff)=>a.map(([v,l,s])=>`<li><b>${v}</b><span>${esc(l)}${aff?buyAffiliate(l):''}${s?`<small>${esc(s)}</small>`:''}</span></li>`).join('');
+  const li=(a,aff)=>a.map(([v,l,s])=>{const link=aff?buyAffiliate(l):'',foot=link?`<span class="buy-foot">${s?`<small>${esc(s)}</small>`:''}${link}</span>`:(s?`<small>${esc(s)}</small>`:'');return `<li><b>${v}</b><span>${esc(l)}${foot}</span></li>`}).join('');
   $('#buy').innerHTML=li(buy,1);
   $('#cabl').innerHTML=G.length?li(G.map(c=>[c.n,`${c.role}${c.dr===1&&!c.fake?' with drawer':c.dr>=2?`, ${c.dr} drawers`:''}, ${fr(c.w)} wide`,`No. ${c.no} on the drawing. ${fr(c.h)} high × ${c.d} deep`])):'<li><span>No cabinets yet.</span></li>';
   $('#cl tbody').innerHTML=rows.map(r=>r.grp?`<tr class="grp"><td colspan="5">${esc(r.grp)}</td></tr>`:`<tr><td><span class="id">${r.id}</span></td><td>${esc(r.name)}</td><td class="n">${r.q}</td><td class="n">${fr(r.l)}</td><td class="n">${fr(r.w)}</td></tr>`).join('');
