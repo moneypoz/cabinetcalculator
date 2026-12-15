@@ -4,6 +4,7 @@ Free cabinet cut list calculator, built with Astro as a static site.
 
 - `src/layouts/Base.astro`: shared head tags, styles and top bar.
 - `src/pages/index.astro`: the cut list calculator (vanilla JS, inline).
+- `src/lib/view3d.js`: the drag-to-turn 3D preview on the calculator pages (no libraries). `tests/view3d.cjs` checks its draw order.
 - `src/lib/affiliate.js`: the Amazon Associates tag, in one constant.
 - `public/`: robots.txt, favicon and self-hosted fonts. The sitemap is generated at build time.
 
