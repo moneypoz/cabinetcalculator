@@ -154,9 +154,62 @@ if (!about.includes('By the Cabinet Calculator team') || !about.includes(DISC) |
 const privacy = read('dist/privacy/index.html');
 if (!privacy.includes(DISC) || !privacy.includes('Amazon') || privacy.includes('Google Fonts')) bad('privacy');
 if (!privacy.includes('affiliate_click') && !privacy.toLowerCase().includes('record that click')) bad('privacy click note');
-const sm = read('dist/sitemap-0.xml');
+const smFiles = fs.readdirSync(path.join(root, 'dist')).filter(f => /^sitemap-\d+\.xml$/.test(f));
+const sm = smFiles.map(f => read('dist/' + f)).join('\n');
 if (!sm.includes('<lastmod>') || !sm.includes('2026-12-15')) bad('sitemap lastmod');
-if (read('dist/sitemap-index.xml').includes('/404')) bad('404 in sitemap');
+if (read('dist/sitemap-index.xml').includes('/404') || sm.includes('/404')) bad('404 in sitemap');
+function pageUrl(file) {
+  let rel = path.relative(path.join(root, 'dist'), file).split(path.sep).join('/');
+  rel = rel.replace(/index\.html$/, '');
+  if (rel === '') return 'https://cabinetcalculator.com/';
+  if (!rel.endsWith('/')) rel += '/';
+  return 'https://cabinetcalculator.com/' + rel;
+}
+const htmlFiles = [];
+(function walkDist(dir) {
+  for (const name of fs.readdirSync(dir)) {
+    const p = path.join(dir, name);
+    if (fs.statSync(p).isDirectory()) walkDist(p);
+    else if (name.endsWith('.html')) htmlFiles.push(p);
+  }
+})(path.join(root, 'dist'));
+const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+htmlFiles.forEach(file => {
+  const rel = path.relative(root, file);
+  const html = read(rel);
+  const stripped = html.split(tag).join('').replace(/cabinetcalculator/ig, '');
+  if (/cabinetcal/i.test(stripped)) bad('CabinetCal brand', rel);
+  if (rel.endsWith(path.join('dist', '404.html')) || rel.endsWith('dist/404.html')) return;
+  const url = pageUrl(file);
+  if (!locs.includes(url)) bad('sitemap missing', url);
+});
+['https://cabinetcalculator.com/about/', 'https://cabinetcalculator.com/privacy/', 'https://cabinetcalculator.com/plywood-sheet-calculator/', 'https://cabinetcalculator.com/shelf-spacing-calculator/'].forEach(url => {
+  if (!locs.includes(url)) bad('sitemap required', url);
+});
+
+const ply = load('dist/plywood-sheet-calculator/index.html', 'https://cabinetcalculator.com/plywood-sheet-calculator/');
+const pd = ply.window.document;
+if (!pd.querySelector('#buy') || !pd.querySelector('#buy').previousElementSibling || pd.querySelector('#buy').previousElementSibling.textContent !== DISC) bad('plywood disclosure');
+const plyLinks = [...pd.querySelectorAll('#buy a.paid')];
+if (plyLinks.length < 1) bad('plywood links', plyLinks.length);
+plyLinks.forEach(a => { linkOk(a, 'plywood'); if (!a.parentElement.classList.contains('buy-foot')) bad('plywood pill'); });
+if (!pd.querySelector('#buy').textContent.includes('2')) bad('example should be 2 sheets');
+const plyHtml = read('dist/plywood-sheet-calculator/index.html');
+if (!plyHtml.includes('"@type":"FAQPage"') || !plyHtml.includes('"@type":"HowTo"') || !plyHtml.includes('"dateModified":"2026-12-15"')) bad('plywood schema');
+const plyCopyAt = plyHtml.indexOf("last=['PLYWOOD");
+if (plyCopyAt < 0 || plyHtml.slice(plyCopyAt, plyHtml.indexOf('.join(', plyCopyAt)).includes('amazon.com')) bad('plywood copy includes affiliate url');
+
+const shelf = load('dist/shelf-spacing-calculator/index.html', 'https://cabinetcalculator.com/shelf-spacing-calculator/');
+const sd = shelf.window.document;
+if (!sd.querySelector('#buy') || sd.querySelector('#buy').previousElementSibling.textContent !== DISC) bad('shelf disclosure');
+const shelfLinks = [...sd.querySelectorAll('#buy a.paid')];
+if (shelfLinks.length < 2) bad('shelf links', shelfLinks.length);
+shelfLinks.forEach(a => { linkOk(a, 'shelf'); if (!a.parentElement.classList.contains('buy-foot')) bad('shelf pill'); });
+if (!sd.querySelector('#warn').textContent.includes('0.02 in per foot')) bad('sag warning');
+const shelfHtml = read('dist/shelf-spacing-calculator/index.html');
+if (!shelfHtml.includes('"@type":"FAQPage"') || !shelfHtml.includes('"@type":"HowTo"') || !shelfHtml.includes('32 mm')) bad('shelf schema');
+if (!shelfHtml.includes('id="signup"') || !plyHtml.includes('id="signup"')) bad('signup form');
+if (!read('dist/privacy/index.html').includes('Cloudflare D1') || !read('dist/privacy/index.html').includes('Unsubscribe')) bad('privacy email');
 
 console.log(errs ? `site checks: ${errs} errors` : 'site checks: ok');
 process.exitCode = errs ? 1 : 0;

@@ -1,0 +1,10 @@
+# Pages Functions binding. The Git build still uses the dashboard build command
+# (npm run build) and output directory (dist). This file only names the D1 database.
+name = "cabinetcalculator"
+compatibility_date = "2026-12-13"
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "SIGNUPS"
+database_name = "cabinetcalculator-signups"
+database_id = "254495dc-a810-4a73-a0d7-dfe06b99a3d4"

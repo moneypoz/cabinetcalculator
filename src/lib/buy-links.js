@@ -11,7 +11,9 @@ function buyMeta(label) {
   if (l.includes('undermount')) return ['undermount drawer slides', 'drawer slides'];
   if (l.includes('slide')) return ['side mount drawer slides', 'drawer slides'];
   if (/\bpulls?\b/.test(l)) return ['cabinet pulls', 'cabinet pulls'];
+  if (l.includes('shelf pin jig')) return ['shelf pin jig', 'shelf pin jig'];
   if (l.includes('shelf pin')) return ['5mm cabinet shelf pins', 'shelf pins'];
+  if (l.includes('hardwood') && (l.includes('edge') || l.includes('strip'))) return ['3/4 x 1-1/2 poplar board', 'hardwood edge'];
   if (l.includes('edge banding')) return ['iron on edge banding', 'edge banding'];
   if (l.includes('1\u00d72') || l.includes('1x2')) return ['1x2 poplar board 8 ft', 'face frame lumber'];
   if (l.includes('drawer box')) {

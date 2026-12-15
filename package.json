@@ -6,7 +6,7 @@
     "dev": "astro dev",
     "build": "astro build && npm test",
     "preview": "astro preview",
-    "test": "node tests/verify.cjs && node tests/doors.cjs && node tests/kitchen.cjs && node tests/handworked.cjs && node tests/cost.cjs && node tests/view3d.cjs && node tests/site.cjs"
+    "test": "node tests/verify.cjs && node tests/doors.cjs && node tests/kitchen.cjs && node tests/handworked.cjs && node tests/cost.cjs && node tests/view3d.cjs && node tests/plywood.mjs && node tests/shelves.mjs && node tests/signup.mjs && node tests/site.cjs"
   },
   "engines": {
     "node": ">=22"
