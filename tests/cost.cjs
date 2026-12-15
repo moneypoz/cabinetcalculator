@@ -1,6 +1,6 @@
 // Check for the kitchen cabinet cost calculator: buying prices are feet x the sourced price per foot, the build-it-yourself shopping
 // list matches the kitchen cabinet calculator item for item, the FAQ numbers match what the calculator shows, and the planner's
-// "what will this cost" link opens the same kitchen. Run: npm run build && npm test
+// "what will this cost" link opens the same kitchen. Reads dist/. npm run build runs this after the build.
 const {JSDOM}=require('jsdom');const fs=require('fs'),path=require('path');
 const read=f=>fs.readFileSync(path.join(__dirname,'../dist',f),'utf8');
 const load=(file,from,to,search='')=>{const html=read(file);if(!html.includes(from))throw new Error('test hook not found in '+file);

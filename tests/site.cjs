@@ -1,0 +1,162 @@
+// Checks the built site: affiliate disclosure and links, clean copy text, fonts, sitemap lastmod, and schema.
+// Reads dist/. npm run build runs this after the build.
+const {JSDOM} = require('jsdom');
+const fs = require('fs');
+const path = require('path');
+const root = path.join(__dirname, '..');
+const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+let errs = 0;
+const bad = (...a) => { errs++; console.log('ERR', ...a.map(x => typeof x === 'object' ? JSON.stringify(x) : x)); };
+
+const aff = read('src/lib/affiliate.js');
+const tag = (aff.match(/export const AMAZON_TAG = '([^']+)'/) || [])[1];
+const disclosure = (aff.match(/export const DISCLOSURE = '([^']+)'/) || [])[1];
+if (!tag) bad('missing tag constant');
+if (disclosure !== 'As an Amazon Associate I earn from qualifying purchases.') bad('disclosure sentence', disclosure);
+
+function walk(dir, out = []) {
+  for (const name of fs.readdirSync(dir)) {
+    if (name === 'node_modules' || name === 'dist' || name === '.git' || name === '.astro') continue;
+    const p = path.join(dir, name);
+    if (fs.statSync(p).isDirectory()) walk(p, out);
+    else if (!/\.(woff2|png|jpg|jpeg|webp|ico)$/i.test(name)) out.push(p);
+  }
+  return out;
+}
+if (tag) {
+  const rels = walk(root).filter(p => fs.readFileSync(p).includes(tag)).map(p => path.relative(root, p));
+  if (rels.length !== 1 || rels[0] !== path.join('src', 'lib', 'affiliate.js')) bad('tag must live in one source file', rels);
+}
+
+const DISC = 'As an Amazon Associate I earn from qualifying purchases.';
+const load = (file, url) => new JSDOM(read(file), {
+  runScripts: 'dangerously',
+  pretendToBeVisual: true,
+  url: url || 'https://cabinetcalculator.com/',
+  beforeParse(w) {
+    w.ResizeObserver = class { observe() {} };
+    Object.defineProperty(w.HTMLElement.prototype, 'clientWidth', { get() { return 800 } });
+    Object.defineProperty(w.HTMLElement.prototype, 'clientHeight', { get() { return 300 } });
+  },
+});
+
+function linkOk(a, where) {
+  if (a.getAttribute('rel') !== 'sponsored nofollow noopener') bad('rel', where, a.getAttribute('rel'));
+  if (a.getAttribute('target') !== '_blank') bad('target', where);
+  const href = a.getAttribute('href') || '';
+  if (!href.includes('https://www.amazon.com/s?') || !href.includes('tag=' + tag)) bad('href', where, href);
+  if (!a.getAttribute('data-item')) bad('item', where);
+  if (a.textContent.replace(/\s+/g, ' ').trim() !== 'Check price') bad('label', where, JSON.stringify(a.textContent));
+}
+
+const home = load('dist/index.html');
+const hd = home.window.document;
+const hw = home.window;
+if (![...hd.querySelectorAll('script[type="application/ld+json"]')].some(s => s.textContent.includes('"name":"CabinetCal"'))) bad('organization schema');
+const apps = [...hd.querySelectorAll('script[type="application/ld+json"]')].map(s => JSON.parse(s.textContent)).flat();
+const web = apps.find(x => x['@type'] === 'WebApplication');
+if (!web || web.dateModified !== '2026-12-14' || !web.author || web.author.name !== 'CabinetCal') bad('home webapp', web && web.dateModified);
+if (hd.body.textContent.includes('fonts.googleapis.com') || read('dist/index.html').includes('fonts.googleapis.com') || read('dist/index.html').includes('fonts.gstatic.com')) bad('external fonts');
+if (!read('dist/index.html').includes('font-display:swap') || !read('dist/index.html').includes('/fonts/barlow-400.woff2')) bad('self-hosted fonts');
+const buyDisc = hd.querySelector('#buy') && hd.querySelector('#buy').previousElementSibling;
+if (!buyDisc || buyDisc.textContent !== DISC) bad('disclosure above buy list');
+const toolDisc = hd.querySelector('.tools') && hd.querySelector('.tools').previousElementSibling;
+if (!toolDisc || toolDisc.textContent !== DISC) bad('disclosure above tools');
+if (!hd.querySelector('footer').textContent.includes(DISC)) bad('footer disclosure');
+const toolLinks = [...hd.querySelectorAll('.tools a.paid')];
+if (toolLinks.length < 8) bad('tool links', toolLinks.length);
+toolLinks.forEach(a => linkOk(a, 'tool'));
+const saw = toolLinks.find(a => a.getAttribute('data-item') === 'saw');
+if (!saw) bad('saw item');
+const buyLis = [...hd.querySelectorAll('#buy li')];
+if (buyLis.length < 4) bad('buy list short', buyLis.length);
+buyLis.forEach(li => {
+  const span = li.querySelector('span');
+  const first = span && span.firstChild;
+  if (!first || first.nodeType !== 3 || /amazon|paid link/i.test(first.textContent)) bad('buy label', span && span.innerHTML);
+  const a = span.querySelector('a.paid');
+  if (!a) bad('buy link missing', first && first.textContent);
+  else {
+    linkOk(a, first.textContent);
+    if (!a.parentElement.classList.contains('buy-foot')) bad('pill not under the name', first.textContent);
+    const note = a.previousElementSibling;
+    if (note && note.tagName !== 'SMALL') bad('note should sit left of the pill', first.textContent);
+  }
+});
+const asText = read('dist/index.html');
+const copyFn = asText.slice(asText.indexOf('const asText='), asText.indexOf('const say='));
+if (copyFn.includes('amazon.com') || copyFn.includes(tag)) bad('copy text includes affiliate url');
+const printCss = read('dist/index.html');
+const printAt = printCss.indexOf('@media print');
+if (printAt < 0 || !printCss.slice(printAt, printCss.indexOf('</style>', printAt)).includes('.paid')) bad('print hides paid links');
+
+const click = new hw.MouseEvent('click', { bubbles: true, cancelable: true });
+saw.dispatchEvent(click);
+if (click.defaultPrevented) bad('click blocked navigation');
+const hit = (hw.dataLayer || []).filter(x => x && x.event === 'affiliate_click');
+if (hit.length !== 1) bad('affiliate_click count', hit.length);
+else {
+  const ev = hit[0];
+  if (ev.item_name !== 'saw' || ev.page_path !== '/' || !ev.link_url.includes('tag=' + tag) || !ev.link_url.includes('amazon.com')) bad('event fields', ev);
+  if (ev.event !== 'affiliate_click' || !('link_url' in ev) || !('item_name' in ev) || !('page_path' in ev)) bad('event keys', ev);
+}
+hw.dataLayer = { push() { throw new Error('analytics down'); } };
+let threw = false;
+try { saw.dispatchEvent(new hw.MouseEvent('click', { bubbles: true, cancelable: true })); }
+catch (e) { threw = true; }
+if (threw) bad('click threw when analytics failed');
+const again = new hw.MouseEvent('click', { bubbles: true, cancelable: true });
+saw.dispatchEvent(again);
+if (again.defaultPrevented) bad('failed analytics blocked navigation');
+
+const door = load('dist/cabinet-door-calculator/index.html', 'https://cabinetcalculator.com/cabinet-door-calculator/');
+const dd = door.window.document;
+const dlinks = [...dd.querySelectorAll('#buy a.paid')];
+if (dlinks.length < 2) bad('door links', dlinks.length);
+dlinks.forEach(a => { linkOk(a, 'door'); if (!a.parentElement.classList.contains('buy-foot')) bad('door pill placement'); });
+if (![...dd.querySelectorAll('#buy li')].some(li => !li.querySelector('a') && /door/.test(li.textContent))) bad('door row should stay unlinked');
+if (!dd.querySelector('#buy').previousElementSibling || dd.querySelector('#buy').previousElementSibling.textContent !== DISC) bad('door disclosure');
+const doorHtml = read('dist/cabinet-door-calculator/index.html');
+const doorCopy = doorHtml.slice(doorHtml.indexOf('last=['), doorHtml.indexOf('function draw'));
+if (doorCopy.includes('amazon.com')) bad('door copy includes affiliate url');
+if (!doorHtml.includes('BreadcrumbList') || !doorHtml.includes('"dateModified":"2026-12-14"')) bad('door schema');
+
+const kitchen = load('dist/kitchen-cabinet-calculator/index.html', 'https://cabinetcalculator.com/kitchen-cabinet-calculator/');
+const kd = kitchen.window.document;
+const slides = [...kd.querySelectorAll('#buy a.paid')].find(a => a.getAttribute('data-item') === 'drawer slides');
+if (!slides) bad('kitchen drawer slides link');
+else { linkOk(slides, 'slides'); if (!slides.parentElement.classList.contains('buy-foot')) bad('kitchen pill placement'); }
+const kdisc = kd.querySelector('#buy') && kd.querySelector('#buy').previousElementSibling;
+if (!kdisc || kdisc.textContent !== DISC) bad('kitchen disclosure');
+[...kd.querySelectorAll('#buy li')].forEach(li => {
+  const first = li.querySelector('span') && li.querySelector('span').firstChild;
+  if (!first || first.nodeType !== 3) bad('kitchen label', li.textContent.slice(0, 80));
+});
+if (!/side-mount/.test(kd.querySelector('#buy').textContent)) bad('kitchen slides text');
+const khtml = read('dist/kitchen-cabinet-calculator/index.html');
+const kcopy = khtml.slice(khtml.indexOf('const asText='), khtml.indexOf("$('#print')"));
+if (kcopy.includes('amazon.com') || kcopy.includes(tag)) bad('kitchen copy includes affiliate url');
+if (!khtml.includes('BreadcrumbList')) bad('kitchen breadcrumb');
+
+const cost = read('dist/kitchen-cabinet-cost-calculator/index.html');
+const costLd = [...cost.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1])).flat();
+if (!costLd.some(x => x['@type'] === 'WebApplication' && x.dateModified === '2026-12-14' && x.author && x.author.name === 'CabinetCal')) bad('cost webapp');
+if (!costLd.some(x => x['@type'] === 'FAQPage')) bad('cost faq schema');
+if (!costLd.some(x => x['@type'] === 'BreadcrumbList')) bad('cost breadcrumb');
+if (!cost.includes('Related tools')) bad('cost related');
+
+['dist/index.html', 'dist/kitchen-cabinet-calculator/index.html', 'dist/cabinet-door-calculator/index.html', 'dist/kitchen-cabinet-cost-calculator/index.html'].forEach(f => {
+  if (!read(f).includes('By the CabinetCal team')) bad('byline', f);
+  if (!read(f).includes('id="related"')) bad('related', f);
+});
+const about = read('dist/about/index.html');
+if (!about.includes('By the CabinetCal team') || !about.includes(DISC) || !about.includes('BreadcrumbList')) bad('about');
+const privacy = read('dist/privacy/index.html');
+if (!privacy.includes(DISC) || !privacy.includes('Amazon') || privacy.includes('Google Fonts')) bad('privacy');
+if (!privacy.includes('affiliate_click') && !privacy.toLowerCase().includes('record that click')) bad('privacy click note');
+const sm = read('dist/sitemap-0.xml');
+if (!sm.includes('<lastmod>') || !sm.includes('2026-12-15')) bad('sitemap lastmod');
+if (read('dist/sitemap-index.xml').includes('/404')) bad('404 in sitemap');
+
+console.log(errs ? `site checks: ${errs} errors` : 'site checks: ok');
+process.exitCode = errs ? 1 : 0;

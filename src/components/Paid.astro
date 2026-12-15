@@ -1,0 +1,6 @@
+---
+import { amazonUrl } from '../lib/affiliate.js';
+interface Props { q: string; item: string }
+const { q, item } = Astro.props;
+---
+<a class="paid" data-item={item} href={amazonUrl(q)} rel="sponsored nofollow noopener" target="_blank">Check price</a>

@@ -1,11 +1,22 @@
 ---
 import Base from '../layouts/Base.astro';
-import { MATH_CHECKED } from '../lib/checked.js';
+import Disclosure from '../components/Disclosure.astro';
+import Related from '../components/Related.astro';
+import { MATH_CHECKED, MATH_CHECKED_ISO } from '../lib/checked.js';
+import { AMAZON_TAG } from '../lib/affiliate.js';
+import { webApp } from '../lib/schema.js';
+import buyLinks from '../lib/buy-links.js?raw';
 import core from '../lib/cabinet-core.js?raw';
 import kcore from '../lib/kitchen-core.js?raw';
-const schema = {"@context": "https://schema.org", "@type": "WebApplication", "name": "Kitchen Cabinet Calculator", "applicationCategory": "DesignApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "url": "https://cabinetcalculator.com/kitchen-cabinet-calculator/", "description": "Enter a kitchen wall length and appliances. Get the cabinet sizes that fit, a drawing of the wall, a full cut list and how many sheets of plywood to buy."};
+const buyScript = `const AMZ_TAG=${JSON.stringify(AMAZON_TAG)};\n${buyLinks}`;
+const schema = webApp({
+  name: 'Kitchen Cabinet Calculator',
+  url: 'https://cabinetcalculator.com/kitchen-cabinet-calculator/',
+  description: 'Enter a kitchen wall length and appliances. Get the cabinet sizes that fit, a drawing of the wall, a full cut list and how many sheets of plywood to buy.',
+  dateModified: MATH_CHECKED_ISO,
+});
 ---
-<Base title="Kitchen Cabinet Calculator: Layout, Cabinet Sizes and Cut List" description="Free kitchen cabinet calculator. Enter your wall length and appliances to get the cabinet sizes that fit, a layout drawing, a cut list for every cabinet and how many sheets of plywood to buy." path="/kitchen-cabinet-calculator/" schema={schema}>
+<Base title="Kitchen Cabinet Calculator: Layout, Cabinet Sizes and Cut List" description="Free kitchen cabinet calculator. Enter your wall length and appliances to get the cabinet sizes that fit, a layout drawing, a cut list for every cabinet and how many sheets of plywood to buy." path="/kitchen-cabinet-calculator/" schema={schema} crumb="Kitchen cabinet calculator">
 <style is:global>
 .fld{margin-top:12px}
 .g4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
@@ -35,6 +46,7 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1>Kitchen Cabinet Calculator</h1>
 <p class="lede">Enter your wall length and appliances. You get the cabinet sizes that fit, a drawing of the wall, a cut list for every cabinet, and how many sheets of plywood to buy.</p>
+<p class="byline">By the CabinetCal team</p>
 <p class="checked">Math checked {MATH_CHECKED} against thousands of test cabinets, 0 errors. <a href="/about/#check">How we check it</a></p>
 </div></header>
 
@@ -83,6 +95,7 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
   <div class="duo">
     <div class="pan">
       <div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2>What to buy</h2><div class="acts"><button type="button" class="btn ghost" id="print">Print</button> <button type="button" class="btn ghost" id="copy">Copy</button> <span id="msg" aria-live="polite"></span></div></div>
+      <Disclosure />
       <ul class="buy" id="buy"></ul>
       <a class="more-link" id="costlink" href="/kitchen-cabinet-cost-calculator/">What will this kitchen cost? Compare DIY, RTA, stock and custom</a>
     </div>
@@ -145,7 +158,10 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
   </div>
 </div></section>
 
+<Related />
+
 <script is:inline set:html={core + "\n" + kcore}></script>
+<script is:inline set:html={buyScript}></script>
 <script is:inline>
 {
 const $=s=>document.querySelector(s);
@@ -183,8 +199,8 @@ function calc(){
     S.style==='ff'?[bF,`${pl(bF,'board','boards')} of 1×2 wood, 8 ft, for face frames`,sp(nF,bF)]:null,[hw.h,`${S.style==='ff'?'face frame':'full overlay'} hinges`,''],
     ...slideBuy(hw),[hw.pulls,pl(hw.pulls,'pull','pulls'),'One per door and drawer'],hw.pins?[hw.pins,'shelf pins','']:null,[Math.ceil(band/12*(1+S.extra/100)),'ft of edge banding','For the plywood edges you can see']].filter(x=>x&&x[0]);
   J.buy=buy;
-  const li=a=>a.map(([v,l,s])=>`<li><b>${v}</b><span>${esc(l)}${s?`<small>${esc(s)}</small>`:''}</span></li>`).join('');
-  $('#buy').innerHTML=li(buy);
+  const li=(a,aff)=>a.map(([v,l,s])=>{const link=aff?buyAffiliate(l):'',foot=link?`<span class="buy-foot">${s?`<small>${esc(s)}</small>`:''}${link}</span>`:(s?`<small>${esc(s)}</small>`:'');return `<li><b>${v}</b><span>${esc(l)}${foot}</span></li>`}).join('');
+  $('#buy').innerHTML=li(buy,1);
   $('#cabl').innerHTML=G.length?li(G.map(c=>[c.n,`${c.role}${c.dr===1&&!c.fake?' with drawer':c.dr>=2?`, ${c.dr} drawers`:''}, ${fr(c.w)} wide`,`No. ${c.no} on the drawing. ${fr(c.h)} high × ${c.d} deep`])):'<li><span>No cabinets yet.</span></li>';
   $('#cl tbody').innerHTML=rows.map(r=>r.grp?`<tr class="grp"><td colspan="5">${esc(r.grp)}</td></tr>`:`<tr><td><span class="id">${r.id}</span></td><td>${esc(r.name)}</td><td class="n">${r.q}</td><td class="n">${fr(r.l)}</td><td class="n">${fr(r.w)}</td></tr>`).join('');
   const draw=(s,i,tot,mat,cls)=>{const used=s.items.reduce((u,it)=>u+it.l*it.w,0);

@@ -1,8 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
+import Related from '../components/Related.astro';
 import core from '../lib/cabinet-core.js?raw';
 import kcore from '../lib/kitchen-core.js?raw';
-import { CHECKED, TIERS, DIY, SOURCES, EXTRAS } from '../lib/prices.js';
+import { CHECKED, CHECKED_ISO, TIERS, DIY, SOURCES, EXTRAS } from '../lib/prices.js';
+import { webApp } from '../lib/schema.js';
 const url = 'https://cabinetcalculator.com/kitchen-cabinet-cost-calculator/';
 // FAQ answers: the numbers are the calculator's own results for the examples, checked by tests/cost.cjs
 const faq = [
@@ -14,12 +16,12 @@ const faq = [
   ['Why do other sites show lower prices?', 'Cost guides like HomeAdvisor and Angi average what homeowners report, including small and partial jobs, so they show $50 to $100 per foot for stock cabinets. Real 2026 store prices are higher: at Home Depot, a 30 in base and a 30 in wall cabinet from the cheapest in-stock line cost about $500 together, about $200 per foot of wall.'],
 ];
 const schema = [
-  { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Kitchen Cabinet Cost Calculator', applicationCategory: 'DesignApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, url, description: 'Estimate what kitchen cabinets cost: build them yourself, RTA, stock, semi-custom or custom, with ' + CHECKED + ' prices from dated sources.' },
+  webApp({ name: 'Kitchen Cabinet Cost Calculator', url, description: 'Estimate what kitchen cabinets cost: build them yourself, RTA, stock, semi-custom or custom, with ' + CHECKED + ' prices from dated sources.', dateModified: CHECKED_ISO }),
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
 ];
 const data = `const PR=${JSON.stringify({ TIERS, DIY, EXTRAS })};`;
 ---
-<Base title="Kitchen Cabinet Cost Calculator (2026 Prices): DIY vs RTA vs Stock vs Custom" description="Free kitchen cabinet cost calculator. Enter your wall length to see what cabinets cost to build yourself, or to buy RTA, stock, semi-custom or custom, installed. 2026 prices with sources." path="/kitchen-cabinet-cost-calculator/" schema={schema}>
+<Base title="Kitchen Cabinet Cost Calculator (2026 Prices): DIY vs RTA vs Stock vs Custom" description="Free kitchen cabinet cost calculator. Enter your wall length to see what cabinets cost to build yourself, or to buy RTA, stock, semi-custom or custom, installed. 2026 prices with sources." path="/kitchen-cabinet-cost-calculator/" schema={schema} crumb="Kitchen cabinet cost calculator">
 <style is:global>
 .fld{margin-top:12px}
 .g4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
@@ -44,6 +46,7 @@ const data = `const PR=${JSON.stringify({ TIERS, DIY, EXTRAS })};`;
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1>Kitchen Cabinet Cost Calculator</h1>
 <p class="lede">See what new kitchen cabinets cost: built yourself, RTA, stock, semi-custom or custom. Prices checked {CHECKED}, with sources below.</p>
+<p class="byline">By the CabinetCal team</p>
 </div></header>
 
 <main class="band" id="calc"><div class="wrap">
@@ -134,6 +137,8 @@ const data = `const PR=${JSON.stringify({ TIERS, DIY, EXTRAS })};`;
     <div>{faq.slice(3).map(([q, a]) => <><h3>{q}</h3><p class="faq-a">{a}</p></>)}</div>
   </div>
 </div></section>
+
+<Related />
 
 <script is:inline set:html={core + '\n' + kcore + '\n' + data}></script>
 <script is:inline>

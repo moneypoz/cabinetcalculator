@@ -1,4 +1,4 @@
-// Accuracy check: loads the built calculator and tests part sizes and sheet layouts on thousands of random cabinets. Run: npm run build && npm test
+// Accuracy check: loads the built calculator and tests part sizes and sheet layouts on thousands of random cabinets. Reads dist/. npm run build runs this after the build.
 const {JSDOM}=require('jsdom');const fs=require('fs');
 let html=fs.readFileSync(process.argv[2]||require('path').join(__dirname,'../dist/index.html'),'utf8').replace('setMode(mode);\n}','globalThis.TT={parts,pack,fr,calc,drawCab,buildSteps,buildGeo,stepChips,ffOpenings,iso};setMode(mode);\n}');
 const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.ResizeObserver=class{observe(){}};Object.defineProperty(w.HTMLElement.prototype,'clientWidth',{get(){return 800}});Object.defineProperty(w.HTMLElement.prototype,'clientHeight',{get(){return 300}})}});

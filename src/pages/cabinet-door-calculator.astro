@@ -1,9 +1,20 @@
 ---
 import Base from '../layouts/Base.astro';
-import { MATH_CHECKED } from '../lib/checked.js';
-const schema = {"@context": "https://schema.org", "@type": "WebApplication", "name": "Cabinet Door Size Calculator", "applicationCategory": "DesignApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "url": "https://cabinetcalculator.com/cabinet-door-calculator/", "description": "Cabinet door sizes for full overlay, partial overlay and inset doors, with hinge counts."};
+import Disclosure from '../components/Disclosure.astro';
+import Related from '../components/Related.astro';
+import { MATH_CHECKED, MATH_CHECKED_ISO } from '../lib/checked.js';
+import { AMAZON_TAG } from '../lib/affiliate.js';
+import { webApp } from '../lib/schema.js';
+import buyLinks from '../lib/buy-links.js?raw';
+const buyScript = `const AMZ_TAG=${JSON.stringify(AMAZON_TAG)};\n${buyLinks}`;
+const schema = webApp({
+  name: 'Cabinet Door Size Calculator',
+  url: 'https://cabinetcalculator.com/cabinet-door-calculator/',
+  description: 'Cabinet door sizes for full overlay, partial overlay and inset doors, with hinge counts.',
+  dateModified: MATH_CHECKED_ISO,
+});
 ---
-<Base title="Cabinet Door Size Calculator: Full Overlay, Partial Overlay, Inset" description="Free cabinet door size calculator. Enter your cabinet or face frame opening and get exact door sizes for full overlay, partial overlay or inset doors, plus how many hinges to buy." path="/cabinet-door-calculator/" schema={schema}>
+<Base title="Cabinet Door Size Calculator: Full Overlay, Partial Overlay, Inset" description="Free cabinet door size calculator. Enter your cabinet or face frame opening and get exact door sizes for full overlay, partial overlay or inset doors, plus how many hinges to buy." path="/cabinet-door-calculator/" schema={schema} crumb="Cabinet door calculator">
 <style>
 .seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .seg3 button{font-size:14px;padding:8px 4px}
@@ -17,6 +28,7 @@ input[type=text]{font:16px Barlow,sans-serif;color:var(--ink);background:var(--b
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1>Cabinet Door Size Calculator</h1>
 <p class="lede">Enter your cabinet or face frame opening. You get the exact door size for full overlay, partial overlay or inset doors, and how many hinges to buy.</p>
+<p class="byline">By the CabinetCal team</p>
 <p class="checked">Math checked {MATH_CHECKED} against thousands of test cabinets, 0 errors. <a href="/about/#check">How we check it</a></p>
 </div></header>
 
@@ -70,6 +82,7 @@ input[type=text]{font:16px Barlow,sans-serif;color:var(--ink);background:var(--b
     <div class="row"><h2 id="rt">Door size</h2><div class="acts"><button type="button" class="btn ghost" id="copy">Copy</button><span id="msg" aria-live="polite"></span></div></div>
     <p class="big" id="big"></p>
     <p class="small" style="margin:0" id="alt"></p>
+    <Disclosure />
     <ul class="buy" id="buy" style="margin-top:10px"></ul>
   </div>
   <div class="pan">
@@ -115,6 +128,9 @@ input[type=text]{font:16px Barlow,sans-serif;color:var(--ink);background:var(--b
   </div>
 </div></section>
 
+<Related />
+
+<script is:inline set:html={buyScript}></script>
 <script is:inline>
 {
 const $=s=>document.querySelector(s);
@@ -162,7 +178,7 @@ function calc(){
   $('#alt').textContent=`Width × height. ${dec(dw)} × ${dec(dh)} in, or ${mm(dw)} × ${mm(dh)} mm.`;
   const hingeName=ty==='po'?`${fr32(o.ov)} in overlay face frame hinges`:TY[ty].hinge;
   const rows=[[n,n===1?'door':'doors',n===1?'':`${fr32(pg)} in gap between them`],[n*r.hinges,hingeName,`${r.hinges} per door`],[n,n===1?'door pull':'door pulls','']];
-  $('#buy').innerHTML=rows.map(([v,l,s])=>`<li><b>${v}</b><span>${l}${s?`<small>${s}</small>`:''}</span></li>`).join('');
+  $('#buy').innerHTML=rows.map(([v,l,s])=>{const link=buyAffiliate(l),foot=link?`<span class="buy-foot">${s?`<small>${s}</small>`:''}${link}</span>`:(s?`<small>${s}</small>`:'');return `<li><b>${v}</b><span>${l}${foot}</span></li>`}).join('');
   draw(o,r);
   last=['CABINET DOOR SIZE (cabinetcalculator.com/cabinet-door-calculator/)',`${{fo:'Full overlay',po:'Partial overlay',in:'Inset'}[ty]}, ${ty==='fo'?'cabinet':'opening'} ${frD(o.w)} x ${frD(o.h)} in`,`${n} ${n===1?'door':'doors'}: ${frD(dw)} x ${frD(dh)} in (width x height)${n>1?' each':''}`,`${n*r.hinges} ${hingeName}, ${n} ${n===1?'pull':'pulls'}`].join('\n');
 }
