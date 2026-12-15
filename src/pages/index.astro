@@ -104,11 +104,12 @@ const schema = {"@context": "https://schema.org", "@type": "WebApplication", "na
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12v6H4z"/><path d="M8 12v8M16 9h3"/></svg><b>Jigsaw</b><small>Cuts the toe kick notches</small></li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18M5 5h12v4M5 19h12v-4M17 9v6"/></svg><b>2+ clamps</b><small>24 in or longer</small></li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="M4 8h3M4 12h3M4 16h3M8 20v-3M12 20v-3M16 20v-3"/></svg><b>Square and tape</b><small>Check every part and corner</small></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v4l2 3v11H7V10l2-3z"/><path d="M7 14h10"/></svg><b>Glue, screws, nails</b><small>1-5/8 in cabinet screws, 1 in brads</small></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v4l2 3v11H7V10l2-3z"/><path d="M7 14h10"/></svg><b>Glue, screws, nails</b><small>1-5/8 in screws to build, 2-1/2 and 3 in to hang, 1 in brads</small></li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h17l-2-7a3 3 0 0 0-3-2H8"/><path d="M3 17l2-5h13"/></svg><b>Iron and trimmer</b><small>For iron-on edge banding</small></li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="18" rx="1"/><circle cx="12" cy="7" r="1"/><circle cx="12" cy="11" r="1"/><circle cx="12" cy="15" r="1"/></svg><b>Hinge and shelf jigs</b><small>35 mm hinge bit or jig; shelf pin jig if you have shelves</small></li>
       </ul>
-      <p class="small">Nice to have: a pocket hole jig and a brad nailer. Buy flat sheets and measure their thickness. If it isn't 23/32 in, set it in Advanced. Many stores will make a few cuts for you if full sheets don't fit in your car. Wear safety glasses and hearing protection.</p>
+      <p class="small">Face frame? You also need a pocket hole jig. Drawers? A table saw or router cuts the grooves for the drawer bottoms. Nice to have: a brad nailer. Buy flat sheets and measure their thickness. If it isn't 23/32 in, set it in Advanced. Many stores will make a few cuts for you if full sheets don't fit in your car.</p>
+      <p class="small"><b>Stay safe:</b> wear safety glasses and hearing protection. On a table saw, keep the guard and riving knife on and use a push stick for narrow cuts. Get a helper to carry full sheets and to hang wall and tall cabinets.</p>
     </div>
     <div class="pan guide" id="gd">
       <div class="gtop"><h2 id="bt">How to build it</h2><button type="button" class="linkb" id="gall">Show all steps</button></div>
@@ -226,11 +227,11 @@ function calc(){
   cabs.forEach((c0,i)=>{
     const c=mode==='s'?{...c0,d:DEF[kind(c0)].d,s:DEF[kind(c0)].s}:c0;
     if(!(c.w>0&&c.h>0&&c.d>0)){bad.push(`Cabinet ${i+1} needs a width, height and depth.`);return}
-    const cc={...c,s:Math.max(0,Math.round(c.s||0))},q=Math.max(1,Math.round(c.q||1)),r=parts(cc,S),ids={};geo[i]={c:cc,S,ids,P:r.P,r};
+    const cc={...c,s:Math.max(0,Math.round(c.s||0))},q=Math.max(1,Math.round(c.q||1)),r=parts(cc,S),ids={},lets=[];geo[i]={c:cc,S,ids,lets,P:r.P,r};
     rows.push({grp:`${cabs.length>1?'Cabinet '+(i+1)+': ':''}${NAME[kind(c)]}, ${fr(c.w)} wide × ${fr(c.h)} high × ${fr(c.d)} deep${q>1?' (make '+q+')':''}`});
-    r.P.forEach(p=>{
+    r.P.forEach((p,k)=>{
       if(p.l<=0||p.w<=0){bad.push(`Cabinet ${i+1}: the ${p.name.toLowerCase()} comes out too small. Check the sizes.`);return}
-      const L=lab(id++),tq=p.q*q;ids[p.name]=L;
+      const L=lab(id++),tq=p.q*q;ids[p.name]=L;lets[k]=L;
       rows.push({id:L,name:p.name+((x=>x?' ('+x+')':'')([(p.m==='back'?fr(S.bt)+' in':p.m==='ff'?'1×2':p.m==='dbox'?(r.D.dt>0.5?'5/8':'1/2')+' in':p.m==='dbot'?'1/4 in':''),p.note].filter(Boolean).join('; '))),q:tq,l:p.l,w:p.w});
       band+=p.band*tq;
       for(let j=0;j<tq;j++){if(p.m==='ff')ff.push(p.l);else pcs.push({...p,id:L})}
@@ -288,33 +289,43 @@ function buildSteps(g){
   const U=Object.keys(r.D.slides||{}).some(k=>/undermount/.test(k)),st=[],add=(t,x,parts,keys,hi)=>st.push({t,x,parts:parts.filter(has),add:keys||[],hi:hi||keys||[]});
   add('Cut the parts','Cut every part using the cutting diagram. Cut one side first and check it against the cut list. Write each part\'s letter on it in pencil, and mark which face of each side will show.',['Side'],['sideraw']);
   if(toe)add('Notch the sides',`Cut a notch at the front bottom of each side, ${fr(toe)} in high and ${fr(notch(S))} in deep. This makes room for your toes. A jigsaw works.`,['Side'],['side'],['side']);
-  add('Edge band','Iron edge banding onto the edges the cut list says to band, then trim it flush. It\'s easiest now, while the parts are loose.',[],[],FF?[]:['band']);
-  if(has('Shelf'))add('Drill shelf pin holes','Drill two rows of holes on the inside of both sides, about 2 in from the front and back edges. A shelf pin jig keeps them level from side to side.',['Side'],['pins'],['pins']);
+  if(r.P.some(p=>p.band>0))add('Edge band','Iron edge banding onto the edges the cut list says to band, then trim it flush. It\'s easiest now, while the parts are loose.',[],[],FF?[]:['band']);
+  if(has('Shelf'))add('Drill shelf pin holes',`Drill two rows of holes on the inside of both sides, about 2 in from the front and back edges${r.D.boxes.length?', below where the drawer goes':''}. A shelf pin jig keeps them level from side to side.`,['Side'],['pins'],['pins']);
   const up=toe+r.lift;
-  add('Attach the bottom',`Glue and screw the bottom between the sides, flush with their front and back edges, ${up>0?`with its underside ${fr(up)} in up from the bottom of the sides`:'flush with the bottom of the sides'}. Drive 1-5/8 in screws through the sides about every 6 in. Clamp it square while you work.`,['Bottom'],['bottom']);
+  add('Attach the bottom',`Glue and screw the bottom between the sides, flush with their front and back edges, ${up>0?`with its underside ${fr(up)} in up from the bottom of the sides`:'flush with the bottom of the sides'}. Draw that line on the inside of each side first. Drill countersunk pilot holes so the plywood edge doesn't split, then drive 1-5/8 in screws through the sides about every 6 in. Clamp it square while you work. If a side will show, use pocket screws from underneath instead.`,['Bottom'],['bottom']);
   if(has('Toe kick'))add('Add the toe kick','Glue and screw the toe kick between the sides, under the bottom, with its front face level with the back of the notches.',['Toe kick'],['toe']);
   if(has('Top strip'))add('Add the top strips','Glue and screw both strips between the sides, flush with the top. The front one lies flat at the front. The back one stands on edge at the back, so you can screw through it into the wall later.',['Top strip'],['topf','topb']);
   if(has('Top'))add('Add the top','Glue and screw the top between the sides, flush with the top ends and the front and back edges.',['Top'],['top']);
   if(has('Hanging rail')){const two=r.P.find(p=>p.name==='Hanging rail').q>1;add(two?'Add the hanging rails':'Add the hanging rail',`Glue and screw ${two?'the rails':'the rail'} between the sides, on edge and flush with the back: ${two?'one under the top and one on top of the bottom':'right under the top'}. You'll screw through ${two?'them':'it'} into the wall.`,['Hanging rail'],['rail'])}
   if(has('Fixed shelf'))add('Add the fixed shelf',`Glue and screw it between the sides, with its top face ${fr(r.mid)} in up from the bottom of the sides.${r.mid===34.5?' That matches your base cabinets, so the door lines up.':''}`,['Fixed shelf'],['fixed']);
-  add('Square it and add the back',`Measure both diagonals of the box. When they match, it's square. Glue and nail the back over the back edges with 1 in brads every 4 to 6 in${toe?`, its bottom edge ${fr(toe)} in up`:''}. The back keeps the box square.`,['Back'],['back']);
-  if(FF)add('Add the face frame','Glue and pocket-screw the rails between the stiles, placed to match the openings. The bottom rail\'s top edge is level with the cabinet floor. Glue and nail the frame on, flush with the outside of the sides.',['Face frame stile','Face frame rail'],['ff']);
+  add('Square it and add the back',`Measure both diagonals of the box. When they match, it's square. Glue and nail the back over the back edges with ${S.bt>0.3?'1-1/4':'1'} in brads every 4 to 6 in${toe?`, its bottom edge ${fr(toe)} in up`:''}. The back keeps the box square.`,['Back'],['back']);
+  if(FF){const op=ffOpenings(g).map(fr),ol=op.length>1?`${op.slice(0,-1).join(', ')} and ${op[op.length-1]}`:op[0];
+    add('Add the face frame',`Glue and pocket-screw the rails between the stiles. ${op.length>1?`The openings between the rails, from the bottom, are ${ol} in.`:`The opening between the rails is ${ol} in high.`} The bottom rail's top edge is level with the cabinet floor. Glue and nail the frame on, flush with the outside of the sides and the top.`,['Face frame stile','Face frame rail'],['ff'])}
   if(r.D.boxes.length){
-    add('Build the drawer boxes','Glue and nail the box front and back between the sides, grooves lined up. Slide the bottom in from the back and nail it to the back. Check each box is square before the glue sets.',['Drawer side','Drawer box front','Drawer box back','Drawer bottom'],['dbox']);
-    add('Fit the slides',U?'Fit the undermount slides to the cabinet sides and the locking devices under each drawer, and drill the hook holes in the box backs, following the slide maker\'s instructions.':`Screw the cabinet half of each slide to the inside of the cabinet${has('Slide spacer')?', on the slide spacers':''}, level, set back as the slide instructions say. Screw the other half to the box. The boxes are already 1 in narrower than the opening, as the slides need.`,['Slide spacer'],has('Slide spacer')?['spacer']:[],has('Slide spacer')?['spacer','dbox']:['dbox']);
+    add('Build the drawer boxes','Cut a 1/4 in wide, 1/4 in deep groove 1/2 in up from the bottom edge of each drawer side and box front (two passes on a table saw, or a router). Check your 1/4 plywood slides in snug. Then glue and nail the box front and back between the sides, grooves lined up. Slide the bottom in from the back and nail it to the back. Check each box is square before the glue sets.',['Drawer side','Drawer box front','Drawer box back','Drawer bottom'],['dbox']);
+    add('Sand and finish','Sand, then paint or finish the box, doors and fronts before the hardware goes on. It\'s much easier now.',[],[],[]);
+    add('Fit the slides',U?(FF?'Screw the front of each slide to the face frame and set its back end in a rear mounting bracket screwed to the cabinet back. ':'Screw the slides to the cabinet sides, level. ')+'Fit the locking devices under each drawer and drill the hook holes in the box backs. Follow the slide maker\'s instructions and template.':`${has('Slide spacer')?'Glue and screw a slide spacer inside each side, behind the frame, where each slide goes. ':''}Screw the cabinet half of each slide to the inside of the cabinet${has('Slide spacer')?', on the spacers':''}, level, set back as the slide instructions say. Screw the other half to the box. The boxes are already 1 in narrower than the opening, as the slides need.`,['Slide spacer'],has('Slide spacer')?['spacer']:[],has('Slide spacer')?['spacer','dbox']:['dbox']);
   }
-  add('Sand and finish','Sand, then paint or finish the box, doors and fronts before the hardware goes on. It\'s much easier now.',[],[],[]);
+  if(!r.D.boxes.length)add('Sand and finish','Sand, then paint or finish the box, doors and fronts before the hardware goes on. It\'s much easier now.',[],[],[]);
   if(has('Shelf'))add('Add the shelves','Push in the shelf pins and set the shelves on them.',['Shelf'],['shelf']);
   const fronts=['Drawer front','Top drawer front','False front'].filter(has);
-  if(fronts.length)add('Attach the drawer fronts','Stick each front on with double-sided tape, lined up with the gaps in the drawing. Then open the drawer and screw through the box front into it with 1 in screws.',fronts,['front']);
+  if(fronts.length)add('Attach the drawer fronts',`Stick each front on with double-sided tape, ${FF?'overlapping its opening by 1/2 in on every side':'with 1/16 in gaps at the outside edges and 1/8 in between fronts'}. Then open the drawer and screw through the box front into it with ${frontScrew(S,r.D.dt||0.46875)} in screws.`,fronts,['front']);
   if(has('Door'))add('Hang the doors',`Drill the 35 mm hinge cup holes in the back of each door, about 3 to 4 in from the top and bottom, plus one evenly between for each extra hinge. Use the hinge's paper template or a jig. Screw the plates to the inside of the ${FF?'face frame':'sides'}, clip on the doors, and turn the adjusting screws until the gaps are even.`,['Door','Upper door'],['door']);
   else if(!S.doors&&r.rows.some(x=>x.kind==='door'))add('Doors','Doors aren\'t in this cut list. Get their sizes and hinge count from the cabinet door calculator.',[],[],[]);
   const nail=type==='base'?['topb']:['rail'];
   if(type==='base')add('Install it','Set it in place and level it with shims under the sides. Find the wall studs and drive 2-1/2 in cabinet screws through the back top strip into each one.',['Top strip'],['nohw'],nail);
-  else if(type==='wall')add('Hang it','Take the doors off so it\'s lighter. Find the studs, hold the cabinet at height (a board screwed to the wall under it helps), level it, and drive 2-1/2 in cabinet screws through each hanging rail into every stud, at least two per rail.',['Hanging rail'],['nohw'],nail);
-  else add('Install it','Level it with shims, find the studs, and drive 2-1/2 in cabinet screws through the hanging rail into each one. Always screw a tall cabinet to the wall so it can\'t tip over.',['Hanging rail'],['nohw'],nail);
+  else if(type==='wall')add('Hang it','Take the doors off so it\'s lighter, and get a helper. Find the studs, hold the cabinet at height (a board screwed to the wall under it helps), level it, and drive 3 in cabinet screws through each hanging rail into every stud, at least two per rail.',['Hanging rail'],['nohw'],nail);
+  else add('Install it','Get a helper to stand it up. Level it with shims, find the studs, and drive 3 in cabinet screws through the hanging rail into each one. Always screw a tall cabinet to the wall so it can\'t tip over.',['Hanging rail'],['nohw'],nail);
   return st;
 }
+// face frame openings between the rails, bottom to top (match buildGeo's rails)
+function ffOpenings(g){const {c,S,r}=g,toe=c.type==='wall'?0:S.toe,f=1.5,ys=[toe];
+  if(r.mid!==null)ys.push(r.mid-f);r.rows.forEach((rw,j)=>{if(rw.ob!==undefined&&j<r.rows.length-1)ys.push(rw.ob+rw.o)});ys.push(c.h-f);
+  return ys.slice(1).map((y,i)=>y-ys[i]-f)}
+// longest common screw that holds a drawer front without poking through its face (1/8 in to spare)
+const frontScrew=(S,dt)=>([['1-1/4',1.25],['1',1],['3/4',0.75],['5/8',0.625]].find(([,v])=>v<=dt+S.t-0.125+1e-9)||['5/8'])[0];
+// the parts a step names, one chip per cut list line (drawer parts have a line per drawer height)
+const stepChips=(g,s)=>s.parts.flatMap(n=>g.P.map((p,k)=>({p,id:g.lets?g.lets[k]:g.ids[n]})).filter(x=>x.p.name===n&&x.id)).sort((a,b)=>g.P.indexOf(a.p)-g.P.indexOf(b.p));
 // 3D parts for the build drawing, in inches: x across, y up, z back from the front
 function buildGeo(g){
   const {c,S,r,P}=g,FF=S.style==='ff',T=S.t,W=c.w,H=c.h,toe=c.type==='wall'?0:S.toe,Hb=H-toe,fz=FF?0.75:0,dp=(FF?c.d-0.75:c.d)-S.bt,N=toe?notch(S):0,up=toe+r.lift,G={};
@@ -347,8 +358,13 @@ function iso(G,keys,hi,w){
   const pad=6,vw=maxX-minX+2*pad,vh=maxY-minY+2*pad,list=[];
   keys.forEach(k=>(G[k]||[]).forEach(b=>list.push({b,h:hi.includes(k),k})));
   hi.forEach(k=>{if(!keys.includes(k))(G[k]||[]).forEach(b=>list.push({b,h:true,k}))});
-  const dep=b=>((b.z0+b.z1)/2)-0.42*((b.x0+b.x1)/2)-0.24*((b.y0+b.y1)/2);
+  // painter's order: a part goes before any part it is behind, left of, or below (viewed from front, right and above)
+  const dep=b=>((b.z0+b.z1)/2)-0.42*((b.x0+b.x1)/2)-0.24*((b.y0+b.y1)/2),e=1e-6;
+  const back=(a,b)=>a.z0>=b.z1-e?1:b.z0>=a.z1-e?-1:a.x1<=b.x0+e?1:b.x1<=a.x0+e?-1:a.y1<=b.y0+e?1:b.y1<=a.y0+e?-1:0;
   list.sort((a,b)=>dep(b.b)-dep(a.b));
+  {const n=list.length,inn=Array(n).fill(0),out=list.map(()=>[]);for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const o=back(list[i].b,list[j].b);if(o>0){out[i].push(j);inn[j]++}else if(o<0){out[j].push(i);inn[i]++}}
+    const done=[],used=Array(n).fill(false);while(done.length<n){let i=inn.findIndex((v,k)=>!used[k]&&v===0);if(i<0)i=used.indexOf(false);used[i]=true;done.push(list[i]);out[i].forEach(j=>inn[j]--)}
+    list.splice(0,n,...done)}
   const P=(x,y,z)=>`${(px(x,z)-minX+pad).toFixed(2)},${(py(y,z)-minY+pad).toFixed(2)}`;
   let o='';
   list.forEach(({b,h,k})=>{const base=k==='back'?'var(--bk)':'var(--ply)',
@@ -357,6 +373,9 @@ function iso(G,keys,hi,w){
     o+=`<polygon points="${P(x0,y1,z0)} ${P(x1,y1,z0)} ${P(x1,y1,z1)} ${P(x0,y1,z1)}" style="fill:${t}" stroke="${st}" stroke-width="${sw}" stroke-linejoin="round"/>`;
     o+=`<polygon points="${P(x1,y0,z0)} ${P(x1,y0,z1)} ${P(x1,y1,z1)} ${P(x1,y1,z0)}" style="fill:${s}" stroke="${st}" stroke-width="${sw}" stroke-linejoin="round"/>`;
     o+=`<polygon points="${P(x0,y0,z0)} ${P(x1,y0,z0)} ${P(x1,y1,z0)} ${P(x0,y1,z0)}" style="fill:${f}" stroke="${st}" stroke-width="${sw}" stroke-linejoin="round"/>`});
+  // parts that sit inside the box (rails, back top strip, slide spacers) can be hidden: draw their outline dashed on top
+  list.filter(x=>x.h&&['rail','topb','spacer'].includes(x.k)).forEach(({b})=>{const {x0,x1,y0,y1,z0,z1}=b;
+    o+=`<polygon points="${P(x0,y0,z0)} ${P(x1,y0,z0)} ${P(x1,y0,z1)} ${P(x1,y1,z1)} ${P(x0,y1,z1)} ${P(x0,y1,z0)}" fill="none" stroke="var(--acc)" stroke-width="0.4" stroke-dasharray="1.2 0.8"/>`});
   return `<svg viewBox="0 0 ${vw.toFixed(1)} ${vh.toFixed(1)}" role="img" aria-label="Drawing of the cabinet at this step, new parts in orange" style="width:100%;height:100%;max-height:${w}px">${o}</svg>`;
 }
 let gstep=0,gall=false,gkey='';
@@ -364,8 +383,8 @@ function drawSteps(){const g=geo[act];if(!g)return;
   const steps=buildSteps(g),G=buildGeo(g),key=JSON.stringify([act,g.c,g.S]);if(key!==gkey){gkey=key;if(gstep>=steps.length)gstep=0}
   $('#bnote').textContent=(cabs.length>1?`Cabinet ${act+1}: ${NAME[kind(g.c)].toLowerCase()}, ${fr(g.c.w)} wide. Click another cabinet on the left to see its steps. `:'')+`${steps.length} steps. New parts are orange. Letters match the cut list.`;
   const built=[];const states=steps.map(s=>{{const i=built.indexOf('pins');if(i>=0)built.splice(i,1)}s.add.forEach(k=>{if(k==='nohw'){['door','front'].forEach(d=>{const i=built.indexOf(d);if(i>=0)built.splice(i,1)})}else if(!built.includes(k))built.push(k);if(k==='side'||k==='bottom'){const i=built.indexOf('sideraw');if(i>=0){built.splice(i,1);if(!built.includes('side'))built.push('side')}}});return built.slice()});
-  const chip=n=>{const p=g.P.find(p=>p.name===n),q=p.q*Math.max(1,Math.round(cabs[act].q||1));return `<li><span class="id">${g.ids[n]}</span>${esc(n)}${q>1?` ×${q}`:''}<small>${fr(p.l)} × ${fr(p.w)}</small></li>`};
-  const card=(s,i)=>`<article class="gstep"><div class="gfig">${iso(G,states[i],s.hi,260)}</div><div class="gtxt"><p class="gnum">Step ${i+1} of ${steps.length}</p><h3>${esc(s.t)}</h3><p>${esc(s.x).replace('cabinet door calculator','<a href="/cabinet-door-calculator/">cabinet door calculator</a>')}</p>${s.parts.length?`<ul class="chips">${s.parts.map(chip).join('')}</ul>`:''}</div></article>`;
+  const chip=({p,id})=>{const q=p.q*Math.max(1,Math.round(cabs[act].q||1));return `<li><span class="id">${id}</span>${esc(p.name)}${q>1?` ×${q}`:''}<small>${fr(p.l)} × ${fr(p.w)}</small></li>`},chips=s=>stepChips(g,s);
+  const card=(s,i)=>`<article class="gstep"><div class="gfig">${iso(G,states[i],s.hi,260)}</div><div class="gtxt"><p class="gnum">Step ${i+1} of ${steps.length}</p><h3>${esc(s.t)}</h3><p>${esc(s.x).replace('cabinet door calculator','<a href="/cabinet-door-calculator/">cabinet door calculator</a>')}</p>${chips(s).length?`<ul class="chips">${chips(s).map(chip).join('')}</ul>`:''}</div></article>`;
   if(gall){$('#gsteps').innerHTML=steps.map(card).join('');$('#gnav').hidden=true;$('#gfill').style.width='100%';$('#gall').textContent='One step at a time'}
   else{$('#gsteps').innerHTML=card(steps[gstep],gstep);$('#gnav').hidden=false;$('#gcount').textContent=`${gstep+1} / ${steps.length}`;$('#gprev').disabled=gstep===0;$('#gnext').textContent=gstep===steps.length-1?'Start over':'Next step';$('#gfill').style.width=((gstep+1)/steps.length*100)+'%';$('#gall').textContent='Show all steps'}
   drawSteps.n=steps.length}
