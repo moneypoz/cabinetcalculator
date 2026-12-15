@@ -57,7 +57,7 @@ function view3d(el,opts){
   el.classList.add('v3d');
   el.innerHTML=`<div class="v3fig" tabindex="0" aria-label="3D view. Drag, or use the arrow keys, to turn it."></div>
     <div class="v3bar"><button type="button" class="v3b" data-t="-1" aria-label="Turn left">⟲</button><button type="button" class="v3b" data-t="1" aria-label="Turn right">⟳</button>
-    <button type="button" class="v3b v3in" aria-pressed="false">Show inside</button><button type="button" class="v3b v3re">Reset</button><span class="v3note"></span></div>`;
+    <button type="button" class="v3b v3in" aria-pressed="false">Show inside</button><button type="button" class="v3b v3re">Reset</button><button type="button" class="v3b v3big" aria-pressed="false">Bigger</button><span class="v3note"></span></div>`;
   const fig=el.querySelector('.v3fig'),inBtn=el.querySelector('.v3in');let yaw=o.yaw,pitch=o.pitch,inside=false,boxes=[],cs=[],raf=0;
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const draw=()=>{raf=0;if(!boxes.length){fig.innerHTML='';return}fig.innerHTML=v3svg(inside?boxes.filter(b=>!b.f):boxes,yaw,pitch,v3box(cs,yaw,pitch),o.label)};
@@ -70,6 +70,7 @@ function view3d(el,opts){
   fig.addEventListener('keydown',e=>{const k={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,8],ArrowDown:[0,-8]}[e.key];if(k){e.preventDefault();turn(...k)}});
   el.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>turn(+b.dataset.t*20,0)));
   inBtn.addEventListener('click',()=>{inside=!inside;inBtn.setAttribute('aria-pressed',inside);draw()});
+  const bigBtn=el.querySelector('.v3big');bigBtn.addEventListener('click',()=>{const on=el.classList.toggle('big');bigBtn.setAttribute('aria-pressed',on);bigBtn.textContent=on?'Smaller':'Bigger'});
   el.querySelector('.v3re').addEventListener('click',()=>{yaw=o.yaw;pitch=o.pitch;inside=false;inBtn.setAttribute('aria-pressed',false);draw()});
   return{set(b,note){boxes=b||[];inBtn.hidden=!boxes.some(x=>x.f);if(inBtn.hidden)inside=false;if(boxes.length)cs=v3corners(boxes);el.querySelector('.v3note').textContent=note||'';draw()}};
 }
