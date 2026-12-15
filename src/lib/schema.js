@@ -11,7 +11,7 @@ export function organizationLd() {
         url: ORIGIN + '/',
         logo: ORIGIN + '/favicon.svg',
         email: 'hello@cabinetcalculator.com',
-        description: 'Free cabinet cut list and plywood calculators for DIY builders.',
+        description: 'Free cabinet cut list, plywood and shelf calculators for DIY builders.',
       },
       {
         '@type': 'WebSite',

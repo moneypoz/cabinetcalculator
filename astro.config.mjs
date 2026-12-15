@@ -9,5 +9,11 @@ export default defineConfig({
   integrations: [sitemap({
     filter: (page) => !page.includes('/404'),
     lastmod: new Date(`${SITE_UPDATED}T00:00:00.000Z`),
+    // Canonicals use a trailing slash. Keep the sitemap on the same URLs.
+    serialize(item) {
+      const u = new URL(item.url);
+      if (u.pathname !== '/' && !u.pathname.endsWith('/')) u.pathname += '/';
+      return { ...item, url: u.href };
+    },
   })],
 });

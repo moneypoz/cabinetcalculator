@@ -1,0 +1,229 @@
+---
+import Base from '../layouts/Base.astro';
+import Disclosure from '../components/Disclosure.astro';
+import Related from '../components/Related.astro';
+import { AMAZON_TAG } from '../lib/affiliate.js';
+import { webApp } from '../lib/schema.js';
+import buyLinks from '../lib/buy-links.js?raw';
+import shelf from '../lib/shelf-core.js?raw';
+const buyScript = `const AMZ_TAG=${JSON.stringify(AMAZON_TAG)};\n${buyLinks}`;
+const url = 'https://cabinetcalculator.com/shelf-spacing-calculator/';
+const checked = 'December 15, 2026';
+const faq = [
+  ['How do you space shelves evenly?', 'The clear openings are equal: above the top shelf, between shelves, and under the lowest shelf. Subtract the shelves’ thickness from the interior height, then divide by one more than the number of shelves. Two 3/4 in shelves in a 30 in opening, if the shelves were a full 3/4, would leave 9-1/2 in. Real 3/4 plywood is 23/32, so the opening is a hair larger.'],
+  ['Where do the shelf-pin holes go?', 'The shelf sits on the pin, so the center of the hole is at the bottom of the shelf, measured from the inside bottom (the top face of the bottom). Use four pins, two in each side. In Simple mode the holes are 2 in from the front and back edges. The 32 mm option, under Advanced, puts them on a 32 mm grid, 37 mm from the front and from the back.'],
+  ['What is the 32 mm system?', 'A row of 5 mm holes, 32 mm apart, center to center. The front row is 37 mm from the front edge and the rear row is 37 mm from the back edge. That is the layout used with Blum and other European cabinet hardware, and with the Festool LR 32 guide. This page starts the column 32 mm up from the inside bottom and snaps each shelf to the nearest hole.'],
+  ['How long can a shelf be before it sags?', 'Sag grows with the fourth power of the span. The limit used here is 0.02 in per foot of span, so the sag stays hard to see and there is room for it to grow over the years. A 36 in shelf of 3/4 plywood, 11-1/4 in deep, with 20 lb on each foot, is past that limit. Over 32 in, this site also tells you to glue a 3/4 × 1-1/2 hardwood strip on the front. Over 36 in, add a divider.'],
+];
+const steps = [
+  ['Measure the opening', 'Interior height is from the inside of the top to the inside of the bottom, not the outside of the box. Measure the shelf length between the supports, and the depth front to back.'],
+  ['Enter the shelves', 'How many, and how thick. 3/4 plywood is figured at 23/32 in and 1/2 at 15/32 in.'],
+  ['Mark the pin holes', 'Each hole center is the height shown, from the inside bottom. Four holes per shelf. Check the sag line before you drill a long shelf.'],
+  ['Drill, or use the 32 mm grid', 'Under Advanced, turn on the 32 mm system to move each hole to the nearest 32 mm step and set the rows 37 mm from the front and back.'],
+];
+const schema = [
+  webApp({ name: 'Shelf Spacing Calculator', url, description: 'Even shelf spacing, shelf-pin hole positions with a 32 mm system option, and a sag warning from the shelf span and material.', dateModified: '2026-12-15' }),
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  { '@context': 'https://schema.org', '@type': 'HowTo', name: 'How to space shelves and drill shelf-pin holes', step: steps.map(([name, text], i) => ({ '@type': 'HowToStep', position: i + 1, name, text })) },
+];
+---
+<Base title="Shelf Spacing Calculator: Even Gaps and Pin Holes" description="Free shelf spacing calculator. Enter the interior height, number of shelves and thickness for even gaps and shelf-pin hole positions, with a 32 mm system option and a sag warning." path="/shelf-spacing-calculator/" schema={schema} crumb="Shelf spacing calculator">
+<style>
+.big{font:700 clamp(30px,5vw,44px)/1.05 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums;margin:2px 0 4px}
+</style>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+<h1>Shelf Spacing Calculator</h1>
+<p class="lede">Enter the interior height, how many shelves, and how thick they are. You get even gaps, the shelf-pin hole heights, and a warning if the span will sag.</p>
+<p class="byline">By the Cabinet Calculator team</p>
+<p class="checked">Math checked {checked}. <a href="/about/#check">How we check it</a></p>
+</div></header>
+
+<main class="band" id="calc"><div class="wrap">
+<div class="tool">
+<aside class="pan" aria-label="Your shelves">
+  <div class="mode">
+    <div class="seg" role="group" aria-label="Mode">
+      <button type="button" id="m-s" aria-pressed="true">Simple</button>
+      <button type="button" id="m-a" aria-pressed="false">Advanced</button>
+    </div>
+    <p id="mtxt">3/4 plywood, everyday load.</p>
+  </div>
+  <p class="ex">Example: 2 shelves in a 30 in opening, each 36 in long. That span is long enough to sag. Shorten it and the warning goes away.</p>
+  <div class="g2">
+    <div><label for="H">Interior height (in)</label><input type="number" id="H" value="30" min="1" max="120" step="0.0625" inputmode="decimal"></div>
+    <div><label for="n">Number of shelves</label><input type="number" id="n" value="2" min="0" max="20" step="1" inputmode="numeric"></div>
+  </div>
+  <p class="hint">Inside the box: top of the bottom panel to the underside of the top.</p>
+  <div class="g2" style="margin-top:10px">
+    <div><label for="span">Shelf length (in)</label><input type="number" id="span" value="36" min="1" max="120" step="0.0625" inputmode="decimal"></div>
+    <div id="simpleThick"><label for="thick">Thickness</label><select id="thick">
+      <option value="ply34" selected>3/4 plywood</option>
+      <option value="ply12">1/2 plywood</option></select></div>
+  </div>
+  <p class="hint" id="loadnote">Sag assumes an 11-1/4 in deep shelf and 20 lb on each foot, a kitchen shelf of dishes. Change both under Advanced.</p>
+  <div class="adv" id="adv" hidden>
+    <h3>Material, load and the 32 mm system</h3>
+    <div class="g2">
+      <div><label for="mat">Material</label><select id="mat">
+        <option value="ply34">3/4 plywood (23/32 actual)</option>
+        <option value="ply12">1/2 plywood (15/32 actual)</option>
+        <option value="mdf">3/4 MDF</option>
+        <option value="chip">3/4 particleboard or melamine</option>
+        <option value="oak">3/4 white oak</option></select></div>
+      <div><label for="load">Load</label><select id="load">
+        <option value="light">Light, 10 lb per foot</option>
+        <option value="kitchen" selected>Kitchen, 20 lb per foot</option>
+        <option value="books">Books, 40 lb per foot</option></select></div>
+      <div><label for="depth">Shelf depth (in)</label><input type="number" id="depth" value="11.25" min="1" max="48" step="0.0625" inputmode="decimal"></div>
+    </div>
+    <p class="hint">Depth is front to back. A deeper shelf is stiffer for the same weight per foot. If a deeper shelf will hold more, raise the load.</p>
+    <label class="chk"><input type="checkbox" id="sys"> Use the 32 mm system</label>
+    <p class="hint">5 mm holes, 32 mm apart, 37 mm from the front edge and 37 mm from the back. Each shelf moves to the nearest hole.</p>
+  </div>
+</aside>
+
+<section class="right" aria-label="Results">
+  <div id="warn"></div>
+  <div class="pan">
+    <div class="row"><h2>What to buy</h2><div class="acts"><button type="button" class="btn ghost" id="copy">Copy</button><span id="msg" aria-live="polite"></span></div></div>
+    <p class="lead" id="sum"></p>
+    <Disclosure />
+    <ul class="buy" id="buy"></ul>
+  </div>
+  <div class="pan">
+    <h2 id="gaplabel">Clear opening</h2>
+    <p class="big" id="big"></p>
+    <p class="small" id="alt" style="margin:0"></p>
+    <div class="scroll" style="margin-top:12px"><table id="cl"><thead><tr><th>Shelf</th><th class="n">Bottom</th><th class="n">Pin hole</th><th class="n">Top of shelf</th></tr></thead><tbody></tbody></table></div>
+    <p class="small" id="pinnote" style="margin:8px 0 0"></p>
+  </div>
+  <div class="pan">
+    <h2>Side view</h2>
+    <div id="fig"></div>
+    <p class="small" id="figc" style="margin:6px 0 0"></p>
+  </div>
+</section>
+</div>
+</div></main>
+
+<section class="band" id="how" style="padding-top:0"><div class="wrap cols">
+<div>
+  <h2>How the spacing is worked out</h2>
+  <ol class="f">
+    {steps.map(([name, text]) => <li><b>{name}.</b> {text}</li>)}
+  </ol>
+  <p>Openings = (interior height − number of shelves × thickness) ÷ (number of shelves + 1). The bottom of the lowest shelf is one opening up. The next is one opening plus one thickness higher, and so on. Heights are from the inside bottom. How many sheets the shelves take is on the <a href="/plywood-sheet-calculator/" style="color:var(--acc)">plywood sheet calculator</a>.</p>
+</div>
+<div>
+  <h2>Sag</h2>
+  <ul class="f">
+    <li>The shelf is a beam on a pin at each end, with the weight spread along it. Sag = 5 × w × span⁴ ÷ (384 × stiffness × I). I is depth × thickness³ ÷ 12. Doubling the span multiplies the sag by 16. A little extra thickness helps a lot, because thickness is cubed.</li>
+    <li>Stiffness is the low end of the range in the Wood Handbook (Forest Products Laboratory), Chapter 12, Table 12-1: plywood 1.01 million psi, MDF 0.52 million, particleboard 0.40 million, white oak 1.78 million. The low end warns you sooner. Face grain has to run the length of the shelf.</li>
+    <li>The limit is 0.02 in of sag per foot of span. The eye starts to notice about 0.03 in per foot, and a shelf keeps sagging for years, so 0.02 leaves room. This is a rule of thumb for an even load, not an engineered capacity.</li>
+    <li>Same shop rule as the <a href="/" style="color:var(--acc)">cabinet calculator</a>: a 3/4 plywood shelf over 32 in gets a 3/4 × 1-1/2 hardwood strip on the front edge. Over 36 in, add a divider.</li>
+  </ul>
+</div>
+</div></section>
+
+<section class="band" id="faq" style="padding-top:0"><div class="wrap">
+  <h2>Common questions</h2>
+  <div class="cols">
+    <div>{faq.slice(0, 2).map(([q, a]) => <><h3>{q}</h3><p>{a}</p></>)}</div>
+    <div>{faq.slice(2).map(([q, a]) => <><h3>{q}</h3><p>{a}</p></>)}</div>
+  </div>
+</div></section>
+
+<Related />
+
+<script is:inline set:html={shelf}></script>
+<script is:inline set:html={buyScript}></script>
+<script is:inline>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fr(x){if(!isFinite(x))return'–';const n=Math.round(x*16);let w=Math.floor(n/16),r=n-w*16;if(!r)return String(w);let d=16;while(r%2===0){r/=2;d/=2}return (w?w+' ':'')+r+'/'+d}
+let mode='s';
+try{if(localStorage.getItem('cc-shelf-mode')==='a')mode='a'}catch(e){}
+const num=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)?v:d};
+function setMode(m){
+  mode=m;$('#m-s').setAttribute('aria-pressed',m==='s');$('#m-a').setAttribute('aria-pressed',m==='a');
+  $('#adv').hidden=m!=='a';$('#simpleThick').hidden=m==='a';$('#loadnote').hidden=m==='a';
+  $('#mtxt').textContent=m==='s'?'3/4 plywood, everyday load.':'Material, load, depth and the 32 mm grid.';
+  if(m==='a')$('#mat').value=$('#thick').value;
+  else $('#thick').value=['ply34','ply12'].includes($('#mat').value)?$('#mat').value:'ply34';
+  try{localStorage.setItem('cc-shelf-mode',m)}catch(e){}
+  calc();
+}
+const inch3=x=>{const n=Math.round(x*1000)/1000;return n.toFixed(3).replace(/0+$/,'').replace(/\.$/,'')};
+const mm=x=>(x*25.4).toFixed(1).replace(/\.0$/,'');
+let last='';
+function calc(){
+  const o={
+    H:num('#H',30), n:Math.round(num('#n',2)),
+    material:mode==='s'?$('#thick').value:$('#mat').value,
+    load:mode==='s'?'kitchen':$('#load').value,
+    span:num('#span',36), depth:mode==='s'?11.25:num('#depth',11.25),
+    system32:mode==='a'&&$('#sys').checked
+  };
+  const bad=[];
+  if(!(o.H>=4&&o.H<=120))bad.push('Interior height must be from 4 to 120 in.');
+  if(!(o.n>=0&&o.n<=20))bad.push('Number of shelves must be from 0 to 20.');
+  if(!(o.span>=4&&o.span<=120))bad.push('Shelf length must be from 4 to 120 in.');
+  if(!(o.depth>=2&&o.depth<=36))bad.push('Shelf depth must be from 2 to 36 in.');
+  const r=bad.length?null:planShelves(o);
+  if(r&&r.error)bad.push(r.error);
+  const problems=[...bad];
+  let sagNote='';
+  if(r&&!r.error){
+    if(r.messages.includes('sag'))problems.push(`The middle of this shelf sags about ${inch3(r.sag.delta)} in. The limit for a ${fr(o.span)} in span is ${inch3(r.sag.limit)} in (0.02 in per foot). It will show, and it gets worse over the years. Add a support in the middle, shorten the shelf, or use a thicker board.`);
+    else sagNote=`Sag is about ${inch3(r.sag.delta)} in, under the ${inch3(r.sag.limit)} in limit for this span and load.`;
+    if(r.messages.includes('edge'))problems.push('Over 32 in, glue a 3/4 × 1-1/2 hardwood strip on the front edge so it does not sag. Same rule as the cabinet calculator.');
+    if(r.messages.includes('divider'))problems.push('Over 36 in, add a divider or a support in the middle. Same rule as the cabinet calculator.');
+    if(r.snapError)problems.push(r.snapError);
+    if(r.rowsClose)problems.push('The shelf is too shallow for a row 37 mm from the front and a row 37 mm from the back. Move the rear row forward.');
+  }
+  $('#warn').innerHTML=problems.length?`<div class="warn">${problems.map(esc).join('<br>')}</div>`:'';
+  $('#warn').hidden=!problems.length;
+  if(bad.length||!r||r.error){$('#big').textContent='–';$('#alt').textContent='';$('#buy').innerHTML='';$('#cl tbody').innerHTML='';$('#fig').innerHTML='';$('#sum').textContent='';last='';return}
+  const n=r.shelves.length;
+  $('#gaplabel').textContent=n? 'Clear opening, each gap' : 'Open height';
+  $('#big').textContent=fr(r.gap)+' in';
+  $('#alt').textContent=`${inch3(r.gap)} in, ${mm(r.gap)} mm. ${n?n+' '+(n===1?'shelf':'shelves')+' of '+r.mat.name+', '+fr(o.span)+' in long.':'No shelves.'} Load: ${r.load.lbPerFt} lb per foot, ${fr(o.depth)} in deep.${sagNote?' '+sagNote:''}`;
+  $('#cl tbody').innerHTML=r.shelves.map(s=>`<tr><td>${s.i}</td><td class="n">${fr(s.bottom)} in</td><td class="n">${fr(s.hole)} in</td><td class="n">${fr(s.top)} in</td></tr>`).join('');
+  const front=r.system32?`${SETBACK_MM} mm (${fr(r.setback)} in) from the front edge and from the back`:'2 in from the front edge and 2 in from the back';
+  $('#pinnote').textContent=n?`Drill the pin hole so its center is at the pin-hole height, up from the inside bottom. ${front}. ${r.system32?'Holes are 5 mm, on a 32 mm grid. ':'Turn on the 32 mm system under Advanced to snap the holes to a 32 mm grid. '}Heights in the table are to the nearest 1/16.`:'';
+  const items=[];
+  if(r.pins)items.push([r.pins,'shelf pins','4 per shelf, 5 mm']);
+  if(r.pins)items.push([1,'shelf pin jig','Keeps the two rows level']);
+  if(r.messages.includes('edge'))items.push([n,n===1?'hardwood edge strip, 3/4 × 1-1/2':'hardwood edge strips, 3/4 × 1-1/2','Glue it to the front edge']);
+  $('#sum').textContent=n?`${n} ${n===1?'shelf':'shelves'}, ${r.pins} pin holes.`:'No shelves in this opening.';
+  $('#buy').innerHTML=items.map(([v,l,s])=>{const link=buyAffiliate(l),foot=link?`<span class="buy-foot"><small>${esc(s)}</small>${link}</span>`:`<small>${esc(s)}</small>`;return `<li><b>${v}</b><span>${esc(l)}${foot}</span></li>`}).join('');
+  draw(o,r);
+  last=['SHELF SPACING (cabinetcalculator.com/shelf-spacing-calculator/)',`Opening ${fr(o.H)} in, ${n} ${r.mat.name} ${n===1?'shelf':'shelves'}`,`Clear opening ${fr(r.gap)} in (${inch3(r.gap)} in)`,...r.shelves.map(s=>`Shelf ${s.i}: bottom ${fr(s.bottom)} in, pin hole ${fr(s.hole)} in, top ${fr(s.top)} in`),`Span ${fr(o.span)} in, sag ${inch3(r.sag.delta)} in, limit ${inch3(r.sag.limit)} in`,r.system32?'32 mm system: 5 mm holes, 32 mm apart, 37 mm from front and back':'Pin holes 2 in from the front and back'].join('\n');
+}
+function draw(o,r){
+  const H=o.H,W=Math.min(o.depth, H*0.85), VW=560, VH=320, m=36;
+  const sc=Math.min((VW-2*m)/Math.max(W,8),(VH-2*m)/H);
+  const ox=(VW-W*sc)/2, oy=(VH-H*sc)/2;
+  const X=x=>ox+x*sc, Y=y=>oy+(H-y)*sc;
+  let s=`<svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Side view of the shelves in the opening">`;
+  s+=`<rect x="${X(0)}" y="${Y(H)}" width="${W*sc}" height="${H*sc}" fill="var(--sheet)" stroke="var(--ink)" stroke-width="1.5"/>`;
+  r.shelves.forEach(sh=>{
+    const y=r.system32?sh.hole:sh.bottom;
+    s+=`<rect x="${X(0)}" y="${Y(y+r.mat.t)}" width="${W*sc}" height="${Math.max(r.mat.t*sc,1.5)}" fill="var(--ply)" stroke="var(--plye)" stroke-width="1"/>`;
+    const hx=r.system32?Math.min(r.setback, W/3):Math.min(2, W/3);
+    [hx, Math.max(hx+0.5, W-hx)].forEach(px=>{s+=`<circle cx="${X(px)}" cy="${Y(y)}" r="3.2" fill="var(--acc)"/>`});
+  });
+  s+=`<text x="${VW/2}" y="22" text-anchor="middle" font-size="15" font-family="Barlow,sans-serif" fill="var(--ink)">${fr(H)} in inside</text>`;
+  s+='</svg>';
+  $('#fig').innerHTML=s;
+  $('#figc').textContent='Looking at the side. Dots are pin holes. Shelves are drawn where they sit.';
+}
+['#H','#n','#span','#thick','#mat','#load','#depth','#sys'].forEach(id=>$(id).addEventListener('input',calc));
+$('#m-s').addEventListener('click',()=>setMode('s'));
+$('#m-a').addEventListener('click',()=>setMode('a'));
+$('#copy').addEventListener('click',async()=>{if(!last)return;try{await navigator.clipboard.writeText(last);$('#msg').textContent='Copied'}catch(e){$('#msg').textContent='Copy is blocked here.'}setTimeout(()=>$('#msg').textContent='',2500)});
+setMode(mode);
+}
+</script>
+</Base>

@@ -1,0 +1,257 @@
+---
+import Base from '../layouts/Base.astro';
+import Disclosure from '../components/Disclosure.astro';
+import Related from '../components/Related.astro';
+import { AMAZON_TAG } from '../lib/affiliate.js';
+import { webApp } from '../lib/schema.js';
+import buyLinks from '../lib/buy-links.js?raw';
+import core from '../lib/cabinet-core.js?raw';
+import ply from '../lib/plywood-core.js?raw';
+const buyScript = `const AMZ_TAG=${JSON.stringify(AMAZON_TAG)};\n${buyLinks}`;
+const url = 'https://cabinetcalculator.com/plywood-sheet-calculator/';
+const checked = 'December 15, 2026';
+const faq = [
+  ['How many 4×8 sheets does one cabinet box take?', 'The example on this page, a 30 × 34-1/2 × 24 in box with one shelf in 3/4 plywood, needs 2 sheets. By area the parts would fit on one sheet, but the grain runs the long way and each cut loses 1/8 in, so they take two. Doors, drawers and a toe kick are not included.'],
+  ['Does it matter if the plywood is 3/4 or 1/2?', 'Yes. 3/4 plywood is figured at 23/32 in and 1/2 at 15/32 in, the thickness most sheets actually measure. The top, bottom and shelves get wider as the plywood gets thinner, because the sides take up less of the width. The two thicknesses are never laid out on the same sheet.'],
+  ['Why not just divide the area by 32 square feet?', 'A sheet is 32 square feet, but parts do not tile it. The calculator lays them out the way you cut, and leaves a blade width between them. If less than your waste allowance is left over, it adds a sheet. The allowance starts at 10%.'],
+  ['Where is the back?', 'Off, until you turn it on under Advanced. A 1/4 in back (7/32 actual) is nailed over the back edges, so the sides, top, bottom and shelves get that much shallower. Backs are counted on their own sheets. The back can be turned either way.'],
+];
+const steps = [
+  ['Enter the boxes or the parts', 'Add each cabinet as an outside width, height and depth, or open Advanced and type the panel sizes you already know.'],
+  ['Pick 3/4 or 1/2 plywood', 'Use 3/4 for cabinet boxes and 1/2 for lighter boxes. Advanced can mix the two, and can add 1/4 backs.'],
+  ['Read the sheet count first', 'The number to buy is at the top. It includes a spare sheet when the leftover is under your allowance.'],
+  ['Cut from the layout', 'The letters on the sheets match the cut list. Cut one part and check it before you cut the rest.'],
+];
+const schema = [
+  webApp({ name: 'Plywood Sheet Calculator', url, description: 'How many 4×8 sheets of 3/4 or 1/2 plywood a set of cabinet boxes or panels needs, with a cut list, a sheet layout and a waste allowance.', dateModified: '2026-12-15' }),
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  { '@context': 'https://schema.org', '@type': 'HowTo', name: 'How to figure 4×8 plywood sheets for cabinet boxes', step: steps.map(([name, text], i) => ({ '@type': 'HowToStep', position: i + 1, name, text })) },
+];
+---
+<Base title="Plywood Sheet Calculator: How Many 4×8 Sheets" description="Free plywood sheet calculator. Enter cabinet boxes or panel sizes and get how many 4×8 sheets of 3/4 or 1/2 plywood to buy, a cut list, a layout and a waste allowance." path="/plywood-sheet-calculator/" schema={schema} crumb="Plywood sheet calculator">
+<header class="band" style="padding-bottom:0"><div class="wrap">
+<h1>Plywood Sheet Calculator</h1>
+<p class="lede">Enter cabinet boxes, or the panel sizes you already have. You get how many 4×8 sheets of 3/4 or 1/2 plywood to buy, a cut list, and a layout of each sheet.</p>
+<p class="byline">By the Cabinet Calculator team</p>
+<p class="checked">Math checked {checked}. <a href="/about/#check">How we check it</a></p>
+</div></header>
+
+<main class="band" id="calc"><div class="wrap">
+<div class="tool">
+<aside class="pan" aria-label="Your plywood">
+  <div class="mode">
+    <div class="seg" role="group" aria-label="Mode">
+      <button type="button" id="m-s" aria-pressed="true">Simple</button>
+      <button type="button" id="m-a" aria-pressed="false">Advanced</button>
+    </div>
+    <p id="mtxt">One thickness. A plain box.</p>
+  </div>
+  <p class="ex" id="ex">Example: one 30 × 34-1/2 × 24 in box with one shelf. For doors, drawers and a toe kick, use the <a href="/" style="color:var(--acc)">cabinet calculator</a>.</p>
+  <span class="lab" id="thickl">Plywood</span>
+  <div class="seg" id="thickseg" role="group" aria-labelledby="thickl">
+    <button type="button" id="t34" aria-pressed="true">3/4 in</button>
+    <button type="button" id="t12" aria-pressed="false">1/2 in</button>
+  </div>
+  <p class="hint" id="thickhint">3/4 is the usual box. It is figured at 23/32 in, the thickness most sheets measure.</p>
+  <div id="cabs"></div>
+  <button type="button" class="btn ghost add" id="addb">+ Add a box</button>
+
+  <div class="adv" id="adv" hidden>
+    <h3>Saw and sheets</h3>
+    <div class="g2">
+      <div><label for="sheet">Sheet size</label><select id="sheet">
+        <option value="96x48" selected>4×8 ft</option>
+        <option value="97x49">49×97 in</option>
+        <option value="120x48">4×10 ft</option>
+        <option value="60x60">5×5 ft</option></select></div>
+      <div><label for="kerf">Saw blade width</label><select id="kerf">
+        <option value="0.125" selected>1/8 in</option>
+        <option value="0.09375">3/32 in</option>
+        <option value="0.0625">1/16 in</option></select></div>
+      <div><label for="extra">Extra for mistakes (%)</label><input type="number" id="extra" value="10" min="0" max="50" step="5" inputmode="numeric"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="grain" checked> Keep wood grain running the long way</label>
+    <label class="chk"><input type="checkbox" id="back"> Include a 1/4 in back, nailed on</label>
+    <p class="hint">The back comes off its own sheets. Sides, top, bottom and shelves get shallower by the back thickness.</p>
+    <h3 style="margin-top:14px">Panels you already sized</h3>
+    <p class="hint" style="margin-top:0">Length runs with the grain. These are added to the boxes above. Each panel has its own thickness, so you can mix 3/4 and 1/2.</p>
+    <div id="panels"></div>
+    <button type="button" class="btn ghost add" id="addp">+ Add a panel</button>
+  </div>
+</aside>
+
+<section class="right" aria-label="Results">
+  <div id="warn"></div>
+  <div class="pan">
+    <div class="row"><h2>What to buy</h2><div class="acts"><button type="button" class="btn ghost" id="print">Print</button><button type="button" class="btn ghost" id="copy">Copy</button><span id="msg" aria-live="polite"></span></div></div>
+    <p class="lead" id="sum"></p>
+    <Disclosure />
+    <ul class="buy" id="buy"></ul>
+  </div>
+  <div class="pan">
+    <h2>Cut list</h2>
+    <div class="scroll"><table id="cl"><thead><tr><th>ID</th><th>Part</th><th class="n">Qty</th><th class="n">Length</th><th class="n">Width</th></tr></thead><tbody></tbody></table></div>
+    <p class="small" style="margin:8px 0 0">Inches, to the nearest 1/16. Length runs with the grain. Cut one part first and check it.</p>
+  </div>
+  <div class="pan" id="diagrams">
+    <h2>Sheet layout</h2>
+    <p class="small" id="laynote" style="margin:0 0 8px">Each box is a part, drawn to scale. The letter matches the cut list. Gaps are the saw blade.</p>
+    <div class="sheets" id="sheets"></div>
+  </div>
+</section>
+</div>
+</div></main>
+
+<section class="band" id="how" style="padding-top:0"><div class="wrap cols">
+<div>
+  <h2>How the parts are worked out</h2>
+  <p class="small">A plain frameless box. Sides run the full height. Top and bottom sit between the sides. No toe kick, doors or drawers. W, H and D are the outside width, height and depth. T is the real plywood thickness.</p>
+  <ul class="f">
+    <li>Side: H × D, two of them. With a back, the depth is D − B.</li>
+    <li>Top and bottom: (W − 2T) × D. With a back, × (D − B).</li>
+    <li>Shelf: (W − 2T − 1/16) × (D − 1), set 1 in back from the front. With a back, the depth loses B as well.</li>
+    <li>Back, if you ask for one: H × W, from 1/4 in plywood (7/32 actual), on its own sheets.</li>
+    <li>3/4 plywood is 23/32 in. 1/2 plywood is 15/32 in. Same actual sizes as the <a href="/" style="color:var(--acc)">cabinet calculator</a>.</li>
+  </ul>
+</div>
+<div>
+  <h2>How the sheet count is worked out</h2>
+  <ol class="f">
+    {steps.map(([name, text]) => <li><b>{name}.</b> {text}</li>)}
+  </ol>
+  <p>Parts are laid out the way you cut on a table saw: rip a strip, then cut parts from it. Every cut loses one blade width. 3/4 and 1/2 never share a sheet. Then it checks you have at least 10% left over for mistakes, unless you change that under Advanced. If not, it adds a sheet. Spacing the shelves is a different question: use the <a href="/shelf-spacing-calculator/" style="color:var(--acc)">shelf spacing calculator</a>.</p>
+</div>
+</div></section>
+
+<section class="band" id="faq" style="padding-top:0"><div class="wrap">
+  <h2>Common questions</h2>
+  <div class="cols">
+    <div>{faq.slice(0, 2).map(([q, a]) => <><h3>{q}</h3><p>{a}</p></>)}</div>
+    <div>{faq.slice(2).map(([q, a]) => <><h3>{q}</h3><p>{a}</p></>)}</div>
+  </div>
+</div></section>
+
+<Related />
+
+<script is:inline set:html={core + '\n' + ply}></script>
+<script is:inline set:html={buyScript}></script>
+<script is:inline>
+{
+const $=s=>document.querySelector(s);
+let mode='s', thick='3/4';
+let boxes=[{w:30,h:34.5,d:24,shelves:1,q:1,thick:'3/4'}];
+let panels=[];
+try{if(localStorage.getItem('cc-ply-mode')==='a')mode='a'}catch(e){}
+const num=(v,d)=>{const n=parseFloat(v);return isFinite(n)?n:d};
+function settings(){
+  if(mode==='s') return {SL:96,SW:48,k:0.125,grain:true,extra:10,back:false};
+  const[SL,SW]=$('#sheet').value.split('x').map(Number);
+  const extra=num($('#extra').value,10);
+  return {SL,SW,k:+$('#kerf').value,grain:$('#grain').checked,extra:extra>=0&&extra<=50?extra:10,back:$('#back').checked};
+}
+function setMode(m){
+  if(m==='a'&&mode==='s')boxes.forEach(c=>c.thick=thick);
+  if(m==='s'&&mode==='a'&&boxes.length&&boxes.every(c=>c.thick===boxes[0].thick))thick=boxes[0].thick;
+  mode=m;$('#m-s').setAttribute('aria-pressed',m==='s');$('#m-a').setAttribute('aria-pressed',m==='a');
+  $('#t34').setAttribute('aria-pressed',thick==='3/4');$('#t12').setAttribute('aria-pressed',thick==='1/2');
+  $('#adv').hidden=m!=='a';$('#thickseg').hidden=m==='a';$('#thickl').hidden=m==='a';$('#thickhint').hidden=m==='a';
+  $('#mtxt').textContent=m==='s'?'One thickness. A plain box.':'Kerf, grain, backs and your own panel sizes.';
+  try{localStorage.setItem('cc-ply-mode',m)}catch(e){}
+  draw();calc();
+}
+function setThick(t){thick=t;$('#t34').setAttribute('aria-pressed',t==='3/4');$('#t12').setAttribute('aria-pressed',t==='1/2');
+  $('#thickhint').textContent=t==='3/4'?'3/4 is the usual box. It is figured at 23/32 in, the thickness most sheets measure.':'1/2 is lighter. It is figured at 15/32 in. Drawer boxes on the cabinet calculator use this.';
+  calc()}
+const field=(i,k,label,val,step)=>`<div><label for="${k}${i}">${label}</label><input type="number" id="${k}${i}" data-i="${i}" data-k="${k}" value="${val}" min="0" step="${step}" inputmode="decimal"></div>`;
+function draw(){
+  const adv=mode==='a';
+  $('#cabs').innerHTML=boxes.map((c,i)=>{
+    const head=`<div class="cabh"><div><span class="lab">${boxes.length>1?'Box '+(i+1):'Box'}</span></div>
+      <div class="q"><label for="q${i}">How many</label><input type="number" id="q${i}" data-i="${i}" data-k="q" value="${c.q}" min="1" step="1" inputmode="numeric"></div>
+      <button type="button" class="x" data-del="${i}" aria-label="Remove box ${i+1}"${boxes.length<2?' disabled':''}>×</button></div>`;
+    const th=adv?`<div><label for="thick${i}">Plywood</label><select id="thick${i}" data-i="${i}" data-k="thick"><option value="3/4"${c.thick==='3/4'?' selected':''}>3/4 in</option><option value="1/2"${c.thick==='1/2'?' selected':''}>1/2 in</option></select></div>`:'';
+    return `<div class="cab">${head}<div class="g2">${field(i,'w','Width (in)',c.w,'0.125')}${field(i,'h','Height (in)',c.h,'0.125')}</div>
+      <div class="g2" style="margin-top:8px">${field(i,'d','Depth (in)',c.d,'0.125')}${field(i,'shelves','Shelves',c.shelves,'1')}</div>
+      ${th?`<div class="g2" style="margin-top:8px">${th}</div>`:''}</div>`;
+  }).join('');
+  $('#panels').innerHTML=panels.map((p,i)=>`<div class="cab"><div class="cabh"><div><span class="lab">Panel ${i+1}</span></div>
+      <div class="q"><label for="pq${i}">Qty</label><input type="number" id="pq${i}" data-p="${i}" data-k="q" value="${p.q}" min="1" step="1" inputmode="numeric"></div>
+      <button type="button" class="x" data-delp="${i}" aria-label="Remove panel ${i+1}">×</button></div>
+      <div class="g2">${fieldP(i,'l','Length (in)',p.l)}${fieldP(i,'w','Width (in)',p.w)}</div>
+      <div style="margin-top:8px"><label for="pm${i}">Plywood</label><select id="pm${i}" data-p="${i}" data-k="mat"><option value="3/4"${p.mat==='3/4'?' selected':''}>3/4 in</option><option value="1/2"${p.mat==='1/2'?' selected':''}>1/2 in</option></select></div></div>`).join('');
+}
+function fieldP(i,k,label,val){return `<div><label for="p${k}${i}">${label}</label><input type="number" id="p${k}${i}" data-p="${i}" data-k="${k}" value="${val}" min="0" step="0.125" inputmode="decimal"></div>`}
+function readBoxes(){
+  document.querySelectorAll('[data-i]').forEach(el=>{
+    const c=boxes[+el.dataset.i]; if(!c)return;
+    const k=el.dataset.k;
+    c[k]=k==='thick'?el.value:(k==='q'||k==='shelves'?Math.round(num(el.value,c[k])):num(el.value,c[k]));
+  });
+  document.querySelectorAll('[data-p]').forEach(el=>{
+    const p=panels[+el.dataset.p]; if(!p)return;
+    const k=el.dataset.k;
+    p[k]=k==='mat'?el.value:(k==='q'?Math.round(num(el.value,p[k])):num(el.value,p[k]));
+  });
+}
+let last='';
+function calc(){
+  readBoxes();
+  const S=settings();
+  const bad=[];
+  const parts=[];
+  boxes.forEach((c,i)=>{
+    if(c.q>40||c.shelves>12){bad.push('Keep each box to 40 or fewer, and 12 shelves or fewer.');return}
+    const label=boxes.length>1?'Box '+(i+1):'';
+    const r=boxPanels({w:c.w,h:c.h,d:c.d,shelves:Math.max(0,c.shelves||0),qty:Math.max(1,c.q||1),thick:mode==='s'?thick:c.thick,back:S.back,label});
+    bad.push(...r.errors);
+    parts.push(...r.panels);
+  });
+  panels.forEach((p,i)=>{
+    if(p.q>40){bad.push('Keep each panel to 40 or fewer.');return}
+    parts.push({name:p.name||('Panel '+(i+1)),l:p.l,w:p.w,q:Math.max(1,p.q||1),mat:p.mat,rot:false});
+  });
+  const job=parts.length?sheetJob(parts,S):{groups:[],rows:[],errors:[]};
+  bad.push(...job.errors);
+  const sz=S.SL===96&&S.SW===48?'4×8 ft':S.SL===120?'4×10 ft':S.SL===60?'5×5 ft':'49×97 in';
+  const pl=(n,a,b)=>n===1?a:b;
+  const items=job.groups.filter(g=>g.buy).map(g=>{
+    const note=g.buy>g.sheets?`${g.sheets} ${pl(g.sheets,'sheet','sheets')} in the layout + ${g.buy-g.sheets} extra for mistakes`:(g.sheets?'Leftover covers mistakes':'');
+    return [g.buy,`${pl(g.buy,'sheet','sheets')} of ${g.info.buy}, ${sz}`,note,g];
+  });
+  const nPart=job.rows.reduce((t,r)=>t+r.q,0);
+  $('#sum').textContent=items.length?`${nPart} ${pl(nPart,'part','parts')} to cut. ${items.map(([n,l])=>n+' '+l).join('. ')}.`:'Add a box or a panel.';
+  $('#buy').innerHTML=items.map(([v,l,s])=>{const link=buyAffiliate(l),foot=link?`<span class="buy-foot">${s?`<small>${esc(s)}</small>`:''}${link}</span>`:(s?`<small>${esc(s)}</small>`:'');return `<li><b>${v}</b><span>${esc(l)}${foot}</span></li>`}).join('');
+  $('#warn').innerHTML=bad.length?`<div class="warn">${[...new Set(bad)].map(esc).join('<br>')}</div>`:'';
+  $('#warn').hidden=!bad.length;
+  $('#cl tbody').innerHTML=job.rows.map(r=>`<tr><td><span class="id">${r.id}</span></td><td>${esc(r.name)}</td><td class="n">${r.q}</td><td class="n">${fr(r.l)}</td><td class="n">${fr(r.w)}</td></tr>`).join('');
+  const drawSheet=(s,i,tot,mat,cls)=>{
+    const used=s.items.reduce((u,it)=>u+it.l*it.w,0);
+    const rects=s.items.map(it=>{const fs=Math.min(3.6,it.w*0.55,it.l*0.3),big=it.w>=7&&it.l>=16;
+      return `<g><title>${esc(it.p.id+' '+it.p.name+' '+fr(it.l)+' × '+fr(it.w))}</title><rect x="${it.x}" y="${it.y}" width="${it.l}" height="${it.w}" fill="var(${cls})" stroke="var(--plye)" stroke-width=".25"/>
+      <text x="${it.x+it.l/2}" y="${it.y+it.w/2+(big?-0.4:fs*0.35)}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="var(--ink)">${it.p.id}</text>${big?`<text x="${it.x+it.l/2}" y="${it.y+it.w/2+2.6}" text-anchor="middle" font-size="2.1" fill="var(--ink)">${fr(it.l)} × ${fr(it.w)}</text>`:''}</g>`}).join('');
+    return `<div class="sh"><p><b>${esc(mat)}, sheet ${i+1} of ${tot}</b><span>${Math.round(used/(S.SL*S.SW)*100)}% used</span></p>
+    <svg viewBox="-0.5 -0.5 ${S.SL+1} ${S.SW+1}" role="img" aria-label="${esc(mat)} sheet ${i+1} cutting diagram" font-family="Barlow,sans-serif"><rect x="0" y="0" width="${S.SL}" height="${S.SW}" fill="var(--sheet)" stroke="var(--mut)" stroke-width=".3" stroke-dasharray="1.2 .8"/>${rects}</svg></div>`;
+  };
+  $('#sheets').innerHTML=job.groups.map(g=>g.layout.sheets.map((s,i)=>drawSheet(s,i,g.sheets,g.info.name,g.info.cls)).join('')).join('')||'<p class="small">Nothing to lay out yet.</p>';
+  const waste=items.map(([,l,,g])=>`${MATS[g.mat].name}: ${Math.round(g.waste*100)}% of what you buy is left over`).join(' ');
+  $('#laynote').textContent=(waste?waste+'. ':'')+'Each box is a part, drawn to scale. The letter matches the cut list. Gaps are the saw blade.';
+  last=['PLYWOOD SHEETS (cabinetcalculator.com/plywood-sheet-calculator/)','','WHAT TO BUY',...items.map(([v,l,s])=>`${v}  ${l}${s?' ('+s+')':''}`),'','CUT LIST (inches: qty, length x width; length runs with the grain)',...job.rows.map(r=>`${r.id}  ${r.name}  x${r.q}  ${fr(r.l)} x ${fr(r.w)}`)].join('\n');
+}
+$('#m-s').addEventListener('click',()=>setMode('s'));
+$('#m-a').addEventListener('click',()=>setMode('a'));
+$('#t34').addEventListener('click',()=>setThick('3/4'));
+$('#t12').addEventListener('click',()=>setThick('1/2'));
+$('#addb').addEventListener('click',()=>{if(boxes.length>=12)return;readBoxes();boxes.push({w:24,h:30,d:12,shelves:1,q:1,thick});draw();calc()});
+$('#addp').addEventListener('click',()=>{if(panels.length>=20)return;readBoxes();panels.push({name:'Panel '+(panels.length+1),l:24,w:12,q:1,mat:thick});draw();calc()});
+document.body.addEventListener('input',e=>{if(e.target.matches('[data-i],[data-p],#sheet,#kerf,#extra,#grain,#back'))calc()});
+document.body.addEventListener('click',e=>{
+  const b=e.target.closest('[data-del]');const p=e.target.closest('[data-delp]');
+  if(b&&boxes.length>1){readBoxes();boxes.splice(+b.dataset.del,1);draw();calc()}
+  if(p){readBoxes();panels.splice(+p.dataset.delp,1);draw();calc()}
+});
+$('#copy').addEventListener('click',async()=>{if(!last)return;try{await navigator.clipboard.writeText(last);$('#msg').textContent='Copied'}catch(e){$('#msg').textContent='Copy is blocked here.'}setTimeout(()=>$('#msg').textContent='',2500)});
+$('#print').addEventListener('click',()=>print());
+setMode(mode);
+}
+</script>
+</Base>
