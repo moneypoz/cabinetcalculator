@@ -8,6 +8,7 @@ import { AMAZON_TAG } from '../lib/affiliate.js';
 import { webApp } from '../lib/schema.js';
 import buyLinks from '../lib/buy-links.js?raw';
 import core from '../lib/cabinet-core.js?raw';
+import v3 from '../lib/view3d.js?raw';
 const buyScript = `const AMZ_TAG=${JSON.stringify(AMAZON_TAG)};\n${buyLinks}`;
 const schema = webApp({
   name: 'Cabinet Calculator',
@@ -83,6 +84,10 @@ const schema = webApp({
 
 <section class="right" aria-label="Results">
   <div id="warn"></div>
+  <div class="pan">
+    <div class="row"><h2 id="v3t">See it in 3D</h2><div class="ctabs" id="v3tabs"></div></div>
+    <div id="v3"></div>
+  </div>
   <div class="pan">
     <div class="row"><h2>What to buy</h2><div class="acts"><button type="button" class="btn ghost" id="print">Print</button><button type="button" class="btn ghost" id="copy">Copy</button><span id="msg" aria-live="polite"></span></div></div>
     <p class="lead" id="sum"></p>
@@ -194,7 +199,7 @@ const schema = webApp({
 
 <Related />
 
-<script is:inline set:html={core}></script>
+<script is:inline set:html={core + '\n' + v3}></script>
 <script is:inline set:html={buyScript}></script>
 <script is:inline>
 {
@@ -238,6 +243,17 @@ function drawCabs(){
 }
 
 let last=[],lastBuy=[],geo=[],act=0;
+// 3D preview of the cabinet the user is working on: every part from buildGeo(), plus pulls (view3d.js)
+const V3=view3d($('#v3'),{label:'3D drawing of your cabinet'});
+function draw3d(){const g=geo[act];if(!g){V3.set([]);return}
+  const G=buildGeo(g),col={back:'back',ff:'edge',spacer:'edge',dbox:'box',door:'door',front:'door'},B=[];
+  Object.entries(G).forEach(([k,v])=>{if(k==='sideraw'||k==='band'||k==='pins')return;v.forEach(b=>{
+    // drawer boxes drawn open at the top: sides, front, back and bottom
+    if(k==='dbox'){const t=g.r.D.dt||0.46875,{x0,x1,y0,y1,z0,z1}=b,y=y0+0.5;[[x0,x0+t,y0,y1,z0,z1],[x1-t,x1,y0,y1,z0,z1],[x0+t,x1-t,y0,y1,z0,z0+t],[x0+t,x1-t,y0+0.75,y1,z1-t,z1],[x0+t,x1-t,y,y+0.25,z0+t,z1-t]].forEach(([a,b2,c,d,e,f])=>B.push({x0:a,x1:b2,y0:c,y1:d,z0:e,z1:f,c:'box'}));return}
+    B.push({...b,c:col[k]||'ply',f:k==='door'||k==='front'?1:0})})});
+  V3.set(B.concat(v3pulls(g.c,g.r.rows,0,0,-g.S.t)),`${fr(g.c.w)} in wide, ${fr(g.c.h)} in high, ${fr(g.c.d)} in deep. Drag to turn it.`);
+  $('#v3t').textContent=cabs.length>1?`Cabinet ${act+1} in 3D`:'Your cabinet in 3D';
+  $('#v3tabs').innerHTML=cabs.length>1?cabs.map((c,i)=>`<button type="button" data-a="${i}" aria-pressed="${i===act}">${i+1}. ${NAME[base(kind(c))]} ${fr(c.w)}</button>`).join(''):''}
 function calc(){
   const S=read();geo=[];let pcs=[],rows=[],ff=[],band=0,hw={h:0,pins:0,pulls:0,slides:{},brackets:0},bad=[],id=0;
   const lab=n=>{let s='';n++;while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s};
@@ -297,7 +313,7 @@ function calc(){
   last=rows;
   if(act>=cabs.length)act=cabs.length-1;
   $('#ctabs').innerHTML=cabs.length>1?cabs.map((c,i)=>`<button type="button" data-a="${i}" aria-pressed="${i===act}">${i+1}. ${NAME[base(kind(c))]} ${fr(c.w)}</button>`).join(''):'';
-  drawCab();drawSteps();
+  drawCab();drawSteps();draw3d();
 }
 // step-by-step build guide for one cabinet (butt joints, glued and screwed, as in "How the sizes are worked out").
 // Each step: title, text, the parts it adds to the 3D drawing (add) and the parts it highlights (hi). Part keys match buildGeo().
@@ -471,6 +487,7 @@ function drawCab(){
 }
 const ro=new ResizeObserver(()=>drawCab());ro.observe(fig);
 $('#ctabs').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;act=+a.dataset.a;calc()});
+$('#v3tabs').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;act=+a.dataset.a;calc()});
 $('#cabs').addEventListener('focusin',e=>{const i=e.target.dataset.i;if(i!==undefined&&+i!==act){act=+i;calc()}});
 
 function setMode(m){

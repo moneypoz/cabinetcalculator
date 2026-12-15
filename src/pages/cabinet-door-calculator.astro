@@ -6,6 +6,7 @@ import { MATH_CHECKED, MATH_CHECKED_ISO } from '../lib/checked.js';
 import { AMAZON_TAG } from '../lib/affiliate.js';
 import { webApp } from '../lib/schema.js';
 import buyLinks from '../lib/buy-links.js?raw';
+import v3 from '../lib/view3d.js?raw';
 const buyScript = `const AMZ_TAG=${JSON.stringify(AMAZON_TAG)};\n${buyLinks}`;
 const schema = webApp({
   name: 'Cabinet Door Size Calculator',
@@ -86,6 +87,10 @@ input[type=text]{font:16px Barlow,sans-serif;color:var(--ink);background:var(--b
     <ul class="buy" id="buy" style="margin-top:10px"></ul>
   </div>
   <div class="pan">
+    <h2>See it in 3D</h2>
+    <div id="v3"></div>
+  </div>
+  <div class="pan">
     <h2>Drawing</h2>
     <div class="dfig" id="fig"></div>
     <p class="small" style="margin:6px 0 0" id="figc"></p>
@@ -130,7 +135,7 @@ input[type=text]{font:16px Barlow,sans-serif;color:var(--ink);background:var(--b
 
 <Related />
 
-<script is:inline set:html={buyScript}></script>
+<script is:inline set:html={buyScript + '\n' + v3}></script>
 <script is:inline>
 {
 const $=s=>document.querySelector(s);
@@ -171,7 +176,7 @@ function calc(){
   if(r&&(r.dw<2||r.dh<2))bad.push('That opening is too small for this many doors.');
   const wide=r&&!bad.length&&r.dw>650/25.4?`Each door is ${frD(r.dw)} in wide. Hinge makers only cover doors up to about 25-1/2 in (650 mm). ${r.n===1?'Use 2 doors.':'Split the opening into two cabinets.'}`:'';
   $('#err').textContent=[...bad,wide].filter(Boolean).join(' ');
-  if(bad.length){$('#big').textContent='–';$('#alt').textContent='';$('#buy').innerHTML='';$('#fig').innerHTML='';last='';return}
+  if(bad.length){$('#big').textContent='–';$('#alt').textContent='';$('#buy').innerHTML='';$('#fig').innerHTML='';V3.set([]);last='';return}
   const {n,dw,dh,pg}=r,mm=x=>(x*25.4).toFixed(1).replace(/\.0$/,''),dec=x=>(+x.toFixed(4)).toString();
   $('#rt').textContent=n===1?'Door size':'Door size, each of 2';
   $('#big').innerHTML=`${frD(dw)} <span>×</span> ${frD(dh)} in`;
@@ -182,7 +187,22 @@ function calc(){
   draw(o,r);
   last=['CABINET DOOR SIZE (cabinetcalculator.com/cabinet-door-calculator/)',`${{fo:'Full overlay',po:'Partial overlay',in:'Inset'}[ty]}, ${ty==='fo'?'cabinet':'opening'} ${frD(o.w)} x ${frD(o.h)} in`,`${n} ${n===1?'door':'doors'}: ${frD(dw)} x ${frD(dh)} in (width x height)${n>1?' each':''}`,`${n*r.hinges} ${hingeName}, ${n} ${n===1?'pull':'pulls'}`].join('\n');
 }
+// 3D: the cabinet with its doors. Frameless: the box. Face frame: the frame around the opening and the box behind it.
+// The box depth is only for the picture.
+const V3=view3d($('#v3'),{label:'3D drawing of the cabinet with its doors'});
+function draw3d(o,r){
+  const {n,dw,dh,pg}=r,fo=ty==='fo',T=0.71875,fw=1.5,D=12,B=[],bx=(x0,x1,y0,y1,z0,z1,c,f)=>B.push({x0,x1,y0,y1,z0,z1,c,f});
+  const L=fo?0:-fw,R=fo?o.w:o.w+fw,Bt=fo?0:-fw,Tp=fo?o.h:o.h+fw,zb=fo?0:0.75;
+  bx(L,L+T,Bt,Tp,zb,D,'ply');bx(R-T,R,Bt,Tp,zb,D,'ply');bx(L+T,R-T,Bt,Bt+T,zb,D,'ply');bx(L+T,R-T,Tp-T,Tp,zb,D,'ply');bx(L,R,Bt,Tp,D,D+0.25,'back');
+  if(Tp-Bt>20)bx(L+T,R-T,(Bt+Tp)/2-T/2,(Bt+Tp)/2+T/2,zb+1,D,'ply');
+  if(!fo){bx(-fw,0,-fw,o.h+fw,0,0.75,'edge');bx(o.w,o.w+fw,-fw,o.h+fw,0,0.75,'edge');bx(0,o.w,-fw,0,0,0.75,'edge');bx(0,o.w,o.h,o.h+fw,0,0.75,'edge')}
+  // doors: full and partial overlay sit in front, inset doors sit flush inside the frame
+  const x0=fo?o.r:ty==='po'?-o.ov:o.g,y0=x0,z1=ty==='in'?0.75:0,z0=z1-0.75;
+  for(let k=0;k<n;k++){const x=x0+k*(dw+pg);bx(x,x+dw,y0,y0+dh,z0,z1,'door',1);
+    const px=n>1&&k===1?x+1.5:x+dw-1.5,py=dh>14?y0+dh-6:y0+dh/2-2;bx(px-0.2,px+0.2,py,py+4,z0-0.9,z0,'pull',1)}
+  V3.set(B,`${fo?'Box':'Opening'} ${frD(o.w)} × ${frD(o.h)} in. Drag to turn it.`)}
 function draw(o,r){
+  draw3d(o,r);
   // front view to scale: the box or frame opening, with the doors over it
   const {n,dw,dh,pg}=r,fo=ty==='fo',po=ty==='po',fw=1.5;
   const ext=fo?{x0:0,y0:0,x1:o.w,y1:o.h}:{x0:-fw,y0:-fw,x1:o.w+fw,y1:o.h+fw};
