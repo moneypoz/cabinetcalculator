@@ -67,6 +67,10 @@ const schema = webApp({
     <div><label for="sink">Sink base</label><select id="sink"><option value="0">None</option><option value="24">24 in</option><option value="27">27 in</option><option value="30">30 in</option><option value="33">33 in</option><option value="36" selected>36 in</option></select></div>
     <div><label for="dw">Dishwasher</label><select id="dw"><option value="0">None</option><option value="18">18 in</option><option value="24" selected>24 in</option></select></div>
   </div>
+  <div class="v3side">
+    <h3 class="v3h">Your kitchen in 3D</h3>
+    <div id="v3"></div>
+  </div>
   <details class="det fld" id="opts"><summary>Options</summary><div>
   <p class="hint" style="margin-top:0">For an L-shaped kitchen, do each wall on its own, but measure the second wall from the front of the first wall's base cabinets (24 in out from the corner), not from the corner. Otherwise the two runs overlap in the corner.</p>
   <label class="chk"><input type="checkbox" id="lw" checked> Left end touches a wall</label>
@@ -104,10 +108,6 @@ const schema = webApp({
       <h2>Cabinets to build</h2>
       <ul class="buy" id="cabl"></ul>
     </div>
-  </div>
-  <div class="pan">
-    <h2 class="v3h">Your kitchen in 3D</h2>
-    <div id="v3"></div>
   </div>
   <div class="pan">
     <h2>Your wall</h2>

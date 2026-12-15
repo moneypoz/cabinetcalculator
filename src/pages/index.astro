@@ -37,6 +37,10 @@ const schema = webApp({
   </div>
   <p class="ex" id="ex">Example below: one 30 in base cabinet. Change it to yours. Planning a whole wall? Try the <a href="/kitchen-cabinet-calculator/" style="color:var(--acc)">kitchen cabinet calculator</a>. Pricing a kitchen? See the <a href="/kitchen-cabinet-cost-calculator/" style="color:var(--acc)">cabinet cost calculator</a>.</p>
   <div id="cabs"></div>
+  <div class="v3side">
+    <div class="row"><h3 id="v3t" class="v3h">Your cabinet in 3D</h3><div class="ctabs" id="v3tabs"></div></div>
+    <div id="v3"></div>
+  </div>
   <button type="button" class="btn ghost add" id="addc">+ Add another cabinet</button>
 
   <div class="adv" id="adv" hidden>
@@ -89,10 +93,6 @@ const schema = webApp({
     <p class="lead" id="sum"></p>
     <Disclosure />
     <ul class="buy" id="buy"></ul>
-  </div>
-  <div class="pan">
-    <div class="row"><h2 id="v3t" class="v3h">See it in 3D</h2><div class="ctabs" id="v3tabs"></div></div>
-    <div id="v3"></div>
   </div>
   <details class="det" id="det">
     <summary>Show cut list and drawings</summary>
