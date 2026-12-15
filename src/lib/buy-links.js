@@ -34,5 +34,5 @@ function buyAffiliate(label) {
   if (!m || typeof AMZ_TAG !== 'string' || !AMZ_TAG) return '';
   const href = 'https://www.amazon.com/s?k=' + encodeURIComponent(m[0]) + '&amp;tag=' + encodeURIComponent(AMZ_TAG);
   const item = String(m[1]).replace(/"/g, '');
-  return '<a class="paid" data-item="' + item + '" href="' + href + '" rel="sponsored nofollow noopener" target="_blank">Amazon <span class="cue">(paid link)</span></a>';
+  return '<a class="paid" data-item="' + item + '" href="' + href + '" rel="sponsored nofollow noopener" target="_blank">Check price</a>';
 }

@@ -46,7 +46,7 @@ function linkOk(a, where) {
   const href = a.getAttribute('href') || '';
   if (!href.includes('https://www.amazon.com/s?') || !href.includes('tag=' + tag)) bad('href', where, href);
   if (!a.getAttribute('data-item')) bad('item', where);
-  if (!a.textContent.includes('(paid link)')) bad('paid cue', where);
+  if (a.textContent.replace(/\s+/g, ' ').trim() !== 'Check price') bad('label', where, JSON.stringify(a.textContent));
 }
 
 const home = load('dist/index.html');
@@ -121,6 +121,8 @@ const kd = kitchen.window.document;
 const slides = [...kd.querySelectorAll('#buy a.paid')].find(a => a.getAttribute('data-item') === 'drawer slides');
 if (!slides) bad('kitchen drawer slides link');
 else linkOk(slides, 'slides');
+const kdisc = kd.querySelector('#buy') && kd.querySelector('#buy').previousElementSibling;
+if (!kdisc || kdisc.textContent !== DISC) bad('kitchen disclosure');
 [...kd.querySelectorAll('#buy li')].forEach(li => {
   const first = li.querySelector('span') && li.querySelector('span').firstChild;
   if (!first || first.nodeType !== 3) bad('kitchen label', li.textContent.slice(0, 80));
