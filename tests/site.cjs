@@ -52,10 +52,10 @@ function linkOk(a, where) {
 const home = load('dist/index.html');
 const hd = home.window.document;
 const hw = home.window;
-if (![...hd.querySelectorAll('script[type="application/ld+json"]')].some(s => s.textContent.includes('"name":"CabinetCal"'))) bad('organization schema');
+if (![...hd.querySelectorAll('script[type="application/ld+json"]')].some(s => s.textContent.includes('"name":"Cabinet Calculator"'))) bad('organization schema');
 const apps = [...hd.querySelectorAll('script[type="application/ld+json"]')].map(s => JSON.parse(s.textContent)).flat();
 const web = apps.find(x => x['@type'] === 'WebApplication');
-if (!web || web.dateModified !== '2026-12-14' || !web.author || web.author.name !== 'CabinetCal') bad('home webapp', web && web.dateModified);
+if (!web || web.dateModified !== '2026-12-14' || !web.author || web.author.name !== 'Cabinet Calculator') bad('home webapp', web && web.dateModified);
 if (hd.body.textContent.includes('fonts.googleapis.com') || read('dist/index.html').includes('fonts.googleapis.com') || read('dist/index.html').includes('fonts.gstatic.com')) bad('external fonts');
 if (!read('dist/index.html').includes('font-display:swap') || !read('dist/index.html').includes('/fonts/barlow-400.woff2')) bad('self-hosted fonts');
 const buyDisc = hd.querySelector('#buy') && hd.querySelector('#buy').previousElementSibling;
@@ -140,17 +140,17 @@ if (!khtml.includes('BreadcrumbList')) bad('kitchen breadcrumb');
 
 const cost = read('dist/kitchen-cabinet-cost-calculator/index.html');
 const costLd = [...cost.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1])).flat();
-if (!costLd.some(x => x['@type'] === 'WebApplication' && x.dateModified === '2026-12-14' && x.author && x.author.name === 'CabinetCal')) bad('cost webapp');
+if (!costLd.some(x => x['@type'] === 'WebApplication' && x.dateModified === '2026-12-14' && x.author && x.author.name === 'Cabinet Calculator')) bad('cost webapp');
 if (!costLd.some(x => x['@type'] === 'FAQPage')) bad('cost faq schema');
 if (!costLd.some(x => x['@type'] === 'BreadcrumbList')) bad('cost breadcrumb');
 if (!cost.includes('Related tools')) bad('cost related');
 
 ['dist/index.html', 'dist/kitchen-cabinet-calculator/index.html', 'dist/cabinet-door-calculator/index.html', 'dist/kitchen-cabinet-cost-calculator/index.html'].forEach(f => {
-  if (!read(f).includes('By the CabinetCal team')) bad('byline', f);
+  if (!read(f).includes('By the Cabinet Calculator team')) bad('byline', f);
   if (!read(f).includes('id="related"')) bad('related', f);
 });
 const about = read('dist/about/index.html');
-if (!about.includes('By the CabinetCal team') || !about.includes(DISC) || !about.includes('BreadcrumbList')) bad('about');
+if (!about.includes('By the Cabinet Calculator team') || !about.includes(DISC) || !about.includes('BreadcrumbList')) bad('about');
 const privacy = read('dist/privacy/index.html');
 if (!privacy.includes(DISC) || !privacy.includes('Amazon') || privacy.includes('Google Fonts')) bad('privacy');
 if (!privacy.includes('affiliate_click') && !privacy.toLowerCase().includes('record that click')) bad('privacy click note');
