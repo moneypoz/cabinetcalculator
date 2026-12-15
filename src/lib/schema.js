@@ -7,7 +7,7 @@ export function organizationLd() {
       {
         '@type': 'Organization',
         '@id': ORIGIN + '/#organization',
-        name: 'CabinetCal',
+        name: 'Cabinet Calculator',
         url: ORIGIN + '/',
         logo: ORIGIN + '/favicon.svg',
         email: 'hello@cabinetcalculator.com',
@@ -36,8 +36,8 @@ export function webApp({ name, url, description, dateModified }) {
     url,
     description,
     dateModified,
-    author: { '@type': 'Organization', name: 'CabinetCal', url: ORIGIN + '/' },
-    provider: { '@type': 'Organization', name: 'CabinetCal', url: ORIGIN + '/' },
+    author: { '@type': 'Organization', name: 'Cabinet Calculator', url: ORIGIN + '/' },
+    provider: { '@type': 'Organization', name: 'Cabinet Calculator', url: ORIGIN + '/' },
   };
 }
 
