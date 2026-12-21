@@ -59,7 +59,7 @@ function job(o,items){
   const lab=n=>{let s='';n++;while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s};
   const rows=[],pcs=[],ff=[],warn=[];let id=0,band=0;const hw={h:0,pins:0,pulls:0,slides:{},brackets:0};
   const dt=S.slide==='under'?'5/8':'1/2';
-  const addP=(p,q)=>{const L=lab(id++),tq=p.q*q;rows.push({id:L,name:p.name+((x=>x?' ('+x+')':'')([(p.m==='back'?fru(S.bt):p.m==='ff'?'1×2':p.m==='dbox'?fru(dt):p.m==='dbot'?fru(0.25):''),p.note].filter(Boolean).join('; '))),q:tq,l:p.l,w:p.w});
+  const addP=(p,q)=>{const L=lab(id++),tq=p.q*q;rows.push({id:L,name:p.name+((x=>x?' ('+x+')':'')([(p.m==='back'?fru(S.bt):p.m==='ff'?'1×2':p.m==='dbox'?fru(dt):p.m==='dbot'?fru(0.25):''),typeof ccInchCopy==='function'?ccInchCopy(p.note):p.note].filter(Boolean).join('; '))),q:tq,l:p.l,w:p.w});
     band+=p.band*tq;for(let j=0;j<tq;j++){if(p.m==='ff')ff.push(p.l);else pcs.push({...p,id:L})}};
   G.forEach(c=>{const r=parts(c,S);
     // sink bases: plumbing comes through the back

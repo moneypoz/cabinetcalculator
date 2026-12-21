@@ -74,6 +74,7 @@ const crumbLd = crumb ? breadcrumbLd(crumb, url) : null;
 :root{color-scheme:light dark;--bg:light-dark(#fbf8f2,#15120f);--ink:light-dark(#1d1a16,#efe8dc);--mut:light-dark(#62594d,#a99d8c);--pan:light-dark(#ffffff,#1f1b16);--line:light-dark(#e1d7c6,#3a332a);--ply:light-dark(#ebd3a2,#8d6d3f);--plye:light-dark(#b78a4c,#d1a466);--bk:light-dark(#d7d0c4,#5b5349);--sheet:light-dark(#f4ecdd,#2a241d);--acc:light-dark(#c8410f,#ff7d47)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;margin:0}
 .band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}

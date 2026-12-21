@@ -11,10 +11,10 @@ import core from '../lib/filler-core.js?raw';
 const buyScript = `const AMZ_TAG=${JSON.stringify(AMAZON_TAG)};\n${buyLinks}`;
 const url = 'https://cabinetcalculator.com/cabinet-filler-strip-calculator/';
 const faq = [
-  ['How wide should a cabinet filler be?', '1-1/2 to 3 in is the usual range at a wall, so a door can open without hitting the wall. Under 1 in is hard to scribe. Over 3 in, a wider cabinet or an extra cabinet usually looks better.'],
-  ['Do I put a filler on one side or both?', 'If the run sits against a wall on one end only, one filler is enough. If both ends meet walls, split the leftover so each end gets a filler. At a corner, leave room for handles and door swing.'],
+  ['How wide should a cabinet filler be?', 'At a wall, 1-1/2 to 3 in is the usual range so a door can open without hitting the wall. Under 1 in is hard to scribe. Over 3 in at a wall, a wider cabinet or an extra cabinet usually looks better. At a corner, 3 to 3-1/2 in is typical when there are drawers or pulls.'],
+  ['Do I put a filler on one side or both?', 'If the run sits against a wall on one end only, one filler is enough. If both ends meet walls, split the leftover so each end gets a filler. At a corner, leave 3 to 3-1/2 in for handles and drawers. Next to a range or fridge, 4-1/2 to 6 in is often needed for door swing.'],
   ['How do I fit a filler to a crooked wall?', 'Walls are rarely plumb. Scribe the filler to the wall: mark the gap with a compass, cut to the line, then sand. Buy the strip a little wide and rip it down.'],
-  ['What size filler strip should I buy?', 'A 3 in wide strip, 30, 36 or 42 in long, rips down to most fillers. If the gap is over 3 in, buy a wider board or add a cabinet.'],
+  ['What size filler strip should I buy?', 'A 3 in wide strip, 30, 36, 42, 84 or 96 in long, rips down to most fillers. Tall cabinets need an 84 or 96 in strip. Two shorter fillers can often come from one long strip. If the cabinet is taller than 96 in, use a custom or spliced strip.'],
 ];
 const schema = [
   webApp({ name: 'Cabinet Filler Strip Calculator', url, description: 'Filler strip widths for a cabinet run, with warnings when a filler is too narrow or too wide.', dateModified: '2026-12-21' }),
@@ -94,7 +94,8 @@ const schema = [
   <ul class="f">
     <li>Leftover = wall width − sum of cabinet widths.</li>
     <li>One wall: one filler takes the leftover. Both walls: the leftover splits in half. Corner: the leftover is the clearance beside the corner.</li>
-    <li>1-1/2 to 3 in is the usual filler. Under 1 in is too narrow. Over 3 in, use a wider cabinet or add a cabinet.</li>
+    <li>At a wall, 1-1/2 to 3 in is the usual filler. Under 1 in is too narrow. Over 3 in, use a wider cabinet or add a cabinet.</li>
+    <li>At a corner, 3 to 3-1/2 in is typical so drawers and doors clear handles. Under 3 in, 1-1/2 in only clears doors without conflicting hardware. Over 6 in, a wider cabinet or a blind-corner adjustment usually looks better. Next to a range or fridge, leave 4-1/2 to 6 in depending on door swing.</li>
   </ul>
 </div>
 <div>
@@ -134,7 +135,7 @@ function setMode(m){
 }
 function setPlace(p){
   place=p;document.querySelectorAll('[data-pl]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pl===p));
-  $('#plhint').textContent=p==='both'?'Both ends of the run sit against walls. The leftover splits in half.':p==='corner'?'Leave the leftover as clearance for handles, doors or an appliance at a corner.':'One end of the run sits against a wall.';
+  $('#plhint').textContent=p==='both'?'Both ends of the run sit against walls. The leftover splits in half.':p==='corner'?'Corner fillers with drawers or pulls usually need 3 to 3-1/2 in. Next to a range or fridge, leave 4-1/2 to 6 in for door swing.':'One end of the run sits against a wall.';
   calc();
 }
 function writeState(){
@@ -149,7 +150,7 @@ function readState(){
   if(mode==='a'){const L=parseList($('#list').value);if(L.length)inchState.list=L}
 }
 function warnText(w){
-  return w.replace(/(\d+(?:\.\d+)?) in/g,(_,n)=>ccDimU(parseFloat(n)));
+  return ccInchCopy(w);
 }
 function calc(){
   readState();
@@ -165,11 +166,11 @@ function calc(){
     $('#big').textContent=r.fillers.map(w=>ccDimU(w)).join(' + ');
     $('#alt').textContent=r.fillers.length>1?'One filler at each wall.':'One filler.';
   }
-  $('#stock').textContent=r.fillers.length?`Buy a ${ccIsMm()?ccFmtMm(r.stockW)+' mm × '+ccFmtMm(r.stockLen)+' mm':r.stockW+' in × '+r.stockLen+' in'} filler strip and rip it down.`:'';
+  $('#stock').textContent=r.fillers.length?`Buy ${r.stockQty} ${r.stockQty===1?'strip':'strips'}, ${ccIsMm()?ccFmtMm(r.stockW)+' mm × '+ccFmtMm(r.stockLen)+' mm':r.stockW+' in × '+r.stockLen+' in'}, and rip to width.${r.spliceNote?' '+r.spliceNote:''}`:'';
   $('#scribe').textContent=r.scribe||'';
   const items=[];
   if(r.fillers.length){
-    items.push([r.fillers.length,r.fillers.length===1?`filler strip, ${ccDimU(r.stockW)} wide`:`filler strips, ${ccDimU(r.stockW)} wide`,'Rip to the width above']);
+    items.push([r.stockQty,r.stockQty===1?`filler strip, ${ccDimU(r.stockW)} × ${ccDimU(r.stockLen)}`:`filler strips, ${ccDimU(r.stockW)} × ${ccDimU(r.stockLen)}`, r.splice?'Custom or spliced length':'Rip to the width above']);
     items.push([1,'scribe or compass','Mark the wall line']);
     items.push([1,'wood shims','Level the cabinets first']);
     items.push([1,'cabinet screws','Hold the filler while you fasten it']);

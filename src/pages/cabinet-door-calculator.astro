@@ -232,10 +232,14 @@ document.querySelectorAll('[data-ty]').forEach(b=>b.addEventListener('click',()=
 ['#w','#h','#n','#r','#ov','#g'].forEach(s=>$(s).addEventListener('input',calc));
 $('#copy').addEventListener('click',async()=>{if(!last)return;try{await navigator.clipboard.writeText(last);$('#msg').textContent='Copied'}catch(e){$('#msg').textContent='Copy is blocked here.'}setTimeout(()=>$('#msg').textContent='',2500)});
 const doorIn={w:30,h:30.5};
-ccMountUnits(()=>{
-  $('#w').value=ccIsMm()?ccShowIn(doorIn.w):'30';
-  $('#h').value=ccIsMm()?ccShowIn(doorIn.h):'30 1/2';
+function writeDoorUnits(){
+  $('#w').value=ccIsMm()?ccShowIn(doorIn.w):(Math.abs(doorIn.w-30)<1e-9?'30':ccShowIn(doorIn.w));
+  $('#h').value=ccIsMm()?ccShowIn(doorIn.h):(Math.abs(doorIn.h-30.5)<1e-9?'30 1/2':ccShowIn(doorIn.h));
   const hint=$('#unithint');if(hint)hint.textContent=ccIsMm()?'Millimetres.':'Inches. Fractions work: 30 1/2 or 30-1/2.';
+  ['#r','#ov','#g'].forEach(sel=>{const el=$(sel);if(!el)return;[...el.options].forEach(o=>{const v=+o.value;o.textContent=ccIsMm()?ccFmtMm(v)+' mm':ccFrIn(v)+' in'})});
+}
+ccMountUnits(()=>{
+  writeDoorUnits();
   calc();
 });
 ['#w','#h'].forEach(s=>$(s).addEventListener('input',()=>{const o=opts();if(isFinite(o.w))doorIn.w=o.w;if(isFinite(o.h))doorIn.h=o.h}));

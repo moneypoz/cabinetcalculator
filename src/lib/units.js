@@ -14,6 +14,12 @@ function ccSetUnit(u) {
 }
 function ccToMm(inches) { return inches * CC_MM; }
 function ccToIn(mm) { return mm / CC_MM; }
+function ccTrim(n, places) {
+  if (!isFinite(n)) return '';
+  const f = Math.pow(10, places);
+  const r = Math.round(n * f) / f;
+  return String(r);
+}
 function ccFmtMm(inches) {
   if (!isFinite(inches)) return '–';
   const mm = inches * CC_MM;
@@ -59,7 +65,7 @@ function ccSheetLabel(SL, SW) {
 }
 function ccShowIn(inches) {
   if (!isFinite(inches)) return '';
-  if (!ccIsMm()) return String(inches);
+  if (!ccIsMm()) return ccTrim(inches, 4);
   const mm = inches * CC_MM;
   const r = Math.round(mm * 10) / 10;
   return Math.abs(r - Math.round(r)) < 1e-9 ? String(Math.round(r)) : String(r);
@@ -74,6 +80,24 @@ function ccStep(inchStep) {
   if (!ccIsMm()) return inchStep;
   if (inchStep >= 1) return 1;
   return 0.1;
+}
+function ccBandBuy(bandIn, extraPct) {
+  const extra = 1 + (extraPct || 0) / 100;
+  if (ccIsMm()) {
+    const m = Math.ceil(bandIn * 0.0254 * extra * 10 - 1e-9) / 10;
+    return [m, 'm of edge banding'];
+  }
+  return [Math.ceil(bandIn / 12 * extra - 1e-9), 'ft of edge banding'];
+}
+function ccInchCopy(text) {
+  if (!ccIsMm() || text == null) return text;
+  return String(text)
+    .replace(/(\d+)\s+(\d+)\/(\d+)\s*in\b/g, (_, w, n, d) => ccFmtMm(+w + (+n) / (+d)) + ' mm')
+    .replace(/(\d+)-(\d+)\/(\d+)\s*in\b/g, (_, w, n, d) => ccFmtMm(+w + (+n) / (+d)) + ' mm')
+    .replace(/(\d+)\/(\d+)\s*in\b/g, (_, n, d) => ccFmtMm((+n) / (+d)) + ' mm')
+    .replace(/(\d+(?:\.\d+)?)\s*in\b/g, (_, n) => ccFmtMm(parseFloat(n)) + ' mm')
+    .replace(/(\d+)\s*[×x]\s*(\d+)\/(\d+)/g, (_, a, n, d) => ccFmtMm(+a) + ' × ' + ccFmtMm((+n) / (+d)))
+    .replace(/(\d+)\/(\d+)\s*[×x]\s*(\d+)\/(\d+)/g, (_, a, b, c, d) => ccFmtMm((+a) / (+b)) + ' × ' + ccFmtMm((+c) / (+d)));
 }
 function ccSyncToggle() {
   const inn = document.getElementById('u-in'), mm = document.getElementById('u-mm');
@@ -98,4 +122,5 @@ function ccMountUnits(onChange) {
   };
   if (inn) inn.addEventListener('click', () => go('in'));
   if (mm) mm.addEventListener('click', () => go('mm'));
+  if (typeof onChange === 'function') onChange(CC_UNIT);
 }
