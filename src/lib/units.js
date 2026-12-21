@@ -96,6 +96,10 @@ function ccInchCopy(text) {
     .replace(/(\d+)-(\d+)\/(\d+)\s*in\b/g, (_, w, n, d) => ccFmtMm(+w + (+n) / (+d)) + ' mm')
     .replace(/(\d+)\/(\d+)\s*in\b/g, (_, n, d) => ccFmtMm((+n) / (+d)) + ' mm')
     .replace(/(\d+(?:\.\d+)?)\s*in\b/g, (_, n) => ccFmtMm(parseFloat(n)) + ' mm')
+    .replace(/\b3\/4 plywood\b/g, '19.1 mm plywood')
+    .replace(/\b5\/8 plywood\b/g, '15.9 mm plywood')
+    .replace(/\b1\/2 plywood\b/g, '12.7 mm plywood')
+    .replace(/\b1\/4 plywood\b/g, '6.4 mm plywood')
     .replace(/(\d+)\s*[×x]\s*(\d+)\/(\d+)/g, (_, a, n, d) => ccFmtMm(+a) + ' × ' + ccFmtMm((+n) / (+d)))
     .replace(/(\d+)\/(\d+)\s*[×x]\s*(\d+)\/(\d+)/g, (_, a, b, c, d) => ccFmtMm((+a) / (+b)) + ' × ' + ccFmtMm((+c) / (+d)));
 }

@@ -81,6 +81,10 @@ const hs = halfBot.parts.find(p => p.name === 'Drawer side');
 if (!hb || !near(hb.w, 4)) bad('1/2 bottom back', hb);
 if (!hs || !/1\/2 × 1\/4 groove/.test(hs.note)) bad('half groove note', hs && hs.note);
 if (!near(halfBot.groove, 0.5)) bad('half groove width', halfBot.groove);
+const hbot = halfBot.parts.find(p => p.name === 'Drawer bottom');
+const halfInner = halfBot.inner;
+if (!hbot || !near(hbot.l, halfInner + 2 * 0.25 - 1 / 16)) bad('1/2 bottom width uses 1/4 in groove depth', hbot && hbot.l, halfInner + 2 * 0.25 - 1 / 16);
+if (hbot && near(hbot.l, halfInner + 2 * 0.5 - 1 / 16)) bad('1/2 bottom must not use bottom thickness as groove depth', hbot.l);
 
 const rabbet = drawerBox({ openingW: 21, openingH: 6, depth: 22, slide: 'side', thick: 'half', bottom: 'quarter', joinery: 'rabbet' });
 const rf = rabbet.parts.find(p => p.name === 'Drawer box front');

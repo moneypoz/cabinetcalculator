@@ -113,6 +113,10 @@ try {
   const kBuy = kd.querySelector('#buy') ? kd.querySelector('#buy').textContent : '';
   if (/ft of edge banding/.test(kBuy)) bad('kitchen edge banding stayed feet', kBuy);
   if (!kd.querySelector('#cabl') || !/\d/.test(kd.querySelector('#cabl').textContent)) bad('kitchen mm produced empty layout', kd.querySelector('#cabl') && kd.querySelector('#cabl').textContent);
+  const kCabl = kd.querySelector('#cabl') ? kd.querySelector('#cabl').textContent : '';
+  if (/×\s*24 deep/.test(kCabl) || /×\s*12 deep/.test(kCabl)) bad('kitchen mm leftover inch depths', kCabl);
+  const kBuyMm = kd.querySelector('#buy') ? kd.querySelector('#buy').textContent : '';
+  if (/3\/4 plywood/.test(kBuyMm) || /\b22 in\b/.test(kBuyMm)) bad('kitchen mm leftover imperial buy labels', kBuyMm);
 
   const door = load('cabinet-door-calculator/index.html', 'mm');
   const doorBig = txt(door.window.document.querySelector('#big'));

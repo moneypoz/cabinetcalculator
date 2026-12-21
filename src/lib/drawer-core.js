@@ -84,7 +84,7 @@ function drawerBox(o) {
   const rabbet = joinery === 'rabbet' ? 0.25 : 0;
   const frontL = inner + 2 * rabbet;
   const backH = boxH - (grooveUp + Bt);
-  const bottomW = inner + 2 * grooveW - DR_GROOVE_PLAY;
+  const bottomW = inner + 2 * grooveD - DR_GROOVE_PLAY;
   const bottomD = Ls - T + grooveD - DR_GROOVE_PLAY;
   const grooveNote = (bottomKey === 'half' ? '1/2 × 1/4 groove' : '1/4 × 1/4 groove') + ' 1/2 in up from the bottom edge';
   const parts = [

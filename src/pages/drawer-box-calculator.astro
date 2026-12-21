@@ -168,7 +168,7 @@ function calc(){
   const o={openingW:ccReadIn($('#ow'),21),openingH:ccReadIn($('#oh'),6),depth:ccReadIn($('#dp'),22),slide:$('#slide').value,thick:$('#th').value,bottom:$('#bot').value,joinery:mode==='a'?joinery:'butt'};
   const uh=$('#underhint'); if(uh) uh.hidden=mode==='s'||o.slide!=='under';
   $('#slidehint').textContent=o.slide==='under'
-    ?'Undermount: inside width = opening − '+ccDimU(42/25.4)+'. Blum Tandem fits 1/2 to 5/8 in (12–16 mm) sides. The box outside width adds both sides.'
+    ?'Undermount: inside width = opening − 42 mm (1-21/32 in). Blum Tandem fits 1/2 to 5/8 in (12–16 mm) sides. The box outside width adds both sides.'
     :'Side-mount slides take '+ccDimU(0.5)+' each side, '+ccDimU(1)+' total. '+ccDimU(1.0625)+' gives a touch of breathing room. The box is '+ccDimU(1)+' narrower than the opening.';
   const r=drawerBox(o);
   const bad=[...r.errors,...(r.warnings||[])];
