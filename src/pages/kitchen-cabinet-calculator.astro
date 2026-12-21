@@ -2,10 +2,12 @@
 import Base from '../layouts/Base.astro';
 import Disclosure from '../components/Disclosure.astro';
 import Related from '../components/Related.astro';
+import UnitsToggle from '../components/UnitsToggle.astro';
 import { MATH_CHECKED, MATH_CHECKED_ISO } from '../lib/checked.js';
 import { AMAZON_TAG } from '../lib/affiliate.js';
 import { webApp } from '../lib/schema.js';
 import buyLinks from '../lib/buy-links.js?raw';
+import units from '../lib/units.js?raw';
 import core from '../lib/cabinet-core.js?raw';
 import kcore from '../lib/kitchen-core.js?raw';
 import v3 from '../lib/view3d.js?raw';
@@ -54,10 +56,14 @@ const schema = webApp({
 <main class="band" id="calc"><div class="wrap">
 <div class="tool">
 <aside class="pan" aria-label="Your wall">
+  <div class="unitrow"><UnitsToggle /></div>
   <span class="lab">Wall length</span>
-  <div class="g2">
+  <div class="g2" id="wall-in">
     <div><label for="ft" class="hint" style="margin:0">Feet</label><input type="number" id="ft" value="14" min="0" step="1" inputmode="numeric"></div>
     <div><label for="in" class="hint" style="margin:0">Inches</label><input type="number" id="in" value="0" min="0" step="0.125" inputmode="decimal"></div>
+  </div>
+  <div id="wall-mm" hidden>
+    <label for="m" class="hint" style="margin:0">Meters</label><input type="number" id="m" value="4.267" min="0" step="0.001" inputmode="decimal">
   </div>
   <p class="hint">Measure one straight wall, corner to corner, at countertop height. L-shaped kitchen? See Options.</p>
 
@@ -119,7 +125,7 @@ const schema = webApp({
     <div class="pan">
       <h2>Cut list</h2>
       <div class="scroll"><table id="cl"><thead><tr><th>ID</th><th>Part</th><th class="n">Qty</th><th class="n">Length</th><th class="n">Width</th></tr></thead><tbody></tbody></table></div>
-      <p class="small" style="margin:8px 0 0">Inches, to the nearest 1/16. Length runs with the wood grain. Quantities are for all cabinets of that size. Cut one part first and check it.</p>
+      <p class="small" id="clnote" style="margin:8px 0 0">Inches, to the nearest 1/16. Length runs with the wood grain. Quantities are for all cabinets of that size. Cut one part first and check it.</p>
     </div>
   </details>
 </section>
@@ -165,7 +171,7 @@ const schema = webApp({
 
 <Related />
 
-<script is:inline set:html={core + "\n" + kcore + "\n" + v3}></script>
+<script is:inline set:html={units + "\n" + core + "\n" + kcore + "\n" + v3}></script>
 <script is:inline set:html={buyScript}></script>
 <script is:inline>
 {
@@ -174,26 +180,26 @@ const NM={fridge:'Fridge',range:'Range',sink:'Sink base',dw:'Dishwasher',base:'B
 const FRONTS={0:'Doors',1:'Drawer, doors',3:'3 drawers',4:'4 drawers'};
 let st={len:168,fridge:36,range:30,sink:36,dw:24,lw:true,rw:true,uh:30,win:false,style:'fl',fronts:1,slide:'side'},items=[];
 
-const opt=(arr,v)=>arr.map(x=>`<option value="${x}"${x==v?' selected':''}>${fr(x)}</option>`).join('');
+const opt=(arr,v)=>arr.map(x=>`<option value="${x}"${x==v?' selected':''}>${ccIsMm()?ccFmtMm(x):frIn(x)}</option>`).join('');
 function drawList(){
   const n=items.length;
   $('#lay').innerHTML=items.map((t,i)=>`<li><button type="button" class="mv" data-mv="${i}" data-d="-1" aria-label="Move ${NM[t.k]} left"${i?'':' disabled'}>◀</button><button type="button" class="mv" data-mv="${i}" data-d="1" aria-label="Move ${NM[t.k]} right"${i<n-1?'':' disabled'}>▶</button>
     <span class="nm">${NM[t.k]}${t.k==='base'?`<select class="fr" data-dr="${i}" aria-label="Base cabinet ${i+1} fronts">${Object.entries(FRONTS).map(([v,l])=>`<option value="${v}"${+v===(t.dr||0)?' selected':''}>${l}</option>`).join('')}</select>`:''}</span>${t.k==='base'?`<select data-w="${i}" aria-label="Base cabinet ${i+1} width">${opt(BW,t.w)}</select>`:`<span class="fixw">${fr(t.w)}</span>`}
     <button type="button" class="x" data-del="${i}" aria-label="Remove ${NM[t.k]}">×</button></li>`).join('')||'<li><span class="nm">Nothing yet. Add a base cabinet.</span></li>';
 }
-const ftin=x=>{const f=Math.floor(x/12+1e-9),i=x-f*12;return ((f?f+' ft ':'')+(i>1e-9||!f?fr(i)+' in':'')).trim()};
+const ftin=x=>ccFeet(x);
 let J=null;
 function calc(){
   J=job(st,items);const{S,e,G,rows,SG,nF,bF,hw,band}=J,bad=[...J.warn];
-  $('#used').textContent=ftin(e.used);$('#fil').textContent=e.left>=0?fr(e.left)+' in':'none';$('#wall').textContent=ftin(st.len);
+  $('#used').textContent=ftin(e.used);$('#fil').textContent=e.left>=0?fru(e.left):'none';$('#wall').textContent=ftin(st.len);
   const apw=items.filter(t=>t.k!=='base').reduce((a,t)=>a+t.w,0),minf=(st.lw?MINF:0)+(st.rw?MINF:0);
   if(apw+minf>st.len+1e-9)bad.push(`Your appliances and fillers need ${ftin(apw+minf)}, but the wall is ${ftin(st.len)}. Pick a smaller appliance or set one to None above, or move one to another wall.`);
-  else if(e.left<-1e-9)bad.push(`The layout is ${fr(-e.left)} in longer than the wall. Make a base cabinet smaller or remove one.`);
-  else{[[st.lw,e.L,'left'],[st.rw,e.R,'right']].forEach(([w,v,s])=>{if(w&&items.length&&v<MINF-1e-9)bad.push(`The ${s} filler is only ${fr(v)} in. Doors may hit the wall. Make a cabinet 3 in smaller.`)});
-    const room=e.left-(st.lw?MINF:0)-(st.rw?MINF:0);if(room>=9-1e-9)bad.push(`There is ${fr(room)} in of unused space. Add a cabinet or make one wider.`)
+  else if(e.left<-1e-9)bad.push(`The layout is ${fru(-e.left)} longer than the wall. Make a base cabinet smaller or remove one.`);
+  else{[[st.lw,e.L,'left'],[st.rw,e.R,'right']].forEach(([w,v,s])=>{if(w&&items.length&&v<MINF-1e-9)bad.push(`The ${s} filler is only ${fru(v)}. Doors may hit the wall. Make a cabinet 3 in smaller.`)});
+    const room=e.left-(st.lw?MINF:0)-(st.rw?MINF:0);if(room>=9-1e-9)bad.push(`There is ${fru(room)} of unused space. Add a cabinet or make one wider.`)
     // counter next to the range (NKBA: at least 12 in on one side and 15 in on the other)
     const run=(i,d)=>{let s=0;for(let j=i+d;j>=0&&j<items.length;j+=d){const k=items[j].k;if(k==='fridge'||k==='range')break;s+=items[j].w}return s};
-    items.forEach((t,i)=>{if(t.k!=='range')return;const a=run(i,-1),b=run(i,1);if(Math.min(a,b)<12-1e-9||Math.max(a,b)<15-1e-9)bad.push(`The range has ${fr(a)} in of counter on its left and ${fr(b)} in on its right. Kitchen planning guides (NKBA) ask for at least 12 in on one side and 15 in on the other, for safety. Move it or add a base cabinet.`)});
+    items.forEach((t,i)=>{if(t.k!=='range')return;const a=run(i,-1),b=run(i,1);if(Math.min(a,b)<12-1e-9||Math.max(a,b)<15-1e-9)bad.push(`The range has ${fru(a)} of counter on its left and ${fru(b)} on its right. Kitchen planning guides (NKBA) ask for at least 12 in on one side and 15 in on the other, for safety. Move it or add a base cabinet.`)});
     // a dishwasher at the end of the run has no cabinet side to hold the countertop
     [0,items.length-1].forEach(i=>{if(items[i]&&items[i].k==='dw')bad.push('The dishwasher is at the end of the run. Add a finished end panel beside it to hold up the countertop (not in the cut list), or move it.')});
   }
@@ -270,15 +276,16 @@ function drawWall(){
       tag(c.x+c.w/2,toe+(rw.length>2?rw[0].y+rw[0].h-toe:BASEH-toe)*(rw.length>2?0.5:0.4),c.g.no)}});
   // floor and overall size
   o+=`<path d="M0 ${Y(0)}H${W+2*mx}" stroke="var(--ink)" stroke-width=".6"/>`;
-  const yy=Y(-12);o+=`<path d="M${mx} ${yy}H${mx+st.len}M${mx} ${yy-2}v4M${mx+st.len} ${yy-2}v4" stroke="var(--ink)" stroke-width=".35"/>`;T(st.len/2,-17.5,`Wall ${ftin(st.len)} (${fr(st.len)} in)`,3.4,'var(--ink)',700);
+  const yy=Y(-12);o+=`<path d="M${mx} ${yy}H${mx+st.len}M${mx} ${yy-2}v4M${mx+st.len} ${yy-2}v4" stroke="var(--ink)" stroke-width=".35"/>`;T(st.len/2,-17.5,`Wall ${ftin(st.len)} (${fru(st.len)})`,3.4,'var(--ink)',700);
   $('#kfig').innerHTML=`<svg viewBox="0 0 ${W+2*mx} ${H}" role="img" aria-label="Front view of the kitchen wall with cabinets numbered" font-family="Barlow,sans-serif">${o}</svg>`;
 }
 
 function readTop(){const n=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>=0?v:d};
   $('#winl').hidden=!+$('#sink').value;
-  st={...st,fronts:+$('#fronts').value,slide:$('#slide').value,win:$('#win').checked&&!!+$('#sink').value,len:n('#ft',0)*12+n('#in',0),fridge:+$('#fridge').value,range:+$('#range').value,sink:+$('#sink').value,dw:+$('#dw').value,lw:$('#lw').checked,rw:$('#rw').checked,uh:+$('#uh').value}}
+  const len=ccIsMm()?((parseFloat($('#m').value)||0)*1000/25.4):(n('#ft',0)*12+n('#in',0));
+  st={...st,fronts:+$('#fronts').value,slide:$('#slide').value,win:$('#win').checked&&!!+$('#sink').value,len,fridge:+$('#fridge').value,range:+$('#range').value,sink:+$('#sink').value,dw:+$('#dw').value,lw:$('#lw').checked,rw:$('#rw').checked,uh:+$('#uh').value}}
 function reset(){readTop();items=suggest(st);drawList();calc()}
-['#ft','#in','#fridge','#range','#sink','#dw','#lw','#rw','#fronts'].forEach(s=>$(s).addEventListener('input',reset));
+['#ft','#in','#m','#fridge','#range','#sink','#dw','#lw','#rw','#fronts'].forEach(s=>$(s).addEventListener('input',reset));
 ['#uh','#win','#slide'].forEach(s=>$(s).addEventListener('input',()=>{readTop();calc()}));
 $('#reset').addEventListener('click',reset);
 const setStyle=s=>{st.style=s;$('#st-fl').setAttribute('aria-pressed',s==='fl');$('#st-ff').setAttribute('aria-pressed',s==='ff');calc()};
@@ -301,6 +308,14 @@ addEventListener('hashchange',()=>{if(location.hash==='#diagrams')openDet()});
 document.querySelectorAll('a[href="#diagrams"]').forEach(a=>a.addEventListener('click',openDet));
 addEventListener('beforeprint',()=>{openDet();$('#opts').open=true});
 if(location.hash==='#diagrams')openDet();
+ccMountUnits(()=>{
+  const mm=ccIsMm();
+  $('#wall-in').hidden=mm;$('#wall-mm').hidden=!mm;
+  if(mm)$('#m').value=(st.len*25.4/1000).toFixed(3);else{$('#ft').value=Math.floor(st.len/12);$('#in').value=+(st.len%12).toFixed(3)}
+  const note=$('#clnote');if(note)note.textContent=(mm?'Millimetres, to 0.1 mm.':'Inches, to the nearest 1/16.')+' Length runs with the wood grain. Quantities are for all cabinets of that size. Cut one part first and check it.';
+  document.querySelectorAll('#fridge option,#range option,#sink option,#dw option').forEach(o=>{const v=+o.value;if(!v)return;o.textContent=ccIsMm()?ccFmtMm(v)+' mm':v+' in'});
+  drawList();calc();
+});
 /*hook*/reset();
 }
 </script>

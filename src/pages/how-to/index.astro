@@ -1,0 +1,65 @@
+---
+import Base from '../../layouts/Base.astro';
+import { WALKTHROUGH, DEMOS, GUIDES, YT_CHANNEL, embedUrl, guideHref } from '../../lib/howto.js';
+---
+<Base title="How-To Videos & Guides — Cabinet Calculator" description="Watch how Cabinet Calculator works: a full cut list and kitchen walkthrough, plus short live demos of the calculators." path="/how-to/" crumb="How-to">
+<style>
+.vid{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:10px;background:var(--sheet)}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.short{display:grid;gap:16px;align-items:start}
+@media(min-width:700px){.short{grid-template-columns:minmax(0,240px) minmax(0,1fr)}}
+.short .vid{padding-bottom:177.78%;max-width:240px}
+.yt{margin-top:18px}
+.guides{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}
+.guides a{display:block;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:12px 14px;text-decoration:none;color:inherit}
+.guides a:hover{border-color:var(--acc)}
+.guides small{display:block;color:var(--mut);font-size:14px;margin-top:4px}
+</style>
+<main class="band"><div class="wrap">
+<h1>How-To Videos & Guides</h1>
+<p class="lede">Short videos for a first build. Watch the walkthrough, then try the same sizes on the calculator.</p>
+<p class="byline">By the Cabinet Calculator team</p>
+
+<section class="pan" style="margin-top:18px">
+  <h2>{WALKTHROUGH.title}</h2>
+  <div class="vid" style="margin-top:12px">
+    <iframe src={embedUrl(WALKTHROUGH.id)} title={WALKTHROUGH.title} loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+  </div>
+  <p class="lede">{WALKTHROUGH.description} <a href={WALKTHROUGH.href} style="color:var(--acc);font-weight:600">{WALKTHROUGH.hrefLabel}</a></p>
+</section>
+
+<section style="margin-top:28px">
+  <h2>Quick Calculator Demos</h2>
+  <p class="lede">Live-demo Shorts. Each one pairs with the calculator it shows.</p>
+  {DEMOS.map(v => (
+    <article class="pan short" style="margin-top:14px">
+      <div class="vid">
+        <iframe src={embedUrl(v.id)} title={v.title} loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+      <div>
+        <h3>{v.title}</h3>
+        <p class="lede"><a href={v.href} style="color:var(--acc);font-weight:600">{v.hrefLabel}</a></p>
+      </div>
+    </article>
+  ))}
+</section>
+
+{GUIDES.length > 0 && (
+  <section style="margin-top:28px">
+    <h2>Step-by-Step Guides</h2>
+    <ul class="guides">
+      {GUIDES.map(g => (
+        <li>
+          <a href={guideHref(g.slug)}>
+            <b>{g.title}</b>
+            {g.summary && <small>{g.summary}</small>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<p class="yt"><a href={YT_CHANNEL} style="color:var(--acc);font-weight:600" rel="noopener" target="_blank">Cabinet Calculator on YouTube</a></p>
+</div></main>
+</Base>

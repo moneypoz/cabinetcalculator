@@ -2,10 +2,12 @@
 import Base from '../layouts/Base.astro';
 import Disclosure from '../components/Disclosure.astro';
 import Related from '../components/Related.astro';
+import UnitsToggle from '../components/UnitsToggle.astro';
 import { MATH_CHECKED, MATH_CHECKED_ISO } from '../lib/checked.js';
 import { AMAZON_TAG } from '../lib/affiliate.js';
 import { webApp } from '../lib/schema.js';
 import buyLinks from '../lib/buy-links.js?raw';
+import units from '../lib/units.js?raw';
 import v3 from '../lib/view3d.js?raw';
 const buyScript = `const AMZ_TAG=${JSON.stringify(AMAZON_TAG)};\n${buyLinks}`;
 const schema = webApp({
@@ -36,6 +38,7 @@ input[type=text]{font:16px Barlow,sans-serif;color:var(--ink);background:var(--b
 <main class="band" id="calc"><div class="wrap">
 <div class="tool">
 <aside class="pan" aria-label="Your opening">
+  <div class="unitrow"><UnitsToggle /></div>
   <span class="lab" id="tyl">Door type</span>
   <div class="seg seg3" role="group" aria-labelledby="tyl">
     <button type="button" data-ty="fo" aria-pressed="true">Full overlay</button>
@@ -49,7 +52,7 @@ input[type=text]{font:16px Barlow,sans-serif;color:var(--ink);background:var(--b
     <div><label for="h" id="hl">Height to cover</label><input type="text" id="h" value="30 1/2" inputmode="text" autocomplete="off" spellcheck="false"></div>
   </div>
   <p class="hint" id="mhint"></p>
-  <p class="hint">Inches. Fractions work: 30 1/2 or 30-1/2.</p>
+  <p class="hint" id="unithint">Inches. Fractions work: 30 1/2 or 30-1/2.</p>
   <div class="err" id="err" aria-live="polite"></div>
 
   <div class="g2 fld">
@@ -136,7 +139,7 @@ input[type=text]{font:16px Barlow,sans-serif;color:var(--ink);background:var(--b
 
 <Related />
 
-<script is:inline set:html={buyScript + '\n' + v3}></script>
+<script is:inline set:html={units + '\n' + buyScript + '\n' + v3}></script>
 <script is:inline>
 {
 const $=s=>document.querySelector(s);
@@ -165,7 +168,7 @@ const TY={
   in:{hint:'Face frame cabinets. The door sits inside the frame, flush.',wl:'Opening width',hl:'Opening height',m:'Inside of the face frame: side to side, and top rail to bottom rail.',hinge:'inset hinges'}
 };
 let ty='fo',last='';
-const opts=()=>({ty,w:parseIn($('#w').value),h:parseIn($('#h').value),n:$('#n').value,r:+$('#r').value,ov:+$('#ov').value,g:+$('#g').value});
+const opts=()=>({ty,w:ccIsMm()?ccToIn(parseFloat($('#w').value)):parseIn($('#w').value),h:ccIsMm()?ccToIn(parseFloat($('#h').value)):parseIn($('#h').value),n:$('#n').value,r:+$('#r').value,ov:+$('#ov').value,g:+$('#g').value});
 function setTy(t){ty=t;document.querySelectorAll('[data-ty]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ty===t));
   const T=TY[t];$('#tyhint').textContent=T.hint;$('#wl').textContent=T.wl;$('#hl').textContent=T.hl;$('#mhint').textContent=T.m;
   ['fo','po','in'].forEach(k=>$('#f-'+k).hidden=k!==t);calc()}
@@ -180,7 +183,7 @@ function calc(){
   if(bad.length){$('#big').textContent='–';$('#alt').textContent='';$('#buy').innerHTML='';$('#fig').innerHTML='';V3.set([]);last='';return}
   const {n,dw,dh,pg}=r,mm=x=>(x*25.4).toFixed(1).replace(/\.0$/,''),dec=x=>(+x.toFixed(4)).toString();
   $('#rt').textContent=n===1?'Door size':'Door size, each of 2';
-  $('#big').innerHTML=`${frD(dw)} <span>×</span> ${frD(dh)} in`;
+  $('#big').innerHTML=ccIsMm()?`${ccFmtMm(dw)} <span>×</span> ${ccFmtMm(dh)} mm`:`${frD(dw)} <span>×</span> ${frD(dh)} in`;
   $('#alt').textContent=`Width × height. ${dec(dw)} × ${dec(dh)} in, or ${mm(dw)} × ${mm(dh)} mm.`;
   const hingeName=ty==='po'?`${fr32(o.ov)} in overlay face frame hinges`:TY[ty].hinge;
   const rows=[[n,n===1?'door':'doors',n===1?'':`${fr32(pg)} in gap between them`],[n*r.hinges,hingeName,`${r.hinges} per door`],[n,n===1?'door pull':'door pulls','']];
@@ -218,15 +221,24 @@ function draw(o,r){
     const hx=n===1||k===0?x+1.6:x+dw-1.6,hc=r.hinges;for(let i=0;i<hc;i++){const hy=dy0+3+(r.dh-6)*i/(hc-1);s+=`<circle cx="${X(hx)}" cy="${Y(hy)}" r="3.2" fill="var(--bg)" stroke="var(--ink)"/>`}}
   const t=(x,y,txt,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="17" font-family="Barlow,sans-serif" fill="var(--ink)">${txt}</text>`;
   const top=Math.min(Y(ext.y0),Y(dy0))-14,lft=Math.min(X(ext.x0),X(dx0));
-  s+=`<path d="M${X(dx0)} ${top}h${dw*sc}" stroke="var(--acc)" stroke-width="1.5"/>`+t(X(dx0+dw/2),top-6,frD(dw)+'"');
-  s+=`<path d="M${lft-12} ${Y(dy0)}v${dh*sc}" stroke="var(--acc)" stroke-width="1.5"/>`+t(lft-18,Y(dy0+dh/2)+5,frD(dh)+'"','end');
-  const bot=Math.max(Y(ext.y1),Y(dy0+dh))+22;s+=t(X(o.w/2),bot,(fo?'Box ':'Opening ')+frD(o.w)+'" × '+frD(o.h)+'"');
+  const dim=x=>ccIsMm()?ccFmtMm(x):frD(x);
+  s+=`<path d="M${X(dx0)} ${top}h${dw*sc}" stroke="var(--acc)" stroke-width="1.5"/>`+t(X(dx0+dw/2),top-6,dim(dw));
+  s+=`<path d="M${lft-12} ${Y(dy0)}v${dh*sc}" stroke="var(--acc)" stroke-width="1.5"/>`+t(lft-18,Y(dy0+dh/2)+5,dim(dh),'end');
+  const bot=Math.max(Y(ext.y1),Y(dy0+dh))+22;s+=t(X(o.w/2),bot,(fo?'Box ':'Opening ')+dim(o.w)+' × '+dim(o.h));
   $('#fig').innerHTML=s+'</svg>';
   $('#figc').textContent=fo?'Dashed line is the cabinet box. Circles are hinges.':'Gray is the face frame. Circles are hinges.';
 }
 document.querySelectorAll('[data-ty]').forEach(b=>b.addEventListener('click',()=>setTy(b.dataset.ty)));
 ['#w','#h','#n','#r','#ov','#g'].forEach(s=>$(s).addEventListener('input',calc));
 $('#copy').addEventListener('click',async()=>{if(!last)return;try{await navigator.clipboard.writeText(last);$('#msg').textContent='Copied'}catch(e){$('#msg').textContent='Copy is blocked here.'}setTimeout(()=>$('#msg').textContent='',2500)});
+const doorIn={w:30,h:30.5};
+ccMountUnits(()=>{
+  $('#w').value=ccIsMm()?ccShowIn(doorIn.w):'30';
+  $('#h').value=ccIsMm()?ccShowIn(doorIn.h):'30 1/2';
+  const hint=$('#unithint');if(hint)hint.textContent=ccIsMm()?'Millimetres.':'Inches. Fractions work: 30 1/2 or 30-1/2.';
+  calc();
+});
+['#w','#h'].forEach(s=>$(s).addEventListener('input',()=>{const o=opts();if(isFinite(o.w))doorIn.w=o.w;if(isFinite(o.h))doorIn.h=o.h}));
 /*hook*/setTy('fo');
 }
 </script>

@@ -1,6 +1,8 @@
 // Shared cabinet math used by every calculator page: part sizes, hinge count and sheet layout. Inlined into each page at build time.
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function fr(x){if(!isFinite(x))return'–';const n=Math.round(x*16);let w=Math.floor(n/16),r=n-w*16;if(!r)return String(w);let d=16;while(r%2===0){r/=2;d/=2}return (w?w+' ':'')+r+'/'+d}
+function frIn(x){if(!isFinite(x))return'–';const n=Math.round(x*16);let w=Math.floor(n/16),r=n-w*16;if(!r)return String(w);let d=16;while(r%2===0){r/=2;d/=2}return (w?w+' ':'')+r+'/'+d}
+function fr(x){if(!isFinite(x))return'–';if(typeof CC_UNIT!=='undefined'&&CC_UNIT==='mm'){const mm=x*25.4,r=Math.round(mm*10)/10;return Math.abs(r-Math.round(r))<1e-9?String(Math.round(r)):r.toFixed(1)}return frIn(x)}
+function fru(x){return fr(x)+(typeof CC_UNIT!=='undefined'&&CC_UNIT==='mm'?' mm':' in')}
 const tName=t=>({0.71875:'3/4 plywood',0.6875:'3/4 plywood',0.75:'3/4 MDF',0.708661:'18 mm Baltic birch',0.59375:'5/8 plywood',0.46875:'1/2 plywood'}[t]||t.toFixed(3)+' in plywood');
 // hinge count (Blum guidance): the larger of the height chart (2 up to 900 mm, 3 up to 1600, 4 up to 2000, else 5) and the
 // door-weight rule (2 up to 6 kg, 3 up to 12 kg, 4 up to 17 kg), +1 if wider than 600 mm. Weight = area x thickness x density:
@@ -40,14 +42,14 @@ function drawers(c,S,rows,{T,FF,toe,Hb,W,dp}){
   // the slides out to the frame opening; face frame undermount = the face frame opening (rear brackets carry the back of the slide)
   const O=FF?(U?W-3:W-4*T):W-2*T,BW=U?O-42/MM+2*dt:O-1;
   const Ls=sp.lens.filter(L=>sp.min(L)<=dp+1e-9).pop();
-  if(!Ls){out.warn.push(`The cabinet is too shallow for drawer slides (${fr(dp)} in inside). Make it deeper or use doors.`);return out}
+  if(!Ls){out.warn.push(`The cabinet is too shallow for drawer slides (${fru(dp)} inside). Make it deeper or use doors.`);return out}
   if(FF&&!U&&BW>W-3+1e-9)out.warn.push('The drawer boxes are wider than the face frame opening. Use 3/4 plywood for the box, or thicker spacer strips.');
   if(BW-2*dt<3)out.warn.push('The cabinet is too narrow for a drawer.');
   // each drawer's space: frameless from its front's bottom edge (or the cabinet floor) to the next front's bottom edge (or under the top);
   // face frame = its opening in the frame
   dr.forEach(r=>{const i=rows.indexOf(r),lo=FF?r.ob:Math.max(r.y,toe+T),hi=FF?r.ob+r.o:i<rows.length-1?rows[i+1].y:toe+Hb-T,space=hi-lo,h=Math.floor((space-sp.vc)*4+1e-9)/4;
     out.boxes.push({h,l:Ls,w:BW,lo,space,y:lo+(space-h)/2});
-    if(h<2.5)out.warn.push(`A drawer space is only ${fr(space)} in high, too short for a drawer box. Use fewer drawers.`)});
+    if(h<2.5)out.warn.push(`A drawer space is only ${fru(space)} high, too short for a drawer box. Use fewer drawers.`)});
   // drawer 1 is the top one
   const top=out.boxes.slice().reverse(),grp=[];top.forEach((b,i)=>{const g=grp.find(g=>Math.abs(g.h-b.h)<1e-9);if(g)g.no.push(i+1);else grp.push({h:b.h,no:[i+1]})});
   const who=g=>grp.length===1?'':g.no.length===1?(g.no[0]===1?'top drawer':`drawer ${g.no[0]} from the top`):`drawers ${g.no.slice(0,-1).join(', ')} and ${g.no[g.no.length-1]}`;
@@ -80,13 +82,13 @@ function parts(c,S){
   const tall=c.type==='tall',split=tall&&Hb-(BASE_H-toe)>=12;
   // built-in toe kick: sides run full height with a notch at the front bottom, bottom sits on top of the notch
   add('Side',c.h,dp,'case',2,FF?0:Hb,0,j(toe?`cut ${fr(toe)} × ${fr(N)} notch at front bottom`:'',FF?'':toe?'band front edge above the notch':'band front edge'));
-  add('Bottom',iw,dp,'case',1,FF?0:iw,0,j(bf,FF?`top face flush with the top of the frame's bottom rail, ${fr(lift)} in up from ${toe?'the notch':'the bottom of the sides'}`:''));
+  add('Bottom',iw,dp,'case',1,FF?0:iw,0,j(bf,FF?`top face flush with the top of the frame's bottom rail, ${fru(lift)} up from ${toe?'the notch':'the bottom of the sides'}`:''));
   // base: front strip lies flat; the back strip stands on edge against the back so you can screw through it into the wall studs
   if(c.type==='base')add('Top strip',iw,4,'case',2,0,1,'front one flat; back one on edge against the back, screw it to the wall studs');
   else add('Top',iw,dp,'case',1,FF?0:iw,0,bf);
   // wall and tall cabinets hang from 3/4 rails inside the back: a 1/4 back alone is too thin to hold screws into the wall
   if(c.type!=='base')add('Hanging rail',iw,4,'case',c.type==='wall'&&c.h>=20?2:1,0,1,c.type==='wall'&&c.h>=20?'inside the back, one under the top and one on the bottom; screw through them into the wall studs':'inside the back, under the top; screw through it into the wall studs');
-  if(tall)add('Fixed shelf',iw,dp,'case',1,FF?0:iw,0,j(bf,split?`top face ${fr(BASE_H)} in above the floor, level with the base cabinets`:''));
+  if(tall)add('Fixed shelf',iw,dp,'case',1,FF?0:iw,0,j(bf,split?`top face ${fru(BASE_H)} above the floor, level with the base cabinets`:''));
   const sl=iw-1/16;
   // shelves over 32 in sag over time: a hardwood strip on the front edge stiffens them (it replaces the banding)
   add('Shelf',sl,dp-1,'case',ns,sl>32?0:sl,0,sl>32?'over 32 in long: glue a 3/4 × 1-1/2 hardwood strip on the front edge instead of banding, so it does not sag':'band front edge');
@@ -162,7 +164,7 @@ function pack1d(lens,L,k){const b=[];lens.sort((a,b)=>b-a);for(const x of lens){
 function sheetGroups(pcs,S){
   const B=0.21875,share=Math.abs(S.bt-B)<1e-6,has=m=>pcs.some(p=>p.m===m),dt=SLIDE[S.slide==='under'?'under':'side'].dt;
   const G=[{key:'case',buy:tName(S.t),mat:tName(S.t),cls:'--ply',f:p=>p.m==='case',grain:S.grain},
-    {key:'back',buy:`${fr(S.bt)} in plywood for backs${share&&has('dbot')?' and drawer bottoms':''}`,mat:`${fr(S.bt)} in back`,cls:'--bk',f:p=>p.m==='back'||(share&&p.m==='dbot'),grain:true},
+    {key:'back',buy:`${fru(S.bt)} plywood for backs${share&&has('dbot')?' and drawer bottoms':''}`,mat:`${fru(S.bt)} back`,cls:'--bk',f:p=>p.m==='back'||(share&&p.m==='dbot'),grain:true},
     {key:'dbox',buy:dt>0.5?'5/8 in plywood (19/32 actual) for drawer boxes':'1/2 in plywood (15/32 actual) for drawer boxes',mat:`${dt>0.5?'5/8':'1/2'} in drawer box`,cls:'--sheet',f:p=>p.m==='dbox',grain:S.grain},
     {key:'dbot',buy:'1/4 in plywood for drawer bottoms',mat:'1/4 in drawer bottom',cls:'--bk',f:p=>!share&&p.m==='dbot',grain:true}];
   const A=S.SL*S.SW;

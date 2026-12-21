@@ -2,9 +2,11 @@
 import Base from '../layouts/Base.astro';
 import Disclosure from '../components/Disclosure.astro';
 import Related from '../components/Related.astro';
+import UnitsToggle from '../components/UnitsToggle.astro';
 import { AMAZON_TAG } from '../lib/affiliate.js';
 import { webApp } from '../lib/schema.js';
 import buyLinks from '../lib/buy-links.js?raw';
+import units from '../lib/units.js?raw';
 import shelf from '../lib/shelf-core.js?raw';
 const buyScript = `const AMZ_TAG=${JSON.stringify(AMAZON_TAG)};\n${buyLinks}`;
 const url = 'https://cabinetcalculator.com/shelf-spacing-calculator/';
@@ -46,16 +48,17 @@ const schema = [
       <button type="button" id="m-s" aria-pressed="true">Simple</button>
       <button type="button" id="m-a" aria-pressed="false">Advanced</button>
     </div>
+    <UnitsToggle />
     <p id="mtxt">3/4 plywood, everyday load.</p>
   </div>
   <p class="ex">Example: 2 shelves in a 30 in opening, each 36 in long. That span is long enough to sag. Shorten it and the warning goes away.</p>
   <div class="g2">
-    <div><label for="H">Interior height (in)</label><input type="number" id="H" value="30" min="1" max="120" step="0.0625" inputmode="decimal"></div>
+    <div><label for="H">Interior height (<span data-unit>in</span>)</label><input type="number" id="H" value="30" min="1" max="120" step="0.0625" inputmode="decimal"></div>
     <div><label for="n">Number of shelves</label><input type="number" id="n" value="2" min="0" max="20" step="1" inputmode="numeric"></div>
   </div>
   <p class="hint">Inside the box: top of the bottom panel to the underside of the top.</p>
   <div class="g2" style="margin-top:10px">
-    <div><label for="span">Shelf length (in)</label><input type="number" id="span" value="36" min="1" max="120" step="0.0625" inputmode="decimal"></div>
+    <div><label for="span">Shelf length (<span data-unit>in</span>)</label><input type="number" id="span" value="36" min="1" max="120" step="0.0625" inputmode="decimal"></div>
     <div id="simpleThick"><label for="thick">Thickness</label><select id="thick">
       <option value="ply34" selected>3/4 plywood</option>
       <option value="ply12">1/2 plywood</option></select></div>
@@ -74,7 +77,7 @@ const schema = [
         <option value="light">Light, 10 lb per foot</option>
         <option value="kitchen" selected>Kitchen, 20 lb per foot</option>
         <option value="books">Books, 40 lb per foot</option></select></div>
-      <div><label for="depth">Shelf depth (in)</label><input type="number" id="depth" value="11.25" min="1" max="48" step="0.0625" inputmode="decimal"></div>
+      <div><label for="depth">Shelf depth (<span data-unit>in</span>)</label><input type="number" id="depth" value="11.25" min="1" max="48" step="0.0625" inputmode="decimal"></div>
     </div>
     <p class="hint">Depth is front to back. A deeper shelf is stiffer for the same weight per foot. If a deeper shelf will hold more, raise the load.</p>
     <label class="chk"><input type="checkbox" id="sys"> Use the 32 mm system</label>
@@ -135,16 +138,17 @@ const schema = [
 
 <Related />
 
-<script is:inline set:html={shelf}></script>
+<script is:inline set:html={units + '\n' + shelf}></script>
 <script is:inline set:html={buyScript}></script>
 <script is:inline>
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function fr(x){if(!isFinite(x))return'–';const n=Math.round(x*16);let w=Math.floor(n/16),r=n-w*16;if(!r)return String(w);let d=16;while(r%2===0){r/=2;d/=2}return (w?w+' ':'')+r+'/'+d}
+function fr(x){if(!isFinite(x))return'–';if(ccIsMm())return ccFmtMm(x);const n=Math.round(x*16);let w=Math.floor(n/16),r=n-w*16;if(!r)return String(w);let d=16;while(r%2===0){r/=2;d/=2}return (w?w+' ':'')+r+'/'+d}
+function fru(x){return fr(x)+(ccIsMm()?' mm':' in')}
 let mode='s';
 try{if(localStorage.getItem('cc-shelf-mode')==='a')mode='a'}catch(e){}
-const num=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)?v:d};
+const num=(id,d)=>{if(id==='#n'){const v=parseFloat($(id).value);return isFinite(v)?v:d}return ccReadIn($(id),d)};
 function setMode(m){
   mode=m;$('#m-s').setAttribute('aria-pressed',m==='s');$('#m-a').setAttribute('aria-pressed',m==='a');
   $('#adv').hidden=m!=='a';$('#simpleThick').hidden=m==='a';$('#loadnote').hidden=m==='a';
@@ -175,7 +179,7 @@ function calc(){
   const problems=[...bad];
   let sagNote='';
   if(r&&!r.error){
-    if(r.messages.includes('sag'))problems.push(`The middle of this shelf sags about ${inch3(r.sag.delta)} in. The limit for a ${fr(o.span)} in span is ${inch3(r.sag.limit)} in (0.02 in per foot). It will show, and it gets worse over the years. Add a support in the middle, shorten the shelf, or use a thicker board.`);
+    if(r.messages.includes('sag'))problems.push(`The middle of this shelf sags about ${ccIsMm()?ccFmtMm(r.sag.delta)+' mm':inch3(r.sag.delta)+' in'}. The limit for a ${fru(o.span)} span is ${ccIsMm()?ccFmtMm(r.sag.limit)+' mm':inch3(r.sag.limit)+' in'} (0.02 in per foot). It will show, and it gets worse over the years. Add a support in the middle, shorten the shelf, or use a thicker board.`);
     else sagNote=`Sag is about ${inch3(r.sag.delta)} in, under the ${inch3(r.sag.limit)} in limit for this span and load.`;
     if(r.messages.includes('edge'))problems.push('Over 32 in, glue a 3/4 × 1-1/2 hardwood strip on the front edge so it does not sag. Same rule as the cabinet calculator.');
     if(r.messages.includes('divider'))problems.push('Over 36 in, add a divider or a support in the middle. Same rule as the cabinet calculator.');
@@ -187,10 +191,10 @@ function calc(){
   if(bad.length||!r||r.error){$('#big').textContent='–';$('#alt').textContent='';$('#buy').innerHTML='';$('#cl tbody').innerHTML='';$('#fig').innerHTML='';$('#sum').textContent='';last='';return}
   const n=r.shelves.length;
   $('#gaplabel').textContent=n? 'Clear opening, each gap' : 'Open height';
-  $('#big').textContent=fr(r.gap)+' in';
-  $('#alt').textContent=`${inch3(r.gap)} in, ${mm(r.gap)} mm. ${n?n+' '+(n===1?'shelf':'shelves')+' of '+r.mat.name+', '+fr(o.span)+' in long.':'No shelves.'} Load: ${r.load.lbPerFt} lb per foot, ${fr(o.depth)} in deep.${sagNote?' '+sagNote:''}`;
-  $('#cl tbody').innerHTML=r.shelves.map(s=>`<tr><td>${s.i}</td><td class="n">${fr(s.bottom)} in</td><td class="n">${fr(s.hole)} in</td><td class="n">${fr(s.top)} in</td></tr>`).join('');
-  const front=r.system32?`${SETBACK_MM} mm (${fr(r.setback)} in) from the front edge and from the back`:'2 in from the front edge and 2 in from the back';
+  $('#big').textContent=fru(r.gap);
+  $('#alt').textContent=`${ccIsMm()?ccFmtMm(r.gap)+' mm':inch3(r.gap)+' in'}. ${n?n+' '+(n===1?'shelf':'shelves')+' of '+r.mat.name+', '+fru(o.span)+' long.':'No shelves.'} Load: ${r.load.lbPerFt} lb per foot, ${fru(o.depth)} deep.${sagNote?' '+sagNote:''}`;
+  $('#cl tbody').innerHTML=r.shelves.map(s=>`<tr><td>${s.i}</td><td class="n">${fru(s.bottom)}</td><td class="n">${fru(s.hole)}</td><td class="n">${fru(s.top)}</td></tr>`).join('');
+  const front=r.system32?`${SETBACK_MM} mm (${fru(r.setback)}) from the front edge and from the back`:(ccIsMm()?'51 mm from the front edge and 51 mm from the back':'2 in from the front edge and 2 in from the back');
   $('#pinnote').textContent=n?`Drill the pin hole so its center is at the pin-hole height, up from the inside bottom. ${front}. ${r.system32?'Holes are 5 mm, on a 32 mm grid. ':'Turn on the 32 mm system under Advanced to snap the holes to a 32 mm grid. '}Heights in the table are to the nearest 1/16.`:'';
   const items=[];
   if(r.pins)items.push([r.pins,'shelf pins','4 per shelf, 5 mm']);
@@ -199,7 +203,7 @@ function calc(){
   $('#sum').textContent=n?`${n} ${n===1?'shelf':'shelves'}, ${r.pins} pin holes.`:'No shelves in this opening.';
   $('#buy').innerHTML=items.map(([v,l,s])=>{const link=buyAffiliate(l),foot=link?`<span class="buy-foot"><small>${esc(s)}</small>${link}</span>`:`<small>${esc(s)}</small>`;return `<li><b>${v}</b><span>${esc(l)}${foot}</span></li>`}).join('');
   draw(o,r);
-  last=['SHELF SPACING (cabinetcalculator.com/shelf-spacing-calculator/)',`Opening ${fr(o.H)} in, ${n} ${r.mat.name} ${n===1?'shelf':'shelves'}`,`Clear opening ${fr(r.gap)} in (${inch3(r.gap)} in)`,...r.shelves.map(s=>`Shelf ${s.i}: bottom ${fr(s.bottom)} in, pin hole ${fr(s.hole)} in, top ${fr(s.top)} in`),`Span ${fr(o.span)} in, sag ${inch3(r.sag.delta)} in, limit ${inch3(r.sag.limit)} in`,r.system32?'32 mm system: 5 mm holes, 32 mm apart, 37 mm from front and back':'Pin holes 2 in from the front and back'].join('\n');
+  last=['SHELF SPACING (cabinetcalculator.com/shelf-spacing-calculator/)',`Opening ${fru(o.H)}, ${n} ${r.mat.name} ${n===1?'shelf':'shelves'}`,`Clear opening ${fru(r.gap)}`,...r.shelves.map(s=>`Shelf ${s.i}: bottom ${fru(s.bottom)}, pin hole ${fru(s.hole)}, top ${fru(s.top)}`),`Span ${fru(o.span)}, sag ${ccIsMm()?ccFmtMm(r.sag.delta)+' mm':inch3(r.sag.delta)+' in'}, limit ${ccIsMm()?ccFmtMm(r.sag.limit)+' mm':inch3(r.sag.limit)+' in'}`,r.system32?'32 mm system: 5 mm holes, 32 mm apart, 37 mm from front and back':'Pin holes 2 in from the front and back'].join('\n');
 }
 function draw(o,r){
   const H=o.H,W=Math.min(o.depth, H*0.85), VW=560, VH=320, m=36;
@@ -214,7 +218,7 @@ function draw(o,r){
     const hx=r.system32?Math.min(r.setback, W/3):Math.min(2, W/3);
     [hx, Math.max(hx+0.5, W-hx)].forEach(px=>{s+=`<circle cx="${X(px)}" cy="${Y(y)}" r="3.2" fill="var(--acc)"/>`});
   });
-  s+=`<text x="${VW/2}" y="22" text-anchor="middle" font-size="15" font-family="Barlow,sans-serif" fill="var(--ink)">${fr(H)} in inside</text>`;
+  s+=`<text x="${VW/2}" y="22" text-anchor="middle" font-size="15" font-family="Barlow,sans-serif" fill="var(--ink)">${fru(H)} inside</text>`;
   s+='</svg>';
   $('#fig').innerHTML=s;
   $('#figc').textContent='Looking at the side. Dots are pin holes. Shelves are drawn where they sit.';
@@ -223,6 +227,13 @@ function draw(o,r){
 $('#m-s').addEventListener('click',()=>setMode('s'));
 $('#m-a').addEventListener('click',()=>setMode('a'));
 $('#copy').addEventListener('click',async()=>{if(!last)return;try{await navigator.clipboard.writeText(last);$('#msg').textContent='Copied'}catch(e){$('#msg').textContent='Copy is blocked here.'}setTimeout(()=>$('#msg').textContent='',2500)});
+const shelfIn={H:30,span:36,depth:11.25};
+ccMountUnits(()=>{
+  $('#H').value=ccShowIn(shelfIn.H);$('#span').value=ccShowIn(shelfIn.span);$('#depth').value=ccShowIn(shelfIn.depth);
+  ['#H','#span','#depth'].forEach(id=>{$(id).step=ccStep(0.0625)});
+  calc();
+});
+['#H','#span','#depth'].forEach(id=>$(id).addEventListener('input',()=>{shelfIn.H=ccReadIn($('#H'),shelfIn.H);shelfIn.span=ccReadIn($('#span'),shelfIn.span);shelfIn.depth=ccReadIn($('#depth'),shelfIn.depth)}));
 setMode(mode);
 }
 </script>

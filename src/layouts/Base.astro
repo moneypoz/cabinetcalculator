@@ -7,7 +7,7 @@ const { title, description, path = '/', schema, crumb } = Astro.props;
 const url = new URL(path, Astro.site).href;
 // same tool menu on every page; the current page is marked
 const here = Astro.url.pathname;
-const NAV = [['/', 'Cut list'], ['/kitchen-cabinet-calculator/', 'Kitchen'], ['/cabinet-door-calculator/', 'Doors'], ['/plywood-sheet-calculator/', 'Plywood'], ['/shelf-spacing-calculator/', 'Shelves'], ['/kitchen-cabinet-cost-calculator/', 'Cost']];
+const NAV = [['/', 'Cut list'], ['/kitchen-cabinet-calculator/', 'Kitchen'], ['/cabinet-door-calculator/', 'Doors'], ['/plywood-sheet-calculator/', 'Plywood'], ['/shelf-spacing-calculator/', 'Shelves'], ['/kitchen-cabinet-cost-calculator/', 'Cost'], ['/how-to/', 'How-To']];
 const ogImage = new URL('/og.png', Astro.site).href;
 const orgLd = organizationLd();
 const crumbLd = crumb ? breadcrumbLd(crumb, url) : null;
@@ -97,6 +97,10 @@ select:focus,input:focus,button:focus-visible{outline:2px solid var(--acc);outli
 .mode{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .mode .seg{flex:0 0 220px}
 .mode p{margin:0;font-size:14px;color:var(--mut);flex:1 1 160px}
+.units{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:0 0 88px}
+.units button{border:0;background:var(--bg);color:var(--ink);font:600 13px Barlow,sans-serif;padding:6px 8px;cursor:pointer;min-height:36px}
+.units button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.unitrow{display:flex;justify-content:flex-end;margin-bottom:12px}
 .chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;margin-top:10px}
 .chk input{width:18px;height:18px;accent-color:var(--acc)}
 .cab{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
@@ -275,7 +279,7 @@ document.getElementById('signup-form').addEventListener('submit', function (e) {
 <div class="fcols">
 <div><a class="brand" href="/"><b>CabinetCalculator<span>.com</span></b></a>
 <p>Free cabinet cut list, plywood and shelf calculators for DIY builders.</p></div>
-<nav aria-label="Footer"><a href="/#calc">Cabinet calculator</a><a href="/kitchen-cabinet-calculator/">Kitchen cabinet calculator</a><a href="/kitchen-cabinet-cost-calculator/">Kitchen cabinet cost calculator</a><a href="/cabinet-door-calculator/">Cabinet door calculator</a><a href="/plywood-sheet-calculator/">Plywood sheet calculator</a><a href="/shelf-spacing-calculator/">Shelf spacing calculator</a><a href="/#diagrams">Cutting diagram</a><a href="/#how">How the sizes are worked out</a><a href="/#faq">Common questions</a><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="mailto:hello@cabinetcalculator.com">hello@cabinetcalculator.com</a></nav>
+<nav aria-label="Footer"><a href="/#calc">Cabinet calculator</a><a href="/kitchen-cabinet-calculator/">Kitchen cabinet calculator</a><a href="/kitchen-cabinet-cost-calculator/">Kitchen cabinet cost calculator</a><a href="/cabinet-door-calculator/">Cabinet door calculator</a><a href="/plywood-sheet-calculator/">Plywood sheet calculator</a><a href="/shelf-spacing-calculator/">Shelf spacing calculator</a><a href="/drawer-box-calculator/">Drawer box calculator</a><a href="/cabinet-filler-strip-calculator/">Cabinet filler strip calculator</a><a href="/how-to/">How-To</a><a href="/#diagrams">Cutting diagram</a><a href="/#how">How the sizes are worked out</a><a href="/#faq">Common questions</a><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="mailto:hello@cabinetcalculator.com">hello@cabinetcalculator.com</a></nav>
 </div>
 <p class="fine">Sizes are a guide. Measure your plywood and cut one part first. © {new Date().getFullYear()} CabinetCalculator.com</p>
 <p class="fine">{DISCLOSURE}</p>

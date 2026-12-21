@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Related from '../components/Related.astro';
+import UnitsToggle from '../components/UnitsToggle.astro';
+import units from '../lib/units.js?raw';
 import core from '../lib/cabinet-core.js?raw';
 import kcore from '../lib/kitchen-core.js?raw';
 import { CHECKED, CHECKED_ISO, TIERS, DIY, SOURCES, EXTRAS } from '../lib/prices.js';
@@ -52,9 +54,10 @@ const data = `const PR=${JSON.stringify({ TIERS, DIY, EXTRAS })};`;
 <main class="band" id="calc"><div class="wrap">
 <div class="tool">
 <aside class="pan" aria-label="Your kitchen">
-  <label for="ft">Feet of wall with cabinets</label>
+  <div class="unitrow"><UnitsToggle /></div>
+  <label for="ft" id="ftlab">Feet of wall with cabinets</label>
   <input type="number" id="ft" value="20" min="1" max="200" step="any" inputmode="decimal">
-  <p class="hint">Add up each wall that gets cabinets. Include the fridge, range and dishwasher spaces. A 10 × 10 ft L-shaped kitchen is 20 ft.</p>
+  <p class="hint" id="fthint">Add up each wall that gets cabinets. Include the fridge, range and dishwasher spaces. A 10 × 10 ft L-shaped kitchen is 20 ft.</p>
   <div class="fld"><label for="shape">Kitchen shape</label><select id="shape"><option value="0">One wall</option><option value="1" selected>L-shaped (1 corner)</option><option value="2">U-shaped (2 corners)</option></select></div>
   <details class="det fld" id="opts"><summary>Options</summary><div>
   <p class="hint" style="margin-top:0">These change the build-it-yourself cost. Buying prices are per foot, so only the length changes them.</p>
@@ -140,7 +143,7 @@ const data = `const PR=${JSON.stringify({ TIERS, DIY, EXTRAS })};`;
 
 <Related />
 
-<script is:inline set:html={core + '\n' + kcore + '\n' + data}></script>
+<script is:inline set:html={units + '\n' + core + '\n' + kcore + '\n' + data}></script>
 <script is:inline>
 {
 const $=s=>document.querySelector(s);
@@ -176,7 +179,8 @@ function cost(o){
 
 let st={};
 function read(){const n=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?Math.min(v,200):d};
-  st={ft:n('#ft',20),shape:+$('#shape').value,fridge:+$('#fridge').value,range:+$('#range').value,sink:+$('#sink').value,dw:+$('#dw').value,uh:+$('#uh').value,slide:$('#slide').value}}
+  const raw=n('#ft',20),ft=ccIsMm()?Math.min(raw*1000/25.4/12,200):raw;
+  st={ft,shape:+$('#shape').value,fridge:+$('#fridge').value,range:+$('#range').value,sink:+$('#sink').value,dw:+$('#dw').value,uh:+$('#uh').value,slide:$('#slide').value}}
 function calc(){
   read();const C=cost(st),bad=[];
   if(!C.fits)bad.push(`Your appliances need more wall than ${st.ft} ft${st.shape?' less the corners':''}. Add more feet, or set an appliance to None under Options. The build-it-yourself cost is left out until it fits.`);
@@ -197,7 +201,7 @@ function calc(){
   // shopping list
   $('#dl tbody').innerHTML=C.fits?C.lines.map(l=>`<tr><td class="n">${l.q}</td><td>${esc(l.name)}${l.note?` <span class="small">(${l.note})</span>`:''}</td><td class="n">${each(l.p)}</td><td class="n">${l.t[0]===l.t[1]?usd(l.t[0]):usd(l.t[0])+' to '+usd(l.t[1])}</td></tr>`).join(''):'';
   $('#dl tfoot').innerHTML=C.fits?`<tr><th colspan="3">Total</th><th class="n">${usd(C.diy[0])} to ${usd(C.diy[1])}</th></tr>`:'';
-  $('#dnote').textContent=C.fits?`For ${C.nb} base cabinets (drawer over doors, sink base with a false front) and ${C.nw} wall ${pl2(C.nw)} on ${fr(C.len/12)} ft of straight run, frameless, 3/4 plywood boxes with 1/4 backs, plywood doors and drawer fronts. The sheet count comes from the same cutting layout as the kitchen cabinet calculator. Exact sizes and cut list: kitchen cabinet calculator.`:'';
+  $('#dnote').textContent=C.fits?`For ${C.nb} base cabinets (drawer over doors, sink base with a false front) and ${C.nw} wall ${pl2(C.nw)} on ${ccIsMm()?ccFeet(C.len):frIn(C.len/12)+' ft'} of straight run, frameless, 3/4 plywood boxes with 1/4 backs, plywood doors and drawer fronts. The sheet count comes from the same cutting layout as the kitchen cabinet calculator. Exact sizes and cut list: kitchen cabinet calculator.`:'';
   $('#planlink').href=`/kitchen-cabinet-calculator/`;
   return C;
 }
@@ -205,8 +209,15 @@ const pl2=n=>n===1?'cabinet':'cabinets';
 // open with the planner's kitchen when it links here
 const q=new URLSearchParams(location.search);
 [['ft','#ft'],['shape','#shape'],['fridge','#fridge'],['range','#range'],['sink','#sink'],['dw','#dw'],['uh','#uh'],['slide','#slide']].forEach(([k,s])=>{const v=q.get(k);if(v===null)return;const el=$(s);
-  if(el.tagName==='SELECT'){if([...el.options].some(o=>o.value===v)){el.value=v;if(k!=='shape')$('#opts').open=true}}else if(isFinite(parseFloat(v)))el.value=v});
+  if(el.tagName==='SELECT'){if([...el.options].some(o=>o.value===v)){el.value=v;if(k!=='shape')$('#opts').open=true}}else if(isFinite(parseFloat(v)))el.value=k==='ft'&&ccIsMm()?(parseFloat(v)*12*25.4/1000).toFixed(3):v});
 ['#ft','#shape','#fridge','#range','#sink','#dw','#uh','#slide'].forEach(s=>$(s).addEventListener('input',calc));
+ccMountUnits(()=>{
+  const mm=ccIsMm();
+  $('#ftlab').textContent=mm?'Meters of wall with cabinets':'Feet of wall with cabinets';
+  $('#fthint').textContent=mm?'Add up each wall that gets cabinets. Include the fridge, range and dishwasher spaces.':'Add up each wall that gets cabinets. Include the fridge, range and dishwasher spaces. A 10 × 10 ft L-shaped kitchen is 20 ft.';
+  $('#ft').value=mm?(st.ft*12*25.4/1000).toFixed(3):st.ft;
+  calc();
+});
 /*hook*/calc();
 }
 </script>
