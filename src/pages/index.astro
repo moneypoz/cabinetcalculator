@@ -292,7 +292,7 @@ function calc(){
     ...SG.map(g=>[g.b,`${pl(g.b,'sheet','sheets')} of ${ccInchCopy(g.buy)}, ${sz}`,sp(g.n,g.b)]),
     S.style==='ff'?[bF,`${pl(bF,'board','boards')} of 1×2 wood, 8 ft, for face frames`,sp(nF,bF)]:null,
     [hw.h,`${S.style==='ff'?'face frame':'full overlay'} hinges`,''],
-    ...slideBuy(hw),
+    ...slideBuy(hw).map(([v,l,s])=>[v,ccInchCopy(l),s]),
     [hw.pulls,pl(hw.pulls,'pull','pulls'),'One per door and drawer'],
     hw.pins?[hw.pins,'shelf pins',''] :null,
     [...ccBandBuy(band,S.extra),'For the plywood edges you can see']

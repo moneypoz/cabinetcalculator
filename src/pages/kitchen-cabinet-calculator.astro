@@ -208,7 +208,7 @@ function calc(){
   const pl=(n,a,b)=>n===1?a:b,sp=(n,b)=>b>n?`${n} needed + ${b-n} extra for mistakes`:(n?'Leftover covers mistakes':'');
   const buy=[...SG.map(g=>[g.b,`${pl(g.b,'sheet','sheets')} of ${ccInchCopy(g.buy)}, ${ccSheetLabel(S.SL,S.SW)}`,sp(g.n,g.b)]),
     S.style==='ff'?[bF,`${pl(bF,'board','boards')} of 1×2 wood, 8 ft, for face frames`,sp(nF,bF)]:null,[hw.h,`${S.style==='ff'?'face frame':'full overlay'} hinges`,''],
-    ...slideBuy(hw),[hw.pulls,pl(hw.pulls,'pull','pulls'),'One per door and drawer'],hw.pins?[hw.pins,'shelf pins','']:null,[...ccBandBuy(band,S.extra),'For the plywood edges you can see']].filter(x=>x&&x[0]);
+    ...slideBuy(hw).map(([v,l,s])=>[v,ccInchCopy(l),s]),[hw.pulls,pl(hw.pulls,'pull','pulls'),'One per door and drawer'],hw.pins?[hw.pins,'shelf pins','']:null,[...ccBandBuy(band,S.extra),'For the plywood edges you can see']].filter(x=>x&&x[0]);
   J.buy=buy;
   const li=(a,aff)=>a.map(([v,l,s])=>{const link=aff?buyAffiliate(l):'',foot=link?`<span class="buy-foot">${s?`<small>${esc(s)}</small>`:''}${link}</span>`:(s?`<small>${esc(s)}</small>`:'');return `<li><b>${v}</b><span>${esc(l)}${foot}</span></li>`}).join('');
   $('#buy').innerHTML=li(buy,1);
