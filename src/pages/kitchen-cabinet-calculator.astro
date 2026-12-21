@@ -206,13 +206,13 @@ function calc(){
   [...new Map(SG.flatMap(g=>g.r.over).map(p=>[p.id,p])).values()].forEach(p=>bad.push(`Part ${p.id} (${p.name.toLowerCase()}) is bigger than a 4×8 sheet.`));
   $('#warn').innerHTML=bad.length?`<div class="warn">${bad.map(esc).join('<br>')}</div>`:'';$('#warn').hidden=!bad.length;
   const pl=(n,a,b)=>n===1?a:b,sp=(n,b)=>b>n?`${n} needed + ${b-n} extra for mistakes`:(n?'Leftover covers mistakes':'');
-  const buy=[...SG.map(g=>[g.b,`${pl(g.b,'sheet','sheets')} of ${g.buy}, 4×8 ft`,sp(g.n,g.b)]),
+  const buy=[...SG.map(g=>[g.b,`${pl(g.b,'sheet','sheets')} of ${ccInchCopy(g.buy)}, ${ccSheetLabel(S.SL,S.SW)}`,sp(g.n,g.b)]),
     S.style==='ff'?[bF,`${pl(bF,'board','boards')} of 1×2 wood, 8 ft, for face frames`,sp(nF,bF)]:null,[hw.h,`${S.style==='ff'?'face frame':'full overlay'} hinges`,''],
-    ...slideBuy(hw),[hw.pulls,pl(hw.pulls,'pull','pulls'),'One per door and drawer'],hw.pins?[hw.pins,'shelf pins','']:null,[Math.ceil(band/12*(1+S.extra/100)),'ft of edge banding','For the plywood edges you can see']].filter(x=>x&&x[0]);
+    ...slideBuy(hw).map(([v,l,s])=>[v,ccInchCopy(l),s]),[hw.pulls,pl(hw.pulls,'pull','pulls'),'One per door and drawer'],hw.pins?[hw.pins,'shelf pins','']:null,[...ccBandBuy(band,S.extra),'For the plywood edges you can see']].filter(x=>x&&x[0]);
   J.buy=buy;
   const li=(a,aff)=>a.map(([v,l,s])=>{const link=aff?buyAffiliate(l):'',foot=link?`<span class="buy-foot">${s?`<small>${esc(s)}</small>`:''}${link}</span>`:(s?`<small>${esc(s)}</small>`:'');return `<li><b>${v}</b><span>${esc(l)}${foot}</span></li>`}).join('');
   $('#buy').innerHTML=li(buy,1);
-  $('#cabl').innerHTML=G.length?li(G.map(c=>[c.n,`${c.role}${c.dr===1&&!c.fake?' with drawer':c.dr>=2?`, ${c.dr} drawers`:''}, ${fr(c.w)} wide`,`No. ${c.no} on the drawing. ${fr(c.h)} high × ${c.d} deep`])):'<li><span>No cabinets yet.</span></li>';
+  $('#cabl').innerHTML=G.length?li(G.map(c=>[c.n,`${c.role}${c.dr===1&&!c.fake?' with drawer':c.dr>=2?`, ${c.dr} drawers`:''}, ${fr(c.w)} wide`,`No. ${c.no} on the drawing. ${fr(c.h)} high × ${fr(c.d)} deep${ccIsMm()?' mm':''}`])):'<li><span>No cabinets yet.</span></li>';
   $('#cl tbody').innerHTML=rows.map(r=>r.grp?`<tr class="grp"><td colspan="5">${esc(r.grp)}</td></tr>`:`<tr><td><span class="id">${r.id}</span></td><td>${esc(r.name)}</td><td class="n">${r.q}</td><td class="n">${fr(r.l)}</td><td class="n">${fr(r.w)}</td></tr>`).join('');
   const draw=(s,i,tot,mat,cls)=>{const used=s.items.reduce((u,it)=>u+it.l*it.w,0);
     const rects=s.items.map(it=>{const fs=Math.min(3.6,it.w*0.55,it.l*0.3),big=it.w>=7&&it.l>=16;

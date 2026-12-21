@@ -163,13 +163,13 @@ function cost(o){
   const items=suggest(k),j=job(k,items),D=PR.DIY,lines=[];
   const add=(q,name,p,note)=>{if(q>0)lines.push({q,name,p,t:[q*p[0],q*p[1]],note})};
   const pl=(n,a,b)=>n===1?a:b;
-  j.SG.forEach(g=>add(g.b,`${pl(g.b,'sheet','sheets')} of ${g.buy}, 4×8 ft`,D[g.key==='dbox'&&o.slide==='under'?'dbox58':g.key]));
+  j.SG.forEach(g=>add(g.b,`${pl(g.b,'sheet','sheets')} of ${ccInchCopy(g.buy)}, ${ccSheetLabel(96,48)}`,D[g.key==='dbox'&&o.slide==='under'?'dbox58':g.key]));
   add(j.hw.h,'soft-close hinges',D.hinge);
   const pairs=Object.values(j.hw.slides).reduce((a,b)=>a+b,0);
   add(pairs,`${pl(pairs,'pair','pairs')} of ${o.slide==='under'?'undermount':'side-mount'} drawer slides`,D[o.slide==='under'?'under':'side']);
   add(j.hw.pulls,pl(j.hw.pulls,'pull','pulls'),D.pull);
   const bft=Math.ceil(j.band/12*(1+j.S.extra/100)),rolls=Math.ceil(bft/D.bandRoll);
-  add(rolls,`${pl(rolls,'roll','rolls')} of edge banding, ${D.bandRoll} ft (you need ${bft} ft)`,D.band);
+  add(rolls,`${pl(rolls,'roll','rolls')} of edge banding, ${typeof ccIsMm==='function'&&ccIsMm()?((D.bandRoll*0.3048).toFixed(1)+' m'):(D.bandRoll+' ft')} (you need ${typeof ccIsMm==='function'&&ccIsMm()?((bft*0.3048).toFixed(1)+' m'):(bft+' ft')})`,D.band);
   add(j.cabs.length,'cabinets’ worth of screws, glue and shelf pins',D.misc,'estimate');
   add(j.cabs.length,'cabinets’ worth of primer and paint, or clear coat',D.finish,'estimate');
   const diy=lines.reduce((s,l)=>[s[0]+l.t[0],s[1]+l.t[1]],[0,0]);
@@ -178,26 +178,34 @@ function cost(o){
 }
 
 let st={};
-function read(){const n=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?Math.min(v,200):d};
-  const raw=n('#ft',20),ft=ccIsMm()?Math.min(raw*1000/25.4/12,200):raw;
-  st={ft,shape:+$('#shape').value,fridge:+$('#fridge').value,range:+$('#range').value,sink:+$('#sink').value,dw:+$('#dw').value,uh:+$('#uh').value,slide:$('#slide').value}}
+let ftIn=20;
+const FT_M=0.3048;
+const perM=v=>v/FT_M;
+const lenLab=ft=>ccIsMm()?((ft*FT_M).toFixed(3).replace(/0+$/,'').replace(/\.$/,'')+' m'):(ft+' ft');
+const perLab=()=>ccIsMm()?'a m':'a ft';
+function writeFt(){$('#ft').value=ccIsMm()?+(ftIn*FT_M).toFixed(3):ftIn}
+function read(){const n=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:d};
+  const raw=n('#ft',ccIsMm()?ftIn*FT_M:ftIn);
+  ftIn=ccIsMm()?Math.min(raw/FT_M,200):Math.min(raw,200);
+  st={ft:ftIn,shape:+$('#shape').value,fridge:+$('#fridge').value,range:+$('#range').value,sink:+$('#sink').value,dw:+$('#dw').value,uh:+$('#uh').value,slide:$('#slide').value}}
 function calc(){
   read();const C=cost(st),bad=[];
-  if(!C.fits)bad.push(`Your appliances need more wall than ${st.ft} ft${st.shape?' less the corners':''}. Add more feet, or set an appliance to None under Options. The build-it-yourself cost is left out until it fits.`);
+  if(!C.fits)bad.push(`Your appliances need more wall than ${lenLab(st.ft)}${st.shape?' less the corners':''}. Add more length, or set an appliance to None under Options. The build-it-yourself cost is left out until it fits.`);
   $('#warn').innerHTML=bad.length?`<div class="warn">${bad.map(esc).join('<br>')}</div>`:'';$('#warn').hidden=!bad.length;
   const stock=C.tiers.find(t=>t.k==='stock');
   $('#s-diy').textContent=C.fits?rng(C.diy):'–';
   $('#s-diy2').textContent=C.fits?`Plywood, hardware and paint for ${C.nb} base and ${C.nw} wall ${pl2(C.nw)}. Tools not included.`:'';
   $('#s-stock').textContent=rng(stock.instT);
-  $('#s-stock2').textContent=`${st.ft} linear ft at ${usd(stock.inst[0])} to ${usd(stock.inst[1])} a foot.`;
+  $('#s-stock2').textContent=`${lenLab(st.ft).replace(' ft',' linear ft').replace(' m',' linear m')} at ${usd(ccIsMm()?perM(stock.inst[0]):stock.inst[0])} to ${usd(ccIsMm()?perM(stock.inst[1]):stock.inst[1])} ${perLab()}.`;
   // table: every option on the same scale, bar = installed range
   const rows=[{k:'diy',name:'Build them yourself',note:'Plywood, hardware and paint. Your labor.',cabT:C.fits?C.diy:null,instT:C.fits?C.diy:null,own:1},...C.tiers];
   const max=Math.max(...rows.filter(r=>r.instT).map(r=>r.instT[1]));
-  $('#ct tbody').innerHTML=rows.map(r=>{const per=r.own?'':`<small>${usd(r.cab[0])} to ${usd(r.cab[1])} a ft</small>`,
-    iper=r.own?'<small>you install</small>':`<small>${r.inst.map(usd).join(' to ')} a ft</small>`,
+  const showPer=v=>usd(ccIsMm()?perM(v):v);
+  $('#ct tbody').innerHTML=rows.map(r=>{const per=r.own?'':`<small>${showPer(r.cab[0])} to ${showPer(r.cab[1])} ${perLab()}</small>`,
+    iper=r.own?'<small>you install</small>':`<small>${r.inst.map(showPer).join(' to ')} ${perLab()}</small>`,
     bar=r.instT?`<div class="bar" aria-hidden="true"><i style="left:${(r.instT[0]/max*100).toFixed(1)}%;width:${Math.max(1,(r.instT[1]-r.instT[0])/max*100).toFixed(1)}%"></i></div>`:'';
     return `<tr${r.own?' class="me"':''} data-k="${r.k}"><td>${esc(r.name)}<small>${esc(r.note)}</small></td><td class="n" data-l="Cabinets only"><b>${r.cabT?rng(r.cabT):'–'}</b>${per}</td><td class="n" data-l="Installed"><b>${r.instT?rng(r.instT):'–'}</b>${iper}${bar}</td></tr>`}).join('');
-  $('#lfnote').textContent=`Based on ${st.ft} linear ft. Ranges are wide because quality, brand and region vary. Countertops and appliances are extra. ${PR.EXTRAS}`;
+  $('#lfnote').textContent=`Based on ${lenLab(st.ft).replace(' ft',' linear ft').replace(' m',' linear m')}. Ranges are wide because quality, brand and region vary. Countertops and appliances are extra. ${PR.EXTRAS}`;
   // shopping list
   $('#dl tbody').innerHTML=C.fits?C.lines.map(l=>`<tr><td class="n">${l.q}</td><td>${esc(l.name)}${l.note?` <span class="small">(${l.note})</span>`:''}</td><td class="n">${each(l.p)}</td><td class="n">${l.t[0]===l.t[1]?usd(l.t[0]):usd(l.t[0])+' to '+usd(l.t[1])}</td></tr>`).join(''):'';
   $('#dl tfoot').innerHTML=C.fits?`<tr><th colspan="3">Total</th><th class="n">${usd(C.diy[0])} to ${usd(C.diy[1])}</th></tr>`:'';
@@ -209,13 +217,14 @@ const pl2=n=>n===1?'cabinet':'cabinets';
 // open with the planner's kitchen when it links here
 const q=new URLSearchParams(location.search);
 [['ft','#ft'],['shape','#shape'],['fridge','#fridge'],['range','#range'],['sink','#sink'],['dw','#dw'],['uh','#uh'],['slide','#slide']].forEach(([k,s])=>{const v=q.get(k);if(v===null)return;const el=$(s);
-  if(el.tagName==='SELECT'){if([...el.options].some(o=>o.value===v)){el.value=v;if(k!=='shape')$('#opts').open=true}}else if(isFinite(parseFloat(v)))el.value=k==='ft'&&ccIsMm()?(parseFloat(v)*12*25.4/1000).toFixed(3):v});
+  if(el.tagName==='SELECT'){if([...el.options].some(o=>o.value===v)){el.value=v;if(k!=='shape')$('#opts').open=true}}else if(isFinite(parseFloat(v))){if(k==='ft')ftIn=Math.min(parseFloat(v),200);el.value=v}});
 ['#ft','#shape','#fridge','#range','#sink','#dw','#uh','#slide'].forEach(s=>$(s).addEventListener('input',calc));
 ccMountUnits(()=>{
   const mm=ccIsMm();
   $('#ftlab').textContent=mm?'Meters of wall with cabinets':'Feet of wall with cabinets';
-  $('#fthint').textContent=mm?'Add up each wall that gets cabinets. Include the fridge, range and dishwasher spaces.':'Add up each wall that gets cabinets. Include the fridge, range and dishwasher spaces. A 10 × 10 ft L-shaped kitchen is 20 ft.';
-  $('#ft').value=mm?(st.ft*12*25.4/1000).toFixed(3):st.ft;
+  $('#fthint').textContent=mm?'Add up each wall that gets cabinets. Include the fridge, range and dishwasher spaces. A 10 × 10 ft L-shaped kitchen is about 6.1 m.':'Add up each wall that gets cabinets. Include the fridge, range and dishwasher spaces. A 10 × 10 ft L-shaped kitchen is 20 ft.';
+  writeFt();
+  document.querySelectorAll('#fridge option,#range option,#sink option,#dw option,#uh option').forEach(o=>{const v=+o.value;if(!v)return;o.textContent=mm?ccFmtMm(v)+' mm':v+(o.parentElement.id==='uh'?' in tall':' in')});
   calc();
 });
 /*hook*/calc();

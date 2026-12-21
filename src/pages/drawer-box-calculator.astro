@@ -11,9 +11,9 @@ import core from '../lib/drawer-core.js?raw';
 const buyScript = `const AMZ_TAG=${JSON.stringify(AMAZON_TAG)};\n${buyLinks}`;
 const url = 'https://cabinetcalculator.com/drawer-box-calculator/';
 const faq = [
-  ['How wide should a drawer box be?', 'Side-mount slides need 1/2 in on each side, so the box is 1 in narrower than the opening. Undermount slides on this page use 3/8 in total clearance. Measure the opening between the cabinet sides, not the outside of the box.'],
+  ['How wide should a drawer box be?', 'Side-mount slides need 1/2 in on each side, so the box is 1 in narrower than the opening. Blum undermount slides use the inside width: opening minus 42 mm (1-21/32 in). The outside width is that inside width plus both sides. Measure the opening between the cabinet sides, not the outside of the box.'],
   ['How long should the box be?', 'As long as the slide. The calculator picks the longest standard slide that fits the cabinet depth with a little room at the back.'],
-  ['What plywood should I use?', '1/2 in Baltic birch is the usual side-mount box. Undermount slides work best with 5/8 in sides. A 1/4 in bottom sits in a groove. You can pick a 1/2 in bottom instead.'],
+  ['What plywood should I use?', '1/2 in plywood (15/32 actual, about 13 mm) is the usual side-mount box. Blum Tandem fits 1/2 to 5/8 in (12–16 mm) sides. This page figures 5/8 in as 19/32 actual, the same as the cabinet calculator. 3/4 in sides need the bottom edges rabbeted for standard undermount slides. A 1/4 in bottom sits in a groove. You can pick a 1/2 in bottom instead.'],
   ['How is the box joined?', 'Simple mode is a butt-joint box, glued and screwed with pocket screws. The sides run the full depth. The front and back fit between them. Advanced can switch to 1/4 in rabbets in the sides.'],
 ];
 const schema = [
@@ -58,12 +58,14 @@ const schema = [
   <p class="hint" id="slidehint">Side-mount slides take 1/2 in each side, 1 in total. The box is 1 in narrower than the opening.</p>
   <div class="g2" style="margin-top:10px">
     <div><label for="th">Material thickness</label><select id="th">
-      <option value="half" selected>1/2 in Baltic birch</option>
-      <option value="five8">5/8 in plywood</option></select></div>
+      <option value="half" selected>1/2 in (15/32 actual)</option>
+      <option value="five8">5/8 in (19/32 actual)</option>
+      <option value="three4">3/4 in (23/32 actual)</option></select></div>
     <div><label for="bot">Bottom panel</label><select id="bot">
       <option value="quarter" selected>1/4 in groove</option>
       <option value="half">1/2 in bottom</option></select></div>
   </div>
+  <p class="hint" id="underhint" hidden>Blum undermount: recess the bottom 1/2 in, notch the back at least 1-3/8 in, and drill the hook holes. Locking devices are sold separately. Face-frame cabinets need rear mounting brackets.</p>
   <div class="adv" id="adv" hidden>
     <h3>Joinery</h3>
     <div class="seg" role="group" aria-label="Joinery">
@@ -71,6 +73,7 @@ const schema = [
       <button type="button" id="j-r" aria-pressed="false">Rabbet</button>
     </div>
     <p class="hint" id="jhint">Sides run full depth. Front and back fit between the sides. Pocket screws or wood screws, glued.</p>
+    <p class="hint" id="advnote">Side-mount slides take 1/2 in per side, 1 in total. 1-1/16 in gives a touch of breathing room. Face-frame cabinets need slide spacers for side-mount, or rear brackets for undermount. 1/2 in plywood is 15/32 actual; 5/8 in is 19/32 actual, matching the cabinet calculator.</p>
   </div>
 </aside>
 
@@ -101,15 +104,17 @@ const schema = [
 <div>
   <h2>How the sizes are worked out</h2>
   <ul class="f">
-    <li>Side-mount: box width = opening − 1 in. Box height = opening height − 1 in, rounded down to 1/4 in.</li>
-    <li>Undermount: box width = opening − 3/8 in. Box height = opening − 13/16 in, rounded down to 1/4 in. Use 5/8 in sides.</li>
+    <li>Side-mount: box width = opening − 1 in. Box height = opening height − 1 in, rounded down to 1/4 in. Standard ball-bearing slides take 1/2 in per side; 1-1/16 in total gives a little breathing room.</li>
+    <li>Undermount (Blum Tandem): inside width = opening − 42 mm (1-21/32 in). Outside width = inside width + 2 × side thickness. Box height = opening − 13/16 in, rounded down to 1/4 in. Sides are 1/2 to 5/8 in (12–16 mm). Minimum inside width is 6-11/16 in (170 mm).</li>
+    <li>Thickness matches the cabinet calculator: 1/2 in plywood is 15/32 actual, 5/8 in is 19/32 actual. A 21 in opening with 5/8 in sides makes a 20-17/32 in box. With 16 mm sides the Blum figure is 20-19/32 in.</li>
     <li>Box depth = slide length: the longest standard slide that fits the cabinet depth, with 1/2 in to spare on side-mount slides.</li>
-    <li>Simple joinery: butt joints. Sides are full depth. Front and back = box width − 2 × thickness. The bottom sits in a 1/4 in deep groove.</li>
+    <li>Simple joinery: butt joints. Sides are full depth. Front and back = box width − 2 × thickness. The bottom sits in a groove as wide as the bottom, 1/4 in deep, with 1/16 in play.</li>
   </ul>
 </div>
 <div>
   <h2>Bottom and back</h2>
-  <p>The 1/4 in bottom slides in from the back, so the back is shorter and sits on top of the bottom. Groove the sides and the front 1/4 in deep, 1/2 in up from the bottom edge. Cut one side first and check the groove with the plywood you bought.</p>
+  <p>The bottom slides in from the back, so the back is shorter by the 1/2 in recess plus the bottom thickness and sits on top of the bottom. Groove the sides and the front 1/4 in deep, 1/2 in up from the bottom edge. A 1/4 in bottom uses a 1/4 × 1/4 groove. A 1/2 in bottom uses a 1/2 × 1/4 groove. Cut one side first and check the groove with the plywood you bought.</p>
+  <p>Undermount boxes also need a rear notch of at least 1-3/8 in (35 mm) and hook holes in the back. Locking devices clip the box to the slides and are sold separately. Face-frame cabinets need rear mounting brackets for undermount slides, or slide spacers for side-mount slides.</p>
 </div>
 </div></section>
 
@@ -134,7 +139,8 @@ try{if(localStorage.getItem('cc-drawer-mode')==='a')mode='a'}catch(e){}
 function setMode(m){
   mode=m;$('#m-s').setAttribute('aria-pressed',m==='s');$('#m-a').setAttribute('aria-pressed',m==='a');
   $('#adv').hidden=m!=='a';
-  $('#mtxt').textContent=m==='s'?'Side-mount slides, 1/2 in plywood.':'Joinery, thickness and the bottom panel.';
+  $('#mtxt').textContent=m==='s'?($('#slide').value==='under'?'Undermount slides, 1/2 to 5/8 in sides.':'Side-mount slides, 1/2 in plywood.'):'Joinery, thickness and the bottom panel.';
+  const uh=$('#underhint'); if(uh) uh.hidden=m==='s'||$('#slide').value!=='under';
   try{localStorage.setItem('cc-drawer-mode',m)}catch(e){}
   calc();
 }
@@ -146,25 +152,43 @@ function setJoin(j){
 function paintInputs(){
   ['ow','oh','dp'].forEach(id=>{const el=$('#'+id);el.step=ccStep(0.0625);});
 }
+function grooveText(r){
+  const w=ccDimU(r.groove), d=ccDimU(r.grooveD), up=ccDimU(r.grooveUp);
+  return w+' × '+d+' groove '+up+' up from the bottom edge';
+}
+function partNote(p,r){
+  if(p.id==='A') return 'full box depth; '+grooveText(r);
+  if(p.id==='B') return (r.joinery==='rabbet'?'fits '+ccDimU(0.25)+' rabbets in the sides; same groove':'fits between the sides; same groove');
+  if(p.id==='C') return 'sits on top of the bottom so the bottom can slide in'+(r.slide==='under'?'; notch the rear at least '+ccDimU(1.375)+' and drill the hook holes':'');
+  if(p.id==='D') return (r.bottomKey==='half'?ccDimU(0.5):ccDimU(0.25))+' plywood, '+ccDimU(r.groovePlay)+' play in the groove, slides in from the back';
+  return p.note;
+}
 function calc(){
   paintInputs();
   const o={openingW:ccReadIn($('#ow'),21),openingH:ccReadIn($('#oh'),6),depth:ccReadIn($('#dp'),22),slide:$('#slide').value,thick:$('#th').value,bottom:$('#bot').value,joinery:mode==='a'?joinery:'butt'};
-  if($('#slide').value==='under'&&mode==='s'){o.thick='five8';$('#th').value='five8'}
-  $('#slidehint').textContent=o.slide==='under'?'Undermount slides take 3/8 in total. Blum-style boxes use 5/8 in sides.':'Side-mount slides take 1/2 in each side, 1 in total. The box is 1 in narrower than the opening.';
+  const uh=$('#underhint'); if(uh) uh.hidden=mode==='s'||o.slide!=='under';
+  $('#slidehint').textContent=o.slide==='under'
+    ?'Undermount: inside width = opening − 42 mm (1-21/32 in). Blum Tandem fits 1/2 to 5/8 in (12–16 mm) sides. The box outside width adds both sides.'
+    :'Side-mount slides take '+ccDimU(0.5)+' each side, '+ccDimU(1)+' total. '+ccDimU(1.0625)+' gives a touch of breathing room. The box is '+ccDimU(1)+' narrower than the opening.';
   const r=drawerBox(o);
-  const bad=[...r.errors];
-  $('#warn').innerHTML=bad.length?`<div class="warn">${bad.map(esc).join('<br>')}</div>`:'';
+  const bad=[...r.errors,...(r.warnings||[])];
+  $('#warn').innerHTML=bad.length?`<div class="warn">${bad.map(t=>esc(ccInchCopy(t))).join('<br>')}</div>`:'';
   $('#warn').hidden=!bad.length;
-  if(bad.length&&!r.parts.length){$('#big').textContent='–';$('#buy').innerHTML='';$('#cl tbody').innerHTML='';last='';return}
+  if(r.errors.length){$('#big').textContent='–';$('#alt').textContent='';$('#join').textContent='';$('#buy').innerHTML='';$('#sum').textContent='';$('#cl tbody').innerHTML='';last='';return}
+  const actLab=ccIsMm()?ccFmtMm(r.T)+' mm':(r.thickKey==='five8'?'19/32 in':r.thickKey==='three4'?'23/32 in':'15/32 in');
+  const nomLab=ccIsMm()?ccFmtMm(r.nomT)+' mm':(r.thickKey==='five8'?'5/8 in':r.thickKey==='three4'?'3/4 in':'1/2 in');
   $('#big').textContent=ccDim(r.boxW)+' × '+ccDim(r.boxD)+' × '+ccDim(r.boxH)+' '+ccUnitName();
-  $('#alt').textContent='Width × depth × height. Slide length '+ccDimU(r.slideLen)+'.';
-  $('#join').textContent=r.joinery==='rabbet'?'Joinery: 1/4 in rabbets in the sides. Front and back sit in the rabbets. Bottom in a 1/4 in deep groove.':'Joinery: simple butt / pocket-screw box. Sides run full depth. Front and back fit between the sides. 1/4 in deep dado groove for the bottom.';
-  $('#cl tbody').innerHTML=r.parts.map(p=>`<tr><td><span class="id">${p.id}</span></td><td>${esc(p.name)} <small>${esc(p.note)}</small></td><td class="n">${p.q}</td><td class="n">${ccDim(p.l)}</td><td class="n">${ccDim(p.w)}</td></tr>`).join('');
+  $('#alt').textContent='Width × depth × height. Slide length '+ccDimU(r.slideLen)+'. Inside width '+ccDimU(r.insideW)+'. Sides '+actLab+' actual ('+nomLab+' nominal).';
+  $('#join').textContent=r.joinery==='rabbet'
+    ?'Joinery: '+ccDimU(0.25)+' rabbets in the sides. Front and back sit in the rabbets. Bottom in a '+ccDimU(r.grooveD)+' deep groove.'
+    :'Joinery: simple butt / pocket-screw box. Sides run full depth. Front and back fit between the sides. '+grooveText(r)+'.';
+  $('#cl tbody').innerHTML=r.parts.map(p=>`<tr><td><span class="id">${p.id}</span></td><td>${esc(p.name)} <small>${esc(partNote(p,r))}</small></td><td class="n">${p.q}</td><td class="n">${ccDim(p.l)}</td><td class="n">${ccDim(p.w)}</td></tr>`).join('');
   $('#clnote').textContent=(ccIsMm()?'Millimetres, to 0.1 mm.':'Inches, to the nearest 1/16.')+' Cut one part first and check it.';
-  const ply=r.thickKey==='five8'?'5/8 plywood for the drawer box':'1/2 Baltic birch plywood for the drawer box';
+  const ply=r.thickKey==='three4'?'3/4 plywood for the drawer box':r.thickKey==='five8'?'5/8 plywood for the drawer box':'1/2 plywood for the drawer box';
   const bot=r.bottomKey==='half'?'1/2 plywood for the drawer bottom':'1/4 plywood for the drawer bottom';
   const slides=r.slide==='under'?`${ccDimU(r.slideLen)} undermount drawer slides`:`${ccDimU(r.slideLen)} side-mount drawer slides`;
   const items=[[1,slides,'One pair'],[1,ply,''],[1,bot,''],[1,'pocket hole screws','Or wood screws, glued']];
+  if(r.slide==='under') items.push([1,'undermount locking devices','Sold separately, one pair']);
   $('#sum').textContent=`One drawer box, ${ccDimU(r.boxW)} wide.`;
   $('#buy').innerHTML=items.map(([v,l,s])=>{const link=buyAffiliate(l),foot=link?`<span class="buy-foot">${s?`<small>${esc(s)}</small>`:''}${link}</span>`:(s?`<small>${esc(s)}</small>`:'');return `<li><b>${v}</b><span>${esc(l)}${foot}</span></li>`}).join('');
   last=['DRAWER BOX (cabinetcalculator.com/drawer-box-calculator/)',`Box ${ccDim(r.boxW)} x ${ccDim(r.boxD)} x ${ccDim(r.boxH)} ${ccUnitName()}`,...r.parts.map(p=>`${p.id}  ${p.name}  x${p.q}  ${ccDim(p.l)} x ${ccDim(p.w)}`)].join('\n');
@@ -172,7 +196,7 @@ function calc(){
 function showFromState(){
   // keep stored inch defaults when the unit flips: rewrite fields from the current inch values
 }
-$('#slide').addEventListener('change',()=>{if($('#slide').value==='under')$('#th').value='five8';else if(mode==='s')$('#th').value='half';calc()});
+$('#slide').addEventListener('change',()=>{if($('#slide').value==='under'&&$('#th').value==='half'&&mode==='s')$('#th').value='five8';else if($('#slide').value==='side'&&mode==='s')$('#th').value='half';$('#mtxt').textContent=mode==='s'?($('#slide').value==='under'?'Undermount slides, 1/2 to 5/8 in sides.':'Side-mount slides, 1/2 in plywood.'):'Joinery, thickness and the bottom panel.';calc()});
 ['#ow','#oh','#dp','#th','#bot'].forEach(s=>$(s).addEventListener('input',calc));
 $('#m-s').addEventListener('click',()=>setMode('s'));
 $('#m-a').addEventListener('click',()=>setMode('a'));

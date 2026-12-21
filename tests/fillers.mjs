@@ -1,4 +1,4 @@
-// Filler strip math: one-side vs two-side split, narrow/wide warnings, fractions, metric.
+// Filler strip math: one-side vs two-side split, wall vs corner warnings, tall stock, fractions, metric.
 import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
@@ -25,7 +25,20 @@ if (both.fillers.length !== 2 || !near(both.fillers[0], 1.5) || !near(both.fille
 
 const corner = fillerPlan({ wall: 40, cabinets: 36, place: 'corner' });
 if (corner.fillers.length !== 1 || !near(corner.fillers[0], 4)) bad('corner', corner);
-if (!corner.warnings.some(w => /over 3/.test(w))) bad('wide warning', corner.warnings);
+if (corner.warnings.some(w => /over 3/.test(w))) bad('4 in corner must not get wall over-3 warning', corner.warnings);
+
+const corner35 = fillerPlan({ wall: 39.5, cabinets: 36, place: 'corner' });
+if (corner35.warnings.some(w => /over 3/.test(w))) bad('3-1/2 in corner must not get wall over-3 warning', corner35.warnings);
+
+const cornerNarrow = fillerPlan({ wall: 37.5, cabinets: 36, place: 'corner' });
+if (!near(cornerNarrow.fillers[0], 1.5)) bad('1-1/2 corner size', cornerNarrow);
+if (!cornerNarrow.warnings.some(w => /drawer|pull|3 to 3-1\/2|handle/.test(w))) bad('1-1/2 corner should warn about drawers/hardware', cornerNarrow.warnings);
+
+const cornerWide = fillerPlan({ wall: 43, cabinets: 36, place: 'corner' });
+if (!cornerWide.warnings.some(w => /over 6/.test(w))) bad('7 in corner should warn', cornerWide.warnings);
+
+const wallWide = fillerPlan({ wall: 40, cabinets: 36, place: 'one' });
+if (!wallWide.warnings.some(w => /over 3/.test(w))) bad('4 in wall should still warn over 3', wallWide.warnings);
 
 const narrow = fillerPlan({ wall: 36.5, cabinets: 36, place: 'one' });
 if (!near(narrow.fillers[0], 0.5)) bad('narrow size', narrow);
@@ -50,6 +63,18 @@ if (stock.stockLen !== 36 || stock.stockW !== 3) bad('stock', stock);
 
 const tall = fillerPlan({ wall: 96, cabinets: 93, place: 'one', height: 42 });
 if (tall.stockLen !== 42) bad('42 stock', tall);
+
+const pantry = fillerPlan({ wall: 96, cabinets: 93, place: 'one', height: 90 });
+if (pantry.stockLen !== 96) bad('90 in tall needs 96 stock, not 42', pantry);
+if (pantry.stockLen === 42) bad('90 in fell back to 42', pantry);
+
+const over96 = fillerPlan({ wall: 96, cabinets: 93, place: 'one', height: 108 });
+if (!over96.splice) bad('over 96 should splice', over96);
+if (!/custom|spliced/.test(over96.spliceNote || '')) bad('over 96 note', over96.spliceNote);
+
+const twoShort = fillerPlan({ wall: 96, cabinets: 90, place: 'both', height: 36 });
+if (twoShort.fillers.length !== 2) bad('two fillers', twoShort);
+if (twoShort.stockQty !== 1 || twoShort.stockLen < 72) bad('two 36 in fillers should share one long strip', twoShort);
 
 const swing = fillerPlan({ wall: 37, cabinets: 36, place: 'one', checkSwing: true });
 if (!swing.warnings.some(w => /swing/.test(w))) bad('swing', swing.warnings);

@@ -224,7 +224,7 @@ function read(){
   if(mode==='s')return{...DEFS};
   const[SL,SW]=$('#sheet').value.split('x').map(Number);
   const num=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>=0?v:d};
-  const tv=$('#t').value,tc=parseFloat($('#tc').value);$('#tc').hidden=tv!=='custom';
+  const tv=$('#t').value,tc=ccReadIn($('#tc'),0.71875);$('#tc').hidden=tv!=='custom';
   const toeRaw=ccReadIn($('#toe'),4);
   return{t:tv==='custom'?(tc>=0.25&&tc<=1.5?tc:0.71875):+tv,mdf:tv==='0.75',bt:+$('#bt').value,SL,SW,k:+$('#kerf').value,toe:toeRaw>=0?toeRaw:4,extra:num('#extra',10),doors:$('#doors').checked,grain:$('#grain').checked,style,slide:$('#slide').value};
 }
@@ -269,7 +269,7 @@ function calc(){
     r.P.forEach((p,k)=>{
       if(p.l<=0||p.w<=0){bad.push(`Cabinet ${i+1}: the ${p.name.toLowerCase()} comes out too small. Check the sizes.`);return}
       const L=lab(id++),tq=p.q*q;ids[p.name]=L;lets[k]=L;
-      rows.push({id:L,name:p.name+((x=>x?' ('+x+')':'')([(p.m==='back'?fru(S.bt):p.m==='ff'?'1×2':p.m==='dbox'?fru(r.D.dt>0.5?0.625:0.5):p.m==='dbot'?fru(0.25):''),p.note].filter(Boolean).join('; '))),q:tq,l:p.l,w:p.w});
+      rows.push({id:L,name:p.name+((x=>x?' ('+x+')':'')([(p.m==='back'?fru(S.bt):p.m==='ff'?'1×2':p.m==='dbox'?fru(r.D.dt>0.5?0.625:0.5):p.m==='dbot'?fru(0.25):''),ccInchCopy(p.note)].filter(Boolean).join('; '))),q:tq,l:p.l,w:p.w});
       band+=p.band*tq;
       for(let j=0;j<tq;j++){if(p.m==='ff')ff.push(p.l);else pcs.push({...p,id:L})}
     });
@@ -289,13 +289,13 @@ function calc(){
   const sp=(n,b)=>b>n?`${n} needed + ${b-n} extra for mistakes`:(n?'Leftover covers mistakes':'');
   const pl=(n,a,b)=>n===1?a:b;
   const items=[
-    ...SG.map(g=>[g.b,`${pl(g.b,'sheet','sheets')} of ${g.buy}, ${sz}`,sp(g.n,g.b)]),
+    ...SG.map(g=>[g.b,`${pl(g.b,'sheet','sheets')} of ${ccInchCopy(g.buy)}, ${sz}`,sp(g.n,g.b)]),
     S.style==='ff'?[bF,`${pl(bF,'board','boards')} of 1×2 wood, 8 ft, for face frames`,sp(nF,bF)]:null,
     [hw.h,`${S.style==='ff'?'face frame':'full overlay'} hinges`,''],
-    ...slideBuy(hw),
+    ...slideBuy(hw).map(([v,l,s])=>[v,ccInchCopy(l),s]),
     [hw.pulls,pl(hw.pulls,'pull','pulls'),'One per door and drawer'],
     hw.pins?[hw.pins,'shelf pins',''] :null,
-    [Math.ceil(band/12*(1+S.extra/100)),'ft of edge banding','For the plywood edges you can see']
+    [...ccBandBuy(band,S.extra),'For the plywood edges you can see']
   ].filter(x=>x&&x[0]);
   lastBuy=items;
   const nCab=cabs.reduce((t,c)=>t+Math.max(1,Math.round(c.q||1)),0),nPart=rows.filter(r=>!r.grp).reduce((t,r)=>t+r.q,0);
@@ -510,6 +510,7 @@ $('#cabs').addEventListener('input',e=>{const el=e.target,i=+el.dataset.i,k=el.d
 $('#cabs').addEventListener('click',e=>{const d=e.target.dataset.del;if(d===undefined||cabs.length<2)return;cabs.splice(+d,1);drawCabs();calc()});
 $('#addc').addEventListener('click',()=>{$('#ex').hidden=true;cabs.push({type:'base',...DEF.base,q:1});act=cabs.length-1;drawCabs();calc();$('#ty'+(cabs.length-1)).focus()});
 ['#t','#tc','#bt','#sheet','#kerf','#toe','#extra','#doors','#grain','#slide'].forEach(s=>$(s).addEventListener('input',calc));
+$('#tc').addEventListener('input',()=>{$('#tc').dataset.inch=String(ccReadIn($('#tc'),0.719))});
 $('#m-s').addEventListener('click',()=>setMode('s'));$('#m-a').addEventListener('click',()=>setMode('a'));
 $('#st-fl').addEventListener('click',()=>setStyle('fl'));$('#st-ff').addEventListener('click',()=>setStyle('ff'));
 const asText=()=>['CABINET CUT LIST (cabinetcalculator.com)','','WHAT TO BUY',...lastBuy.map(([v,l,s])=>`${v}  ${l}${s?' ('+s+')':''}`),'','CUT LIST (inches: qty, length x width; length runs with the grain)',...last.map(r=>r.grp?'\n'+r.grp:`${r.id}  ${r.name}  x${r.q}  ${fr(r.l)} x ${fr(r.w)}`)].join('\n').replace(/\n{3,}/g,'\n\n');
@@ -527,11 +528,28 @@ addEventListener('beforeprint',()=>{openDet();$('#bld').open=true;if(!gall){gall
 if(location.hash==='#diagrams')openDet();
 let toeIn=4;
 $('#toe').addEventListener('input',()=>{toeIn=ccReadIn($('#toe'),toeIn)});
-ccMountUnits(()=>{
+function paintHomeUnits(){
   $('#toe').value=ccShowIn(toeIn);
   $('#toe').step=ccStep(0.25);
   document.querySelectorAll('[data-sheet]').forEach(o=>{const [SL,SW]=o.dataset.sheet.split('x').map(Number);o.textContent=ccSheetLabel(SL,SW)});
+  const thickLab={
+    '0.71875':['3/4 plywood (23/32 actual)','18.3 mm plywood (23/32 actual)'],
+    '0.6875':['3/4 plywood (11/16 actual)','17.5 mm plywood (11/16 actual)'],
+    '0.75':['3/4 MDF or melamine','19 mm MDF or melamine'],
+    '0.708661':['18 mm Baltic birch','18 mm Baltic birch'],
+    '0.59375':['5/8 plywood (19/32 actual)','15.1 mm plywood (19/32 actual)'],
+    '0.46875':['1/2 plywood (15/32 actual)','11.9 mm plywood (15/32 actual)'],
+    custom:['I measured mine','I measured mine']
+  };
+  [...$('#t').options].forEach(o=>{const lab=thickLab[o.value];if(lab)o.textContent=ccIsMm()?lab[1]:lab[0]});
+  const backLab={'0.21875':['1/4 in (7/32 actual)','5.6 mm (7/32 actual)'],'0.46875':['1/2 in (15/32 actual)','11.9 mm (15/32 actual)']};
+  [...$('#bt').options].forEach(o=>{const lab=backLab[o.value];if(lab)o.textContent=ccIsMm()?lab[1]:lab[0]});
+  [...$('#kerf').options].forEach(o=>{const v=+o.value;o.textContent=ccIsMm()?ccFmtMm(v)+' mm':ccFrIn(v)+' in'});
+  const tc=$('#tc');if(tc){tc.step=ccIsMm()?0.1:0.001;tc.setAttribute('aria-label',ccIsMm()?'Measured thickness in millimetres':'Measured thickness in inches');if(!tc.dataset.inch)tc.dataset.inch='0.719';tc.value=ccShowIn(parseFloat(tc.dataset.inch)||0.719)}
   const note=$('#clnote');if(note)note.textContent=(ccIsMm()?'Millimetres, to 0.1 mm.':'Inches, to the nearest 1/16.')+' Length runs with the wood grain. Cut one part first and check it.';
+}
+ccMountUnits(()=>{
+  paintHomeUnits();
   drawCabs();calc();
 });
 setMode(mode);

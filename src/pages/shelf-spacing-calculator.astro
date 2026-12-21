@@ -170,19 +170,19 @@ function calc(){
     system32:mode==='a'&&$('#sys').checked
   };
   const bad=[];
-  if(!(o.H>=4&&o.H<=120))bad.push('Interior height must be from 4 to 120 in.');
+  if(!(o.H>=4&&o.H<=120))bad.push('Interior height must be from '+ccDimU(4)+' to '+ccDimU(120)+'.');
   if(!(o.n>=0&&o.n<=20))bad.push('Number of shelves must be from 0 to 20.');
-  if(!(o.span>=4&&o.span<=120))bad.push('Shelf length must be from 4 to 120 in.');
-  if(!(o.depth>=2&&o.depth<=36))bad.push('Shelf depth must be from 2 to 36 in.');
+  if(!(o.span>=4&&o.span<=120))bad.push('Shelf length must be from '+ccDimU(4)+' to '+ccDimU(120)+'.');
+  if(!(o.depth>=2&&o.depth<=36))bad.push('Shelf depth must be from '+ccDimU(2)+' to '+ccDimU(36)+'.');
   const r=bad.length?null:planShelves(o);
   if(r&&r.error)bad.push(r.error);
   const problems=[...bad];
   let sagNote='';
   if(r&&!r.error){
-    if(r.messages.includes('sag'))problems.push(`The middle of this shelf sags about ${ccIsMm()?ccFmtMm(r.sag.delta)+' mm':inch3(r.sag.delta)+' in'}. The limit for a ${fru(o.span)} span is ${ccIsMm()?ccFmtMm(r.sag.limit)+' mm':inch3(r.sag.limit)+' in'} (0.02 in per foot). It will show, and it gets worse over the years. Add a support in the middle, shorten the shelf, or use a thicker board.`);
+    if(r.messages.includes('sag'))problems.push(`The middle of this shelf sags about ${ccIsMm()?ccFmtMm(r.sag.delta)+' mm':inch3(r.sag.delta)+' in'}. The limit for a ${fru(o.span)} span is ${ccIsMm()?ccFmtMm(r.sag.limit)+' mm':inch3(r.sag.limit)+' in'} (${ccIsMm()?'0.02 in per foot, about 1.7 mm per metre':'0.02 in per foot'}). It will show, and it gets worse over the years. Add a support in the middle, shorten the shelf, or use a thicker board.`);
     else sagNote=`Sag is about ${inch3(r.sag.delta)} in, under the ${inch3(r.sag.limit)} in limit for this span and load.`;
-    if(r.messages.includes('edge'))problems.push('Over 32 in, glue a 3/4 × 1-1/2 hardwood strip on the front edge so it does not sag. Same rule as the cabinet calculator.');
-    if(r.messages.includes('divider'))problems.push('Over 36 in, add a divider or a support in the middle. Same rule as the cabinet calculator.');
+    if(r.messages.includes('edge'))problems.push('Over '+ccDimU(32)+', glue a '+ccDimU(0.75)+' × '+ccDimU(1.5)+' hardwood strip on the front edge so it does not sag. Same rule as the cabinet calculator.');
+    if(r.messages.includes('divider'))problems.push('Over '+ccDimU(36)+', add a divider or a support in the middle. Same rule as the cabinet calculator.');
     if(r.snapError)problems.push(r.snapError);
     if(r.rowsClose)problems.push('The shelf is too shallow for a row 37 mm from the front and a row 37 mm from the back. Move the rear row forward.');
   }
@@ -195,7 +195,7 @@ function calc(){
   $('#alt').textContent=`${ccIsMm()?ccFmtMm(r.gap)+' mm':inch3(r.gap)+' in'}. ${n?n+' '+(n===1?'shelf':'shelves')+' of '+r.mat.name+', '+fru(o.span)+' long.':'No shelves.'} Load: ${r.load.lbPerFt} lb per foot, ${fru(o.depth)} deep.${sagNote?' '+sagNote:''}`;
   $('#cl tbody').innerHTML=r.shelves.map(s=>`<tr><td>${s.i}</td><td class="n">${fru(s.bottom)}</td><td class="n">${fru(s.hole)}</td><td class="n">${fru(s.top)}</td></tr>`).join('');
   const front=r.system32?`${SETBACK_MM} mm (${fru(r.setback)}) from the front edge and from the back`:(ccIsMm()?'51 mm from the front edge and 51 mm from the back':'2 in from the front edge and 2 in from the back');
-  $('#pinnote').textContent=n?`Drill the pin hole so its center is at the pin-hole height, up from the inside bottom. ${front}. ${r.system32?'Holes are 5 mm, on a 32 mm grid. ':'Turn on the 32 mm system under Advanced to snap the holes to a 32 mm grid. '}Heights in the table are to the nearest 1/16.`:'';
+  $('#pinnote').textContent=n?`Drill the pin hole so its center is at the pin-hole height, up from the inside bottom. ${front}. ${r.system32?'Holes are 5 mm, on a 32 mm grid. ':'Turn on the 32 mm system under Advanced to snap the holes to a 32 mm grid. '}Heights in the table are to the nearest ${ccIsMm()?'0.1 mm':'1/16 in'}.`:'';
   const items=[];
   if(r.pins)items.push([r.pins,'shelf pins','4 per shelf, 5 mm']);
   if(r.pins)items.push([1,'shelf pin jig','Keeps the two rows level']);
@@ -231,6 +231,7 @@ const shelfIn={H:30,span:36,depth:11.25};
 ccMountUnits(()=>{
   $('#H').value=ccShowIn(shelfIn.H);$('#span').value=ccShowIn(shelfIn.span);$('#depth').value=ccShowIn(shelfIn.depth);
   ['#H','#span','#depth'].forEach(id=>{$(id).step=ccStep(0.0625)});
+  const load=$('#loadnote');if(load)load.textContent=ccIsMm()?'Sag assumes a 286 mm deep shelf and 20 lb on each foot, a kitchen shelf of dishes. Change both under Advanced.':'Sag assumes an 11-1/4 in deep shelf and 20 lb on each foot, a kitchen shelf of dishes. Change both under Advanced.';
   calc();
 });
 ['#H','#span','#depth'].forEach(id=>$(id).addEventListener('input',()=>{shelfIn.H=ccReadIn($('#H'),shelfIn.H);shelfIn.span=ccReadIn($('#span'),shelfIn.span);shelfIn.depth=ccReadIn($('#depth'),shelfIn.depth)}));

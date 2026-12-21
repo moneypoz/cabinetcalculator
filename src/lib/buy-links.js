@@ -8,6 +8,7 @@ function buyMeta(label) {
     return ['full overlay concealed cabinet hinges', 'cabinet hinges'];
   }
   if (l.includes('rear mounting bracket')) return ['undermount drawer slide rear mounting bracket', 'slide brackets'];
+  if (l.includes('locking')) return ['undermount drawer slide locking device', 'locking devices'];
   if (l.includes('undermount')) return ['undermount drawer slides', 'drawer slides'];
   if (l.includes('slide')) return ['side mount drawer slides', 'drawer slides'];
   if (/\bpulls?\b/.test(l)) return ['cabinet pulls', 'cabinet pulls'];

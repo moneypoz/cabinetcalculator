@@ -219,7 +219,7 @@ function calc(){
   const pl=(n,a,b)=>n===1?a:b;
   const items=job.groups.filter(g=>g.buy).map(g=>{
     const note=g.buy>g.sheets?`${g.sheets} ${pl(g.sheets,'sheet','sheets')} in the layout + ${g.buy-g.sheets} extra for mistakes`:(g.sheets?'Leftover covers mistakes':'');
-    return [g.buy,`${pl(g.buy,'sheet','sheets')} of ${g.info.buy}, ${sz}`,note,g];
+    return [g.buy,`${pl(g.buy,'sheet','sheets')} of ${ccInchCopy(g.info.buy)}, ${sz}`,note,g];
   });
   const nPart=job.rows.reduce((t,r)=>t+r.q,0);
   $('#sum').textContent=items.length?`${nPart} ${pl(nPart,'part','parts')} to cut. ${items.map(([n,l])=>n+' '+l).join('. ')}.`:'Add a box or a panel.';
@@ -256,6 +256,11 @@ $('#copy').addEventListener('click',async()=>{if(!last)return;try{await navigato
 $('#print').addEventListener('click',()=>print());
 ccMountUnits(()=>{
   document.querySelectorAll('[data-sheet]').forEach(o=>{const [SL,SW]=o.dataset.sheet.split('x').map(Number);o.textContent=ccSheetLabel(SL,SW)});
+  $('#t34').textContent=ccIsMm()?'18.3 mm':'3/4 in';
+  $('#t12').textContent=ccIsMm()?'11.9 mm':'1/2 in';
+  const back=$('#back');if(back&&back.parentElement)back.parentElement.childNodes.forEach(n=>{if(n.nodeType===3)n.textContent=ccIsMm()?' Include a 5.6 mm back, nailed on':' Include a 1/4 in back, nailed on'});
+  $('#thickhint').textContent=thick==='3/4'?(ccIsMm()?'18 mm is the usual box. It is figured at 18.3 mm (23/32 in), the thickness most sheets measure.':'3/4 is the usual box. It is figured at 23/32 in, the thickness most sheets measure.'):(ccIsMm()?'12 mm is lighter. It is figured at 11.9 mm (15/32 in). Drawer boxes on the cabinet calculator use this.':'1/2 is lighter. It is figured at 15/32 in. Drawer boxes on the cabinet calculator use this.');
+  [...$('#kerf').options].forEach(o=>{const v=+o.value;o.textContent=ccIsMm()?ccFmtMm(v)+' mm':ccFrIn(v)+' in'});
   const note=$('#clnote');if(note)note.textContent=(ccIsMm()?'Millimetres, to 0.1 mm.':'Inches, to the nearest 1/16.')+' Length runs with the grain. Cut one part first and check it.';
   draw();calc();
 });
