@@ -3,10 +3,12 @@ import Base from '../layouts/Base.astro';
 import Disclosure from '../components/Disclosure.astro';
 import Paid from '../components/Paid.astro';
 import Related from '../components/Related.astro';
+import UnitsToggle from '../components/UnitsToggle.astro';
 import { MATH_CHECKED, MATH_CHECKED_ISO } from '../lib/checked.js';
 import { AMAZON_TAG } from '../lib/affiliate.js';
 import { webApp } from '../lib/schema.js';
 import buyLinks from '../lib/buy-links.js?raw';
+import units from '../lib/units.js?raw';
 import core from '../lib/cabinet-core.js?raw';
 import v3 from '../lib/view3d.js?raw';
 const buyScript = `const AMZ_TAG=${JSON.stringify(AMAZON_TAG)};\n${buyLinks}`;
@@ -33,6 +35,7 @@ const schema = webApp({
       <button type="button" id="m-s" aria-pressed="true">Simple</button>
       <button type="button" id="m-a" aria-pressed="false">Advanced</button>
     </div>
+    <UnitsToggle />
     <p id="mtxt">Standard sizes. Good for a first build.</p>
   </div>
   <p class="ex" id="ex">Example: one 30 in base cabinet. Change the numbers to yours.</p>
@@ -66,10 +69,10 @@ const schema = webApp({
         <option value="0.21875" selected>1/4 in (7/32 actual)</option>
         <option value="0.46875">1/2 in (15/32 actual)</option></select></div>
       <div><label for="sheet">Sheet size</label><select id="sheet">
-        <option value="96x48" selected>4×8 ft</option>
-        <option value="97x49">49×97 in</option>
-        <option value="120x48">4×10 ft</option>
-        <option value="60x60">5×5 ft</option></select></div>
+        <option value="96x48" selected data-sheet="96x48">4×8 ft</option>
+        <option value="97x49" data-sheet="97x49">49×97 in</option>
+        <option value="120x48" data-sheet="120x48">4×10 ft</option>
+        <option value="60x60" data-sheet="60x60">5×5 ft</option></select></div>
       <div><label for="kerf">Saw blade width</label><select id="kerf">
         <option value="0.125" selected>1/8 in</option>
         <option value="0.09375">3/32 in</option>
@@ -78,7 +81,7 @@ const schema = webApp({
         <option value="side" selected>Side-mount ball bearing</option>
         <option value="under">Undermount (Blum Tandem, Movento)</option></select>
         <p class="hint">Side-mount: cheaper, 1/2 in plywood boxes. Undermount: hidden, soft-close, 5/8 in boxes.</p></div>
-      <div><label for="toe">Toe kick height (in)</label><input type="number" id="toe" value="4" min="0" step="0.25" inputmode="decimal"><p class="hint">Built into base and tall sides, 3 in deep. 0 for none.</p></div>
+      <div><label for="toe">Toe kick height (<span data-unit>in</span>)</label><input type="number" id="toe" value="4" min="0" step="0.25" inputmode="decimal"><p class="hint">Built into base and tall sides, 3 in deep. 0 for none.</p></div>
       <div><label for="extra">Extra for mistakes (%)</label><input type="number" id="extra" value="10" min="0" max="50" step="5" inputmode="numeric"></div>
     </div>
     <label class="chk"><input type="checkbox" id="doors" checked> Cut doors from the same plywood</label>
@@ -104,7 +107,7 @@ const schema = webApp({
     <div class="pan">
       <h2>Cut list</h2>
       <div class="scroll"><table id="cl"><thead><tr><th>ID</th><th>Part</th><th class="n">Qty</th><th class="n">Length</th><th class="n">Width</th></tr></thead><tbody></tbody></table></div>
-      <p class="small" style="margin:8px 0 0">Inches, to the nearest 1/16. Length runs with the wood grain. Cut one part first and check it.</p>
+      <p class="small" id="clnote" style="margin:8px 0 0">Inches, to the nearest 1/16. Length runs with the wood grain. Cut one part first and check it.</p>
     </div>
     <div class="pan" id="cut1">
       <h2>How to cut it</h2>
@@ -199,7 +202,7 @@ const schema = webApp({
 
 <Related />
 
-<script is:inline set:html={core + '\n' + v3}></script>
+<script is:inline set:html={units + '\n' + core + '\n' + v3}></script>
 <script is:inline set:html={buyScript}></script>
 <script is:inline>
 {
@@ -222,7 +225,8 @@ function read(){
   const[SL,SW]=$('#sheet').value.split('x').map(Number);
   const num=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>=0?v:d};
   const tv=$('#t').value,tc=parseFloat($('#tc').value);$('#tc').hidden=tv!=='custom';
-  return{t:tv==='custom'?(tc>=0.25&&tc<=1.5?tc:0.71875):+tv,mdf:tv==='0.75',bt:+$('#bt').value,SL,SW,k:+$('#kerf').value,toe:num('#toe',4),extra:num('#extra',10),doors:$('#doors').checked,grain:$('#grain').checked,style,slide:$('#slide').value};
+  const toeRaw=ccReadIn($('#toe'),4);
+  return{t:tv==='custom'?(tc>=0.25&&tc<=1.5?tc:0.71875):+tv,mdf:tv==='0.75',bt:+$('#bt').value,SL,SW,k:+$('#kerf').value,toe:toeRaw>=0?toeRaw:4,extra:num('#extra',10),doors:$('#doors').checked,grain:$('#grain').checked,style,slide:$('#slide').value};
 }
 
 const opt=(arr,v,f)=>arr.map(x=>`<option value="${x}"${x==v?' selected':''}>${f(x)}</option>`).join('');
@@ -234,12 +238,12 @@ function drawCabs(){
      <button type="button" class="x" data-del="${i}" aria-label="Remove cabinet ${i+1}"${cabs.length<2?' disabled':''}>×</button></div>`;
     const K=kind(c);
     if(S){const ws=WIDTHS[K].includes(c.w)?WIDTHS[K]:[...WIDTHS[K],c.w].sort((a,b)=>a-b),hs=HEIGHTS[K].includes(c.h)?HEIGHTS[K]:[...HEIGHTS[K],c.h].sort((a,b)=>a-b);
-      return `<div class="cab">${head}<div class="g2"><div><label for="w${i}">Width (in)</label><select id="w${i}" data-i="${i}" data-k="w">${opt(ws,c.w,fr)}</select></div>
-      <div><label for="h${i}">Height (in)</label><select id="h${i}" data-i="${i}" data-k="h">${opt(hs,c.h,fr)}</select></div></div>
+      return `<div class="cab">${head}<div class="g2"><div><label for="w${i}">Width (${ccUnitName()})</label><select id="w${i}" data-i="${i}" data-k="w">${opt(ws,c.w,x=>ccIsMm()?ccFmtMm(x):frIn(x))}</select></div>
+      <div><label for="h${i}">Height (${ccUnitName()})</label><select id="h${i}" data-i="${i}" data-k="h">${opt(hs,c.h,x=>ccIsMm()?ccFmtMm(x):frIn(x))}</select></div></div>
       <p class="hint">${HHINT[K]}</p></div>`}
-    const f=(k,l,st)=>`<div><label for="${k}${i}">${l}</label><input type="number" id="${k}${i}" data-i="${i}" data-k="${k}" value="${c[k]}" min="0" step="${st}" inputmode="decimal"></div>`;
-    return `<div class="cab">${head}<div class="g2">${f('w','Width (in)',0.125)}${f('h','Height (in)',0.125)}</div><p class="hint">${HHINT[K]}</p>
-    <div class="g2" style="margin-top:8px">${f('d','Depth (in)',0.125)}${c.dr>=2?'':f('s','Shelves',1)}</div><p class="hint">${DHINT[K]}</p></div>`}).join('');
+    const f=(k,l,st)=>`<div><label for="${k}${i}">${l}</label><input type="number" id="${k}${i}" data-i="${i}" data-k="${k}" value="${k==='s'?c[k]:ccShowIn(c[k])}" min="0" step="${k==='s'?st:ccStep(st)}" inputmode="decimal"></div>`;
+    return `<div class="cab">${head}<div class="g2">${f('w','Width ('+ccUnitName()+')',0.125)}${f('h','Height ('+ccUnitName()+')',0.125)}</div><p class="hint">${HHINT[K]}</p>
+    <div class="g2" style="margin-top:8px">${f('d','Depth ('+ccUnitName()+')',0.125)}${c.dr>=2?'':f('s','Shelves',1)}</div><p class="hint">${DHINT[K]}</p></div>`}).join('');
 }
 
 let last=[],lastBuy=[],geo=[],act=0;
@@ -251,7 +255,7 @@ function draw3d(){const g=geo[act];if(!g){V3.set([]);return}
     // drawer boxes drawn open at the top: sides, front, back and bottom
     if(k==='dbox'){const t=g.r.D.dt||0.46875,{x0,x1,y0,y1,z0,z1}=b,y=y0+0.5;[[x0,x0+t,y0,y1,z0,z1],[x1-t,x1,y0,y1,z0,z1],[x0+t,x1-t,y0,y1,z0,z0+t],[x0+t,x1-t,y0+0.75,y1,z1-t,z1],[x0+t,x1-t,y,y+0.25,z0+t,z1-t]].forEach(([a,b2,c,d,e,f])=>B.push({x0:a,x1:b2,y0:c,y1:d,z0:e,z1:f,c:'box'}));return}
     B.push({...b,c:col[k]||'ply',f:k==='door'||k==='front'?1:0})})});
-  V3.set(B.concat(v3pulls(g.c,g.r.rows,0,0,-g.S.t)),`${fr(g.c.w)} in wide, ${fr(g.c.h)} in high, ${fr(g.c.d)} in deep. Drag to turn it.`);
+  V3.set(B.concat(v3pulls(g.c,g.r.rows,0,0,-g.S.t)),`${fru(g.c.w)} wide, ${fru(g.c.h)} high, ${fru(g.c.d)} deep. Drag to turn it.`);
   $('#v3t').textContent=cabs.length>1?`Cabinet ${act+1} in 3D`:'Your cabinet in 3D';
   $('#v3tabs').innerHTML=cabs.length>1?cabs.map((c,i)=>`<button type="button" data-a="${i}" aria-pressed="${i===act}">${i+1}. ${NAME[base(kind(c))]} ${fr(c.w)}</button>`).join(''):''}
 function calc(){
@@ -281,7 +285,7 @@ function calc(){
   const nC=SG[0].n,nF=pack1d(ff,96,S.k);
   const sv=(n,used,unit)=>n?Math.max(n,Math.ceil(used*(1+S.extra/100)/unit-1e-9)):0;
   const bF=sv(nF,ff.reduce((t,x)=>t+x+S.k,0),96);
-  const sz=S.SL===96&&S.SW===48?'4×8 ft':S.SL===120?'4×10 ft':S.SL===60?'5×5 ft':'49×97 in';
+  const sz=ccSheetLabel(S.SL,S.SW);
   const sp=(n,b)=>b>n?`${n} needed + ${b-n} extra for mistakes`:(n?'Leftover covers mistakes':'');
   const pl=(n,a,b)=>n===1?a:b;
   const items=[
@@ -502,7 +506,7 @@ function setMode(m){
 const setStyle=s=>{style=s;$('#st-fl').setAttribute('aria-pressed',s==='fl');$('#st-ff').setAttribute('aria-pressed',s==='ff');
   $('#sthint').textContent=s==='fl'?'Plain box, doors cover the whole front. Easiest to build.':'Wood frame on the front, traditional look. Doors overlap the frame by 1/2 in.';calc()};
 $('#cabs').addEventListener('input',e=>{const el=e.target,i=+el.dataset.i,k=el.dataset.k;if(!k)return;$('#ex').hidden=true;
-  if(k==='type'){cabs[i]={...cabs[i],dr:0,type:base(el.value),...DEF[el.value]};drawCabs();$('#ty'+i).focus()}else cabs[i][k]=parseFloat(el.value);calc()});
+    if(k==='type'){cabs[i]={...cabs[i],dr:0,type:base(el.value),...DEF[el.value]};drawCabs();$('#ty'+i).focus()}else cabs[i][k]=k==='q'||k==='s'?parseFloat(el.value):ccReadIn(el,cabs[i][k]);calc()});
 $('#cabs').addEventListener('click',e=>{const d=e.target.dataset.del;if(d===undefined||cabs.length<2)return;cabs.splice(+d,1);drawCabs();calc()});
 $('#addc').addEventListener('click',()=>{$('#ex').hidden=true;cabs.push({type:'base',...DEF.base,q:1});act=cabs.length-1;drawCabs();calc();$('#ty'+(cabs.length-1)).focus()});
 ['#t','#tc','#bt','#sheet','#kerf','#toe','#extra','#doors','#grain','#slide'].forEach(s=>$(s).addEventListener('input',calc));
@@ -521,6 +525,15 @@ addEventListener('hashchange',()=>{if(location.hash==='#diagrams')openDet()});
 document.querySelectorAll('a[href="#diagrams"]').forEach(a=>a.addEventListener('click',openDet));
 addEventListener('beforeprint',()=>{openDet();$('#bld').open=true;if(!gall){gall=true;drawSteps();addEventListener('afterprint',()=>{gall=false;drawSteps()},{once:true})}});
 if(location.hash==='#diagrams')openDet();
+let toeIn=4;
+$('#toe').addEventListener('input',()=>{toeIn=ccReadIn($('#toe'),toeIn)});
+ccMountUnits(()=>{
+  $('#toe').value=ccShowIn(toeIn);
+  $('#toe').step=ccStep(0.25);
+  document.querySelectorAll('[data-sheet]').forEach(o=>{const [SL,SW]=o.dataset.sheet.split('x').map(Number);o.textContent=ccSheetLabel(SL,SW)});
+  const note=$('#clnote');if(note)note.textContent=(ccIsMm()?'Millimetres, to 0.1 mm.':'Inches, to the nearest 1/16.')+' Length runs with the wood grain. Cut one part first and check it.';
+  drawCabs();calc();
+});
 setMode(mode);
 }
 </script>

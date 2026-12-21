@@ -1,0 +1,37 @@
+// How-to videos and guides. Append a row when a new demo or article is published.
+// Article pages live at /how-to/<slug>/ . Leave GUIDES empty until the first article exists.
+export const YT_CHANNEL = 'https://www.youtube.com/@cabinetcalculator';
+
+export const WALKTHROUGH = {
+  id: 'YxK3lx-Bidw',
+  title: 'How to Use Cabinet Calculator: Free Cut List & Kitchen Walkthrough',
+  description: 'A full walkthrough of the cut list calculator and a kitchen layout. Start on the home page if you want to try the same sizes.',
+  href: '/',
+  hrefLabel: 'Open the cabinet calculator',
+};
+
+export const DEMOS = [
+  {
+    id: 'ywdhl1T9VoY',
+    title: 'How Many Sheets of Plywood for 4 Base Cabinets?',
+    href: '/plywood-sheet-calculator/',
+    hrefLabel: 'Plywood sheet calculator',
+  },
+  {
+    id: 'k9McqplI5TQ',
+    title: 'How Many Cabinets Fit on a 12-Foot Kitchen Wall?',
+    href: '/kitchen-cabinet-calculator/',
+    hrefLabel: 'Kitchen cabinet calculator',
+  },
+];
+
+// { slug, title, summary } — slug becomes /how-to/<slug>/
+export const GUIDES = [];
+
+export function embedUrl(id) {
+  return 'https://www.youtube-nocookie.com/embed/' + id;
+}
+
+export function guideHref(slug) {
+  return '/how-to/' + slug + '/';
+}

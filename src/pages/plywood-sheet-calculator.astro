@@ -2,9 +2,11 @@
 import Base from '../layouts/Base.astro';
 import Disclosure from '../components/Disclosure.astro';
 import Related from '../components/Related.astro';
+import UnitsToggle from '../components/UnitsToggle.astro';
 import { AMAZON_TAG } from '../lib/affiliate.js';
 import { webApp } from '../lib/schema.js';
 import buyLinks from '../lib/buy-links.js?raw';
+import units from '../lib/units.js?raw';
 import core from '../lib/cabinet-core.js?raw';
 import ply from '../lib/plywood-core.js?raw';
 const buyScript = `const AMZ_TAG=${JSON.stringify(AMAZON_TAG)};\n${buyLinks}`;
@@ -44,6 +46,7 @@ const schema = [
       <button type="button" id="m-s" aria-pressed="true">Simple</button>
       <button type="button" id="m-a" aria-pressed="false">Advanced</button>
     </div>
+    <UnitsToggle />
     <p id="mtxt">One thickness. A plain box.</p>
   </div>
   <p class="ex" id="ex">Example: one 30 × 34-1/2 × 24 in box with one shelf. Change the numbers to yours.</p>
@@ -60,10 +63,10 @@ const schema = [
     <h3>Saw and sheets</h3>
     <div class="g2">
       <div><label for="sheet">Sheet size</label><select id="sheet">
-        <option value="96x48" selected>4×8 ft</option>
-        <option value="97x49">49×97 in</option>
-        <option value="120x48">4×10 ft</option>
-        <option value="60x60">5×5 ft</option></select></div>
+        <option value="96x48" selected data-sheet="96x48">4×8 ft</option>
+        <option value="97x49" data-sheet="97x49">49×97 in</option>
+        <option value="120x48" data-sheet="120x48">4×10 ft</option>
+        <option value="60x60" data-sheet="60x60">5×5 ft</option></select></div>
       <div><label for="kerf">Saw blade width</label><select id="kerf">
         <option value="0.125" selected>1/8 in</option>
         <option value="0.09375">3/32 in</option>
@@ -91,7 +94,7 @@ const schema = [
   <div class="pan">
     <h2>Cut list</h2>
     <div class="scroll"><table id="cl"><thead><tr><th>ID</th><th>Part</th><th class="n">Qty</th><th class="n">Length</th><th class="n">Width</th></tr></thead><tbody></tbody></table></div>
-    <p class="small" style="margin:8px 0 0">Inches, to the nearest 1/16. Length runs with the grain. Cut one part first and check it.</p>
+    <p class="small" id="clnote" style="margin:8px 0 0">Inches, to the nearest 1/16. Length runs with the grain. Cut one part first and check it.</p>
   </div>
   <div class="pan" id="diagrams">
     <h2>Sheet layout</h2>
@@ -133,7 +136,7 @@ const schema = [
 
 <Related />
 
-<script is:inline set:html={core + '\n' + ply}></script>
+<script is:inline set:html={units + '\n' + core + '\n' + ply}></script>
 <script is:inline set:html={buyScript}></script>
 <script is:inline>
 {
@@ -162,7 +165,7 @@ function setMode(m){
 function setThick(t){thick=t;$('#t34').setAttribute('aria-pressed',t==='3/4');$('#t12').setAttribute('aria-pressed',t==='1/2');
   $('#thickhint').textContent=t==='3/4'?'3/4 is the usual box. It is figured at 23/32 in, the thickness most sheets measure.':'1/2 is lighter. It is figured at 15/32 in. Drawer boxes on the cabinet calculator use this.';
   calc()}
-const field=(i,k,label,val,step)=>`<div><label for="${k}${i}">${label}</label><input type="number" id="${k}${i}" data-i="${i}" data-k="${k}" value="${val}" min="0" step="${step}" inputmode="decimal"></div>`;
+const field=(i,k,label,val,step)=>`<div><label for="${k}${i}">${label}</label><input type="number" id="${k}${i}" data-i="${i}" data-k="${k}" value="${k==='shelves'?val:ccShowIn(val)}" min="0" step="${k==='shelves'?step:ccStep(step)}" inputmode="decimal"></div>`;
 function draw(){
   const adv=mode==='a';
   $('#cabs').innerHTML=boxes.map((c,i)=>{
@@ -170,27 +173,27 @@ function draw(){
       <div class="q"><label for="q${i}">How many</label><input type="number" id="q${i}" data-i="${i}" data-k="q" value="${c.q}" min="1" step="1" inputmode="numeric"></div>
       <button type="button" class="x" data-del="${i}" aria-label="Remove box ${i+1}"${boxes.length<2?' disabled':''}>×</button></div>`;
     const th=adv?`<div><label for="thick${i}">Plywood</label><select id="thick${i}" data-i="${i}" data-k="thick"><option value="3/4"${c.thick==='3/4'?' selected':''}>3/4 in</option><option value="1/2"${c.thick==='1/2'?' selected':''}>1/2 in</option></select></div>`:'';
-    return `<div class="cab">${head}<div class="g2">${field(i,'w','Width (in)',c.w,'0.125')}${field(i,'h','Height (in)',c.h,'0.125')}</div>
-      <div class="g2" style="margin-top:8px">${field(i,'d','Depth (in)',c.d,'0.125')}${field(i,'shelves','Shelves',c.shelves,'1')}</div>
+    return `<div class="cab">${head}<div class="g2">${field(i,'w','Width ('+ccUnitName()+')',c.w,'0.125')}${field(i,'h','Height ('+ccUnitName()+')',c.h,'0.125')}</div>
+      <div class="g2" style="margin-top:8px">${field(i,'d','Depth ('+ccUnitName()+')',c.d,'0.125')}${field(i,'shelves','Shelves',c.shelves,'1')}</div>
       ${th?`<div class="g2" style="margin-top:8px">${th}</div>`:''}</div>`;
   }).join('');
   $('#panels').innerHTML=panels.map((p,i)=>`<div class="cab"><div class="cabh"><div><span class="lab">Panel ${i+1}</span></div>
       <div class="q"><label for="pq${i}">Qty</label><input type="number" id="pq${i}" data-p="${i}" data-k="q" value="${p.q}" min="1" step="1" inputmode="numeric"></div>
       <button type="button" class="x" data-delp="${i}" aria-label="Remove panel ${i+1}">×</button></div>
-      <div class="g2">${fieldP(i,'l','Length (in)',p.l)}${fieldP(i,'w','Width (in)',p.w)}</div>
+      <div class="g2">${fieldP(i,'l','Length ('+ccUnitName()+')',p.l)}${fieldP(i,'w','Width ('+ccUnitName()+')',p.w)}</div>
       <div style="margin-top:8px"><label for="pm${i}">Plywood</label><select id="pm${i}" data-p="${i}" data-k="mat"><option value="3/4"${p.mat==='3/4'?' selected':''}>3/4 in</option><option value="1/2"${p.mat==='1/2'?' selected':''}>1/2 in</option></select></div></div>`).join('');
 }
-function fieldP(i,k,label,val){return `<div><label for="p${k}${i}">${label}</label><input type="number" id="p${k}${i}" data-p="${i}" data-k="${k}" value="${val}" min="0" step="0.125" inputmode="decimal"></div>`}
+function fieldP(i,k,label,val){return `<div><label for="p${k}${i}">${label}</label><input type="number" id="p${k}${i}" data-p="${i}" data-k="${k}" value="${ccShowIn(val)}" min="0" step="${ccStep(0.125)}" inputmode="decimal"></div>`}
 function readBoxes(){
   document.querySelectorAll('[data-i]').forEach(el=>{
     const c=boxes[+el.dataset.i]; if(!c)return;
     const k=el.dataset.k;
-    c[k]=k==='thick'?el.value:(k==='q'||k==='shelves'?Math.round(num(el.value,c[k])):num(el.value,c[k]));
+    c[k]=k==='thick'?el.value:(k==='q'||k==='shelves'?Math.round(num(el.value,c[k])):ccReadIn(el,c[k]));
   });
   document.querySelectorAll('[data-p]').forEach(el=>{
     const p=panels[+el.dataset.p]; if(!p)return;
     const k=el.dataset.k;
-    p[k]=k==='mat'?el.value:(k==='q'?Math.round(num(el.value,p[k])):num(el.value,p[k]));
+    p[k]=k==='mat'?el.value:(k==='q'?Math.round(num(el.value,p[k])):ccReadIn(el,p[k]));
   });
 }
 let last='';
@@ -212,7 +215,7 @@ function calc(){
   });
   const job=parts.length?sheetJob(parts,S):{groups:[],rows:[],errors:[]};
   bad.push(...job.errors);
-  const sz=S.SL===96&&S.SW===48?'4×8 ft':S.SL===120?'4×10 ft':S.SL===60?'5×5 ft':'49×97 in';
+  const sz=ccSheetLabel(S.SL,S.SW);
   const pl=(n,a,b)=>n===1?a:b;
   const items=job.groups.filter(g=>g.buy).map(g=>{
     const note=g.buy>g.sheets?`${g.sheets} ${pl(g.sheets,'sheet','sheets')} in the layout + ${g.buy-g.sheets} extra for mistakes`:(g.sheets?'Leftover covers mistakes':'');
@@ -251,6 +254,11 @@ document.body.addEventListener('click',e=>{
 });
 $('#copy').addEventListener('click',async()=>{if(!last)return;try{await navigator.clipboard.writeText(last);$('#msg').textContent='Copied'}catch(e){$('#msg').textContent='Copy is blocked here.'}setTimeout(()=>$('#msg').textContent='',2500)});
 $('#print').addEventListener('click',()=>print());
+ccMountUnits(()=>{
+  document.querySelectorAll('[data-sheet]').forEach(o=>{const [SL,SW]=o.dataset.sheet.split('x').map(Number);o.textContent=ccSheetLabel(SL,SW)});
+  const note=$('#clnote');if(note)note.textContent=(ccIsMm()?'Millimetres, to 0.1 mm.':'Inches, to the nearest 1/16.')+' Length runs with the grain. Cut one part first and check it.';
+  draw();calc();
+});
 setMode(mode);
 }
 </script>

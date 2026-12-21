@@ -1,0 +1,193 @@
+---
+import Base from '../layouts/Base.astro';
+import Disclosure from '../components/Disclosure.astro';
+import Related from '../components/Related.astro';
+import UnitsToggle from '../components/UnitsToggle.astro';
+import { AMAZON_TAG } from '../lib/affiliate.js';
+import { webApp } from '../lib/schema.js';
+import buyLinks from '../lib/buy-links.js?raw';
+import units from '../lib/units.js?raw';
+import core from '../lib/filler-core.js?raw';
+const buyScript = `const AMZ_TAG=${JSON.stringify(AMAZON_TAG)};\n${buyLinks}`;
+const url = 'https://cabinetcalculator.com/cabinet-filler-strip-calculator/';
+const faq = [
+  ['How wide should a cabinet filler be?', '1-1/2 to 3 in is the usual range at a wall, so a door can open without hitting the wall. Under 1 in is hard to scribe. Over 3 in, a wider cabinet or an extra cabinet usually looks better.'],
+  ['Do I put a filler on one side or both?', 'If the run sits against a wall on one end only, one filler is enough. If both ends meet walls, split the leftover so each end gets a filler. At a corner, leave room for handles and door swing.'],
+  ['How do I fit a filler to a crooked wall?', 'Walls are rarely plumb. Scribe the filler to the wall: mark the gap with a compass, cut to the line, then sand. Buy the strip a little wide and rip it down.'],
+  ['What size filler strip should I buy?', 'A 3 in wide strip, 30, 36 or 42 in long, rips down to most fillers. If the gap is over 3 in, buy a wider board or add a cabinet.'],
+];
+const schema = [
+  webApp({ name: 'Cabinet Filler Strip Calculator', url, description: 'Filler strip widths for a cabinet run, with warnings when a filler is too narrow or too wide.', dateModified: '2026-12-21' }),
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="Cabinet Filler Strip Calculator" description="Free cabinet filler strip calculator. Enter the wall width and cabinet widths to get the filler size, a stock strip to buy, and a warning if the gap is too narrow or too wide." path="/cabinet-filler-strip-calculator/" schema={schema} crumb="Cabinet filler strip calculator">
+<style>
+.big{font:700 clamp(30px,5vw,44px)/1.05 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums;margin:2px 0 4px}
+.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg3 button{font-size:13px;padding:8px 4px}
+</style>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+<h1>Cabinet Filler Strip Calculator</h1>
+<p class="lede">Enter the wall width and the cabinets that go on it. You get the filler width, a stock strip to buy, and a warning if the gap is a bad size.</p>
+<p class="byline">By the Cabinet Calculator team</p>
+<p class="checked">Math checked December 21, 2026. <a href="/about/#check">How we check it</a></p>
+</div></header>
+
+<main class="band" id="calc"><div class="wrap">
+<div class="tool">
+<aside class="pan" aria-label="Your wall">
+  <div class="mode">
+    <div class="seg" role="group" aria-label="Mode">
+      <button type="button" id="m-s" aria-pressed="true">Simple</button>
+      <button type="button" id="m-a" aria-pressed="false">Advanced</button>
+    </div>
+    <UnitsToggle />
+    <p id="mtxt">One filler at the wall.</p>
+  </div>
+  <p class="ex">Example: a 96 in wall with 30 + 30 + 33 in cabinets. Change the numbers to yours.</p>
+  <div class="g2">
+    <div><label for="wall">Wall or space width (<span data-unit>in</span>)</label><input type="number" id="wall" value="96" min="1" step="0.0625" inputmode="decimal"></div>
+    <div><label for="sum">Sum of cabinet widths (<span data-unit>in</span>)</label><input type="number" id="sum" value="93" min="0" step="0.0625" inputmode="decimal"></div>
+  </div>
+  <p class="hint">Add the cabinet widths only. Leave fillers out of this total.</p>
+  <span class="lab" id="pl" style="margin-top:12px">Where the gap goes</span>
+  <div class="seg seg3" role="group" aria-labelledby="pl">
+    <button type="button" data-pl="one" aria-pressed="true">One wall</button>
+    <button type="button" data-pl="both" aria-pressed="false">Both walls</button>
+    <button type="button" data-pl="corner" aria-pressed="false">Corner</button>
+  </div>
+  <p class="hint" id="plhint">One end of the run sits against a wall.</p>
+  <div class="adv" id="adv" hidden>
+    <h3>Cabinets and clearance</h3>
+    <div><label for="list">Cabinet widths, separated by commas (<span data-unit>in</span>)</label><input type="text" id="list" value="30, 30, 33" inputmode="decimal"></div>
+    <p class="hint">Advanced uses this list instead of the sum.</p>
+    <div class="g2" style="margin-top:10px">
+      <div><label for="ht">Cabinet height (<span data-unit>in</span>)</label><input type="number" id="ht" value="36" min="12" step="0.0625" inputmode="decimal"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="swing" checked> Check door and appliance swing (1-1/2 to 3 in)</label>
+  </div>
+</aside>
+
+<section class="right" aria-label="Results">
+  <div id="warn"></div>
+  <div class="pan">
+    <div class="row"><h2>What to buy</h2><div class="acts"><button type="button" class="btn ghost" id="copy">Copy</button><span id="msg" aria-live="polite"></span></div></div>
+    <p class="lead" id="sumtxt"></p>
+    <Disclosure />
+    <ul class="buy" id="buy"></ul>
+  </div>
+  <div class="pan">
+    <h2>Filler width</h2>
+    <p class="big" id="big"></p>
+    <p class="small" id="alt" style="margin:0"></p>
+    <p class="small" id="stock" style="margin:8px 0 0"></p>
+    <p class="small" id="scribe" style="margin:8px 0 0"></p>
+  </div>
+</section>
+</div>
+</div></main>
+
+<section class="band" id="how" style="padding-top:0"><div class="wrap cols">
+<div>
+  <h2>How the filler is worked out</h2>
+  <ul class="f">
+    <li>Leftover = wall width − sum of cabinet widths.</li>
+    <li>One wall: one filler takes the leftover. Both walls: the leftover splits in half. Corner: the leftover is the clearance beside the corner.</li>
+    <li>1-1/2 to 3 in is the usual filler. Under 1 in is too narrow. Over 3 in, use a wider cabinet or add a cabinet.</li>
+  </ul>
+</div>
+<div>
+  <h2>Scribing</h2>
+  <p>Walls are rarely plumb. Hold the filler against the wall, set a compass to the widest gap, and mark the wall line. Cut to the line. A filler a hair wide is easier to fit than one that is short.</p>
+</div>
+</div></section>
+
+<section class="band" id="faq" style="padding-top:0"><div class="wrap">
+  <h2>Common questions</h2>
+  <div class="cols">
+    <div>{faq.slice(0, 2).map(([q, a]) => <><h3>{q}</h3><p>{a}</p></>)}</div>
+    <div>{faq.slice(2).map(([q, a]) => <><h3>{q}</h3><p>{a}</p></>)}</div>
+  </div>
+</div></section>
+
+<Related />
+
+<script is:inline set:html={units + '\n' + core}></script>
+<script is:inline set:html={buyScript}></script>
+<script is:inline>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let mode='s', place='one', last='';
+try{if(localStorage.getItem('cc-filler-mode')==='a')mode='a'}catch(e){}
+const inchState={wall:96,sum:93,ht:36,list:[30,30,33]};
+function parseList(s){
+  return String(s).split(/[,\s]+/).map(x=>parseFloat(x)).filter(n=>isFinite(n)&&n>0).map(n=>ccIsMm()?n/25.4:n);
+}
+function setMode(m){
+  mode=m;$('#m-s').setAttribute('aria-pressed',m==='s');$('#m-a').setAttribute('aria-pressed',m==='a');
+  $('#adv').hidden=m!=='a';
+  $('#mtxt').textContent=m==='s'?'One filler at the wall.':'List each cabinet, height and swing check.';
+  try{localStorage.setItem('cc-filler-mode',m)}catch(e){}
+  calc();
+}
+function setPlace(p){
+  place=p;document.querySelectorAll('[data-pl]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pl===p));
+  $('#plhint').textContent=p==='both'?'Both ends of the run sit against walls. The leftover splits in half.':p==='corner'?'Leave the leftover as clearance for handles, doors or an appliance at a corner.':'One end of the run sits against a wall.';
+  calc();
+}
+function writeState(){
+  $('#wall').value=ccShowIn(inchState.wall);$('#sum').value=ccShowIn(inchState.sum);$('#ht').value=ccShowIn(inchState.ht);
+  $('#wall').step=$('#sum').step=$('#ht').step=ccStep(0.0625);
+  $('#list').value=inchState.list.map(n=>ccShowIn(n)).join(', ');
+}
+function readState(){
+  inchState.wall=ccReadIn($('#wall'),inchState.wall);
+  inchState.sum=ccReadIn($('#sum'),inchState.sum);
+  inchState.ht=ccReadIn($('#ht'),inchState.ht);
+  if(mode==='a'){const L=parseList($('#list').value);if(L.length)inchState.list=L}
+}
+function warnText(w){
+  return w.replace(/(\d+(?:\.\d+)?) in/g,(_,n)=>ccDimU(parseFloat(n)));
+}
+function calc(){
+  readState();
+  const cabinets=mode==='a'?fillerSum(inchState.list):inchState.sum;
+  if(mode==='a'){$('#sum').value=ccShowIn(cabinets);inchState.sum=cabinets}
+  const r=fillerPlan({wall:inchState.wall,cabinets,place,height:mode==='a'?inchState.ht:36,checkSwing:mode==='a'&&$('#swing').checked});
+  const bad=[...(r.errors||[]),...(r.warnings||[])].map(warnText);
+  $('#warn').innerHTML=bad.length?`<div class="warn">${bad.map(esc).join('<br>')}</div>`:'';
+  $('#warn').hidden=!bad.length;
+  if(r.errors&&r.errors.length){$('#big').textContent='–';$('#buy').innerHTML='';$('#sumtxt').textContent='';last='';return}
+  if(!r.fillers.length){$('#big').textContent='No filler';$('#alt').textContent='The cabinets fill the wall.';}
+  else{
+    $('#big').textContent=r.fillers.map(w=>ccDimU(w)).join(' + ');
+    $('#alt').textContent=r.fillers.length>1?'One filler at each wall.':'One filler.';
+  }
+  $('#stock').textContent=r.fillers.length?`Buy a ${ccIsMm()?ccFmtMm(r.stockW)+' mm × '+ccFmtMm(r.stockLen)+' mm':r.stockW+' in × '+r.stockLen+' in'} filler strip and rip it down.`:'';
+  $('#scribe').textContent=r.scribe||'';
+  const items=[];
+  if(r.fillers.length){
+    items.push([r.fillers.length,r.fillers.length===1?'filler strip, 3 in wide':'filler strips, 3 in wide','Rip to the width above']);
+    items.push([1,'scribe or compass','Mark the wall line']);
+    items.push([1,'wood shims','Level the cabinets first']);
+    items.push([1,'cabinet screws','Hold the filler while you fasten it']);
+    items.push([1,'finish trim','Cover the wall edge if you want']);
+  }
+  $('#sumtxt').textContent=r.fillers.length?`${r.fillers.length} ${r.fillers.length===1?'filler':'fillers'}, leftover ${ccDimU(r.leftover)}.`:'No filler needed.';
+  $('#buy').innerHTML=items.map(([v,l,s])=>{const link=buyAffiliate(l),foot=link?`<span class="buy-foot">${s?`<small>${esc(s)}</small>`:''}${link}</span>`:(s?`<small>${esc(s)}</small>`:'');return `<li><b>${v}</b><span>${esc(l)}${foot}</span></li>`}).join('');
+  last=['FILLER STRIP (cabinetcalculator.com/cabinet-filler-strip-calculator/)',`Wall ${ccDimU(inchState.wall)}, cabinets ${ccDimU(cabinets)}`,`Fillers: ${r.fillers.map(w=>ccDimU(w)).join(', ')||'none'}`].join('\n');
+}
+document.querySelectorAll('[data-pl]').forEach(b=>b.addEventListener('click',()=>setPlace(b.dataset.pl)));
+['#wall','#sum','#list','#ht','#swing'].forEach(s=>$(s).addEventListener('input',calc));
+$('#m-s').addEventListener('click',()=>setMode('s'));
+$('#m-a').addEventListener('click',()=>setMode('a'));
+$('#copy').addEventListener('click',async()=>{if(!last)return;try{await navigator.clipboard.writeText(last);$('#msg').textContent='Copied'}catch(e){$('#msg').textContent='Copy is blocked here.'}setTimeout(()=>$('#msg').textContent='',2500)});
+ccMountUnits(()=>{writeState();calc()});
+writeState();
+setMode(mode);
+/*hook*/
+}
+</script>
+</Base>

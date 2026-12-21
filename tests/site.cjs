@@ -156,7 +156,7 @@ if (!privacy.includes(DISC) || !privacy.includes('Amazon') || privacy.includes('
 if (!privacy.includes('affiliate_click') && !privacy.toLowerCase().includes('record that click')) bad('privacy click note');
 const smFiles = fs.readdirSync(path.join(root, 'dist')).filter(f => /^sitemap-\d+\.xml$/.test(f));
 const sm = smFiles.map(f => read('dist/' + f)).join('\n');
-if (!sm.includes('<lastmod>') || !sm.includes('2026-12-15')) bad('sitemap lastmod');
+if (!sm.includes('<lastmod>') || !sm.includes('2026-12-21')) bad('sitemap lastmod');
 if (read('dist/sitemap-index.xml').includes('/404') || sm.includes('/404')) bad('404 in sitemap');
 function pageUrl(file) {
   let rel = path.relative(path.join(root, 'dist'), file).split(path.sep).join('/');
@@ -183,7 +183,7 @@ htmlFiles.forEach(file => {
   const url = pageUrl(file);
   if (!locs.includes(url)) bad('sitemap missing', url);
 });
-['https://cabinetcalculator.com/about/', 'https://cabinetcalculator.com/privacy/', 'https://cabinetcalculator.com/plywood-sheet-calculator/', 'https://cabinetcalculator.com/shelf-spacing-calculator/'].forEach(url => {
+['https://cabinetcalculator.com/about/', 'https://cabinetcalculator.com/privacy/', 'https://cabinetcalculator.com/plywood-sheet-calculator/', 'https://cabinetcalculator.com/shelf-spacing-calculator/', 'https://cabinetcalculator.com/how-to/', 'https://cabinetcalculator.com/drawer-box-calculator/', 'https://cabinetcalculator.com/cabinet-filler-strip-calculator/'].forEach(url => {
   if (!locs.includes(url)) bad('sitemap required', url);
 });
 
@@ -210,6 +210,46 @@ const shelfHtml = read('dist/shelf-spacing-calculator/index.html');
 if (!shelfHtml.includes('"@type":"FAQPage"') || !shelfHtml.includes('"@type":"HowTo"') || !shelfHtml.includes('32 mm')) bad('shelf schema');
 if (!shelfHtml.includes('id="signup"') || !plyHtml.includes('id="signup"')) bad('signup form');
 if (!read('dist/privacy/index.html').includes('Cloudflare D1') || !read('dist/privacy/index.html').includes('Unsubscribe')) bad('privacy email');
+
+if (fs.existsSync(path.join(root, 'dist/videos'))) bad('videos path should not exist');
+const howto = read('dist/how-to/index.html');
+if (!howto.includes('How-To Videos &amp; Guides — Cabinet Calculator') && !howto.includes('How-To Videos & Guides — Cabinet Calculator')) bad('how-to title');
+if (!howto.includes('https://www.youtube-nocookie.com/embed/YxK3lx-Bidw') || !howto.includes('loading="lazy"')) bad('walkthrough embed');
+if (!howto.includes('https://www.youtube-nocookie.com/embed/ywdhl1T9VoY') || !howto.includes('/plywood-sheet-calculator/')) bad('plywood demo short');
+if (!howto.includes('https://www.youtube-nocookie.com/embed/k9McqplI5TQ') || !howto.includes('/kitchen-cabinet-calculator/')) bad('kitchen demo short');
+if (!howto.includes('How Many Cabinets Fit on a 12-Foot Kitchen Wall?')) bad('kitchen demo title');
+if (!howto.includes('https://www.youtube.com/@cabinetcalculator')) bad('channel link');
+if (!howto.includes('BreadcrumbList') || !howto.includes('Quick Calculator Demos')) bad('how-to seo');
+if (howto.includes('coming soon') || howto.includes('Coming soon')) bad('empty guides placeholder');
+if (howto.includes('Step-by-Step Guides')) bad('guides section should stay hidden until an article exists');
+if (/cabinetcal/i.test(howto.split(tag).join('').replace(/cabinetcalculator/ig, ''))) bad('how-to brand');
+if (locs.includes('https://cabinetcalculator.com/videos/')) bad('videos in sitemap');
+
+const drawer = load('dist/drawer-box-calculator/index.html', 'https://cabinetcalculator.com/drawer-box-calculator/');
+const drd = drawer.window.document;
+if (!drd.querySelector('#buy') || !drd.querySelector('#buy').previousElementSibling || drd.querySelector('#buy').previousElementSibling.textContent !== DISC) bad('drawer disclosure');
+const drawerLinks = [...drd.querySelectorAll('#buy a.paid')];
+if (drawerLinks.length < 3) bad('drawer links', drawerLinks.length);
+drawerLinks.forEach(a => { linkOk(a, 'drawer'); if (!a.parentElement.classList.contains('buy-foot')) bad('drawer pill'); });
+if (!drd.querySelector('#big') || !/20/.test(drd.querySelector('#big').textContent)) bad('drawer default size', drd.querySelector('#big') && drd.querySelector('#big').textContent);
+const drawerHtml = read('dist/drawer-box-calculator/index.html');
+if (!drawerHtml.includes('BreadcrumbList') || !drawerHtml.includes('"@type":"FAQPage"')) bad('drawer schema');
+if (!drawerHtml.includes('id="u-in"') || !drawerHtml.includes('id="u-mm"')) bad('drawer units');
+
+const filler = load('dist/cabinet-filler-strip-calculator/index.html', 'https://cabinetcalculator.com/cabinet-filler-strip-calculator/');
+const fd = filler.window.document;
+if (!fd.querySelector('#buy') || !fd.querySelector('#buy').previousElementSibling || fd.querySelector('#buy').previousElementSibling.textContent !== DISC) bad('filler disclosure');
+const fillerLinks = [...fd.querySelectorAll('#buy a.paid')];
+if (fillerLinks.length < 3) bad('filler links', fillerLinks.length);
+fillerLinks.forEach(a => { linkOk(a, 'filler'); if (!a.parentElement.classList.contains('buy-foot')) bad('filler pill'); });
+if (!fd.querySelector('#big') || !/3/.test(fd.querySelector('#big').textContent)) bad('filler default', fd.querySelector('#big') && fd.querySelector('#big').textContent);
+const fillerHtml = read('dist/cabinet-filler-strip-calculator/index.html');
+if (!fillerHtml.includes('BreadcrumbList') || !fillerHtml.includes('"@type":"FAQPage"')) bad('filler schema');
+
+['dist/index.html', 'dist/plywood-sheet-calculator/index.html', 'dist/shelf-spacing-calculator/index.html', 'dist/cabinet-door-calculator/index.html', 'dist/kitchen-cabinet-calculator/index.html', 'dist/kitchen-cabinet-cost-calculator/index.html'].forEach(f => {
+  const html = read(f);
+  if (!html.includes('id="u-in"') || !html.includes('id="u-mm"')) bad('units toggle missing', f);
+});
 
 console.log(errs ? `site checks: ${errs} errors` : 'site checks: ok');
 process.exitCode = errs ? 1 : 0;

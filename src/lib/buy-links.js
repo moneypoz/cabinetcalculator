@@ -23,12 +23,22 @@ function buyMeta(label) {
   if (l.includes('back') || l.includes('7/32') || l.includes('1/4')) return ['1/4 inch plywood 4x8', 'plywood'];
   if (l.includes('mdf')) return ['3/4 MDF 4x8 sheet', 'plywood'];
   if (l.includes('melamine')) return ['3/4 melamine board 4x8', 'plywood'];
-  if (l.includes('baltic') || l.includes('18 mm')) return ['18mm baltic birch plywood', 'plywood'];
+  if (l.includes('baltic') || l.includes('18 mm')) {
+    if (l.includes('1/2') || l.includes('12 mm')) return ['1/2 baltic birch plywood', 'plywood'];
+    if (l.includes('5/8') || l.includes('15 mm')) return ['5/8 baltic birch plywood', 'plywood'];
+    return ['18mm baltic birch plywood', 'plywood'];
+  }
   if (l.includes('plywood')) {
     if (l.includes('5/8') || l.includes('19/32')) return ['5/8 plywood 4x8', 'plywood'];
     if (l.includes('1/2') || l.includes('15/32')) return ['1/2 plywood 4x8', 'plywood'];
     return ['3/4 birch plywood 4x8', 'plywood'];
   }
+  if (l.includes('pocket') && l.includes('screw')) return ['pocket hole screws', 'pocket screws'];
+  if (l.includes('wood screw') || l.includes('cabinet screw')) return ['cabinet screws', 'cabinet screws'];
+  if (l.includes('filler')) return ['cabinet filler strip 3 inch', 'filler strip'];
+  if (l.includes('scribe') || l.includes('compass') || l.includes('contour')) return ['contour gauge scribe tool', 'scribe'];
+  if (l.includes('shim')) return ['wood shims', 'wood shims'];
+  if (l.includes('trim') || l.includes('scribe molding')) return ['cabinet scribe molding', 'finish trim'];
   return null;
 }
 function buyAffiliate(label) {

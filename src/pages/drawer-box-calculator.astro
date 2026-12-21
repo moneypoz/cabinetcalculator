@@ -1,0 +1,192 @@
+---
+import Base from '../layouts/Base.astro';
+import Disclosure from '../components/Disclosure.astro';
+import Related from '../components/Related.astro';
+import UnitsToggle from '../components/UnitsToggle.astro';
+import { AMAZON_TAG } from '../lib/affiliate.js';
+import { webApp } from '../lib/schema.js';
+import buyLinks from '../lib/buy-links.js?raw';
+import units from '../lib/units.js?raw';
+import core from '../lib/drawer-core.js?raw';
+const buyScript = `const AMZ_TAG=${JSON.stringify(AMAZON_TAG)};\n${buyLinks}`;
+const url = 'https://cabinetcalculator.com/drawer-box-calculator/';
+const faq = [
+  ['How wide should a drawer box be?', 'Side-mount slides need 1/2 in on each side, so the box is 1 in narrower than the opening. Undermount slides on this page use 3/8 in total clearance. Measure the opening between the cabinet sides, not the outside of the box.'],
+  ['How long should the box be?', 'As long as the slide. The calculator picks the longest standard slide that fits the cabinet depth with a little room at the back.'],
+  ['What plywood should I use?', '1/2 in Baltic birch is the usual side-mount box. Undermount slides work best with 5/8 in sides. A 1/4 in bottom sits in a groove. You can pick a 1/2 in bottom instead.'],
+  ['How is the box joined?', 'Simple mode is a butt-joint box, glued and screwed with pocket screws. The sides run the full depth. The front and back fit between them. Advanced can switch to 1/4 in rabbets in the sides.'],
+];
+const schema = [
+  webApp({ name: 'Drawer Box Calculator', url, description: 'Drawer box width, depth, height and a cut list for side-mount or undermount slides.', dateModified: '2026-12-21' }),
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="Drawer Box Calculator" description="Free drawer box calculator. Enter the cabinet opening and get the box size, a cut list for the sides, front, back and bottom, and the slides to buy." path="/drawer-box-calculator/" schema={schema} crumb="Drawer box calculator">
+<style>
+.big{font:700 clamp(30px,5vw,44px)/1.05 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums;margin:2px 0 4px}
+</style>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+<h1>Drawer Box Calculator</h1>
+<p class="lede">Enter the cabinet opening. You get the drawer box size, every part to cut, and what to buy.</p>
+<p class="byline">By the Cabinet Calculator team</p>
+<p class="checked">Math checked December 21, 2026. <a href="/about/#check">How we check it</a></p>
+</div></header>
+
+<main class="band" id="calc"><div class="wrap">
+<div class="tool">
+<aside class="pan" aria-label="Your drawer">
+  <div class="mode">
+    <div class="seg" role="group" aria-label="Mode">
+      <button type="button" id="m-s" aria-pressed="true">Simple</button>
+      <button type="button" id="m-a" aria-pressed="false">Advanced</button>
+    </div>
+    <UnitsToggle />
+    <p id="mtxt">Side-mount slides, 1/2 in plywood.</p>
+  </div>
+  <p class="ex">Example: a 21 in opening, 6 in high, in a 22 in deep cabinet. Change the numbers to yours.</p>
+  <div class="g2">
+    <div><label for="ow">Opening width (<span data-unit>in</span>)</label><input type="number" id="ow" value="21" min="4" step="0.0625" inputmode="decimal"></div>
+    <div><label for="oh">Opening height (<span data-unit>in</span>)</label><input type="number" id="oh" value="6" min="2" step="0.0625" inputmode="decimal"></div>
+  </div>
+  <p class="hint">Measure inside the cabinet, between the sides, and the height of the drawer space.</p>
+  <div class="g2" style="margin-top:10px">
+    <div><label for="dp">Cabinet depth (<span data-unit>in</span>)</label><input type="number" id="dp" value="22" min="8" step="0.0625" inputmode="decimal"></div>
+    <div><label for="slide">Slide type</label><select id="slide">
+      <option value="side" selected>Side-mount, 1/2 in each side</option>
+      <option value="under">Undermount, 3/8 in total</option></select></div>
+  </div>
+  <p class="hint" id="slidehint">Side-mount slides take 1/2 in each side, 1 in total. The box is 1 in narrower than the opening.</p>
+  <div class="g2" style="margin-top:10px">
+    <div><label for="th">Material thickness</label><select id="th">
+      <option value="half" selected>1/2 in Baltic birch</option>
+      <option value="five8">5/8 in plywood</option></select></div>
+    <div><label for="bot">Bottom panel</label><select id="bot">
+      <option value="quarter" selected>1/4 in plywood in a groove</option>
+      <option value="half">1/2 in bottom</option></select></div>
+  </div>
+  <div class="adv" id="adv" hidden>
+    <h3>Joinery</h3>
+    <div class="seg" role="group" aria-label="Joinery">
+      <button type="button" id="j-b" aria-pressed="true">Butt / pocket screw</button>
+      <button type="button" id="j-r" aria-pressed="false">Rabbet</button>
+    </div>
+    <p class="hint" id="jhint">Sides run full depth. Front and back fit between the sides. Pocket screws or wood screws, glued.</p>
+  </div>
+</aside>
+
+<section class="right" aria-label="Results">
+  <div id="warn"></div>
+  <div class="pan">
+    <div class="row"><h2>What to buy</h2><div class="acts"><button type="button" class="btn ghost" id="copy">Copy</button><span id="msg" aria-live="polite"></span></div></div>
+    <p class="lead" id="sum"></p>
+    <Disclosure />
+    <ul class="buy" id="buy"></ul>
+  </div>
+  <div class="pan">
+    <h2>Drawer box size</h2>
+    <p class="big" id="big"></p>
+    <p class="small" id="alt" style="margin:0"></p>
+    <p class="small" id="join" style="margin:8px 0 0"></p>
+  </div>
+  <div class="pan">
+    <h2>Cut list</h2>
+    <div class="scroll"><table id="cl"><thead><tr><th>ID</th><th>Part</th><th class="n">Qty</th><th class="n">Length</th><th class="n">Width</th></tr></thead><tbody></tbody></table></div>
+    <p class="small" id="clnote" style="margin:8px 0 0"></p>
+  </div>
+</section>
+</div>
+</div></main>
+
+<section class="band" id="how" style="padding-top:0"><div class="wrap cols">
+<div>
+  <h2>How the sizes are worked out</h2>
+  <ul class="f">
+    <li>Side-mount: box width = opening − 1 in. Box height = opening height − 1 in, rounded down to 1/4 in.</li>
+    <li>Undermount: box width = opening − 3/8 in. Box height = opening − 13/16 in, rounded down to 1/4 in. Use 5/8 in sides.</li>
+    <li>Box depth = slide length: the longest standard slide that fits the cabinet depth, with 1/2 in to spare on side-mount slides.</li>
+    <li>Simple joinery: butt joints. Sides are full depth. Front and back = box width − 2 × thickness. The bottom sits in a 1/4 in deep groove.</li>
+  </ul>
+</div>
+<div>
+  <h2>Bottom and back</h2>
+  <p>The 1/4 in bottom slides in from the back, so the back is shorter and sits on top of the bottom. Groove the sides and the front 1/4 in deep, 1/2 in up from the bottom edge. Cut one side first and check the groove with the plywood you bought.</p>
+</div>
+</div></section>
+
+<section class="band" id="faq" style="padding-top:0"><div class="wrap">
+  <h2>Common questions</h2>
+  <div class="cols">
+    <div>{faq.slice(0, 2).map(([q, a]) => <><h3>{q}</h3><p>{a}</p></>)}</div>
+    <div>{faq.slice(2).map(([q, a]) => <><h3>{q}</h3><p>{a}</p></>)}</div>
+  </div>
+</div></section>
+
+<Related />
+
+<script is:inline set:html={units + '\n' + core}></script>
+<script is:inline set:html={buyScript}></script>
+<script is:inline>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let mode='s', joinery='butt', last='';
+try{if(localStorage.getItem('cc-drawer-mode')==='a')mode='a'}catch(e){}
+function setMode(m){
+  mode=m;$('#m-s').setAttribute('aria-pressed',m==='s');$('#m-a').setAttribute('aria-pressed',m==='a');
+  $('#adv').hidden=m!=='a';
+  $('#mtxt').textContent=m==='s'?'Side-mount slides, 1/2 in plywood.':'Joinery, thickness and the bottom panel.';
+  try{localStorage.setItem('cc-drawer-mode',m)}catch(e){}
+  calc();
+}
+function setJoin(j){
+  joinery=j;$('#j-b').setAttribute('aria-pressed',j==='butt');$('#j-r').setAttribute('aria-pressed',j==='rabbet');
+  $('#jhint').textContent=j==='butt'?'Sides run full depth. Front and back fit between the sides. Pocket screws or wood screws, glued.':'Cut 1/4 in rabbets in the sides. Front and back are 1/2 in longer than the inside width.';
+  calc();
+}
+function paintInputs(){
+  ['ow','oh','dp'].forEach(id=>{const el=$('#'+id);el.step=ccStep(0.0625);});
+}
+function calc(){
+  paintInputs();
+  const o={openingW:ccReadIn($('#ow'),21),openingH:ccReadIn($('#oh'),6),depth:ccReadIn($('#dp'),22),slide:$('#slide').value,thick:$('#th').value,bottom:$('#bot').value,joinery:mode==='a'?joinery:'butt'};
+  if($('#slide').value==='under'&&mode==='s'){o.thick='five8';$('#th').value='five8'}
+  $('#slidehint').textContent=o.slide==='under'?'Undermount slides take 3/8 in total. Blum-style boxes use 5/8 in sides.':'Side-mount slides take 1/2 in each side, 1 in total. The box is 1 in narrower than the opening.';
+  const r=drawerBox(o);
+  const bad=[...r.errors];
+  $('#warn').innerHTML=bad.length?`<div class="warn">${bad.map(esc).join('<br>')}</div>`:'';
+  $('#warn').hidden=!bad.length;
+  if(bad.length&&!r.parts.length){$('#big').textContent='–';$('#buy').innerHTML='';$('#cl tbody').innerHTML='';last='';return}
+  $('#big').textContent=ccDim(r.boxW)+' × '+ccDim(r.boxD)+' × '+ccDim(r.boxH)+' '+ccUnitName();
+  $('#alt').textContent='Width × depth × height. Slide length '+ccDimU(r.slideLen)+'.';
+  $('#join').textContent=r.joinery==='rabbet'?'Joinery: 1/4 in rabbets in the sides. Front and back sit in the rabbets. Bottom in a 1/4 in deep groove.':'Joinery: simple butt / pocket-screw box. Sides run full depth. Front and back fit between the sides. 1/4 in deep dado groove for the bottom.';
+  $('#cl tbody').innerHTML=r.parts.map(p=>`<tr><td><span class="id">${p.id}</span></td><td>${esc(p.name)} <small>${esc(p.note)}</small></td><td class="n">${p.q}</td><td class="n">${ccDim(p.l)}</td><td class="n">${ccDim(p.w)}</td></tr>`).join('');
+  $('#clnote').textContent=(ccIsMm()?'Millimetres, to 0.1 mm.':'Inches, to the nearest 1/16.')+' Cut one part first and check it.';
+  const ply=r.thickKey==='five8'?'5/8 plywood for the drawer box':'1/2 Baltic birch plywood for the drawer box';
+  const bot=r.bottomKey==='half'?'1/2 plywood for the drawer bottom':'1/4 plywood for the drawer bottom';
+  const slides=r.slide==='under'?`${r.slideLen} in undermount drawer slides`:`${r.slideLen} in side-mount drawer slides`;
+  const items=[[1,slides,'One pair'],[1,ply,''],[1,bot,''],[1,'pocket hole screws','Or wood screws, glued']];
+  $('#sum').textContent=`One drawer box, ${ccDimU(r.boxW)} wide.`;
+  $('#buy').innerHTML=items.map(([v,l,s])=>{const link=buyAffiliate(l),foot=link?`<span class="buy-foot">${s?`<small>${esc(s)}</small>`:''}${link}</span>`:(s?`<small>${esc(s)}</small>`:'');return `<li><b>${v}</b><span>${esc(l)}${foot}</span></li>`}).join('');
+  last=['DRAWER BOX (cabinetcalculator.com/drawer-box-calculator/)',`Box ${ccDim(r.boxW)} x ${ccDim(r.boxD)} x ${ccDim(r.boxH)} ${ccUnitName()}`,...r.parts.map(p=>`${p.id}  ${p.name}  x${p.q}  ${ccDim(p.l)} x ${ccDim(p.w)}`)].join('\n');
+}
+function showFromState(){
+  // keep stored inch defaults when the unit flips: rewrite fields from the current inch values
+}
+$('#slide').addEventListener('change',()=>{if($('#slide').value==='under')$('#th').value='five8';else if(mode==='s')$('#th').value='half';calc()});
+['#ow','#oh','#dp','#th','#bot'].forEach(s=>$(s).addEventListener('input',calc));
+$('#m-s').addEventListener('click',()=>setMode('s'));
+$('#m-a').addEventListener('click',()=>setMode('a'));
+$('#j-b').addEventListener('click',()=>setJoin('butt'));
+$('#j-r').addEventListener('click',()=>setJoin('rabbet'));
+$('#copy').addEventListener('click',async()=>{if(!last)return;try{await navigator.clipboard.writeText(last);$('#msg').textContent='Copied'}catch(e){$('#msg').textContent='Copy is blocked here.'}setTimeout(()=>$('#msg').textContent='',2500)});
+const inchState={ow:21,oh:6,dp:22};
+function readState(){inchState.ow=ccReadIn($('#ow'),inchState.ow);inchState.oh=ccReadIn($('#oh'),inchState.oh);inchState.dp=ccReadIn($('#dp'),inchState.dp)}
+function writeState(){['ow','oh','dp'].forEach(k=>{$('#'+k).value=ccShowIn(inchState[k]);$('#'+k).step=ccStep(0.0625)})}
+['#ow','#oh','#dp'].forEach(s=>$(s).addEventListener('input',readState));
+ccMountUnits(()=>{writeState();calc()});
+writeState();
+setMode(mode);
+/*hook*/
+}
+</script>
+</Base>

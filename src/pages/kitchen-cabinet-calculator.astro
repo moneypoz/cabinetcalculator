@@ -2,10 +2,12 @@
 import Base from '../layouts/Base.astro';
 import Disclosure from '../components/Disclosure.astro';
 import Related from '../components/Related.astro';
+import UnitsToggle from '../components/UnitsToggle.astro';
 import { MATH_CHECKED, MATH_CHECKED_ISO } from '../lib/checked.js';
 import { AMAZON_TAG } from '../lib/affiliate.js';
 import { webApp } from '../lib/schema.js';
 import buyLinks from '../lib/buy-links.js?raw';
+import units from '../lib/units.js?raw';
 import core from '../lib/cabinet-core.js?raw';
 import kcore from '../lib/kitchen-core.js?raw';
 import v3 from '../lib/view3d.js?raw';
@@ -54,10 +56,14 @@ const schema = webApp({
 <main class="band" id="calc"><div class="wrap">
 <div class="tool">
 <aside class="pan" aria-label="Your wall">
+  <div class="unitrow"><UnitsToggle /></div>
   <span class="lab">Wall length</span>
-  <div class="g2">
+  <div class="g2" id="wall-in">
     <div><label for="ft" class="hint" style="margin:0">Feet</label><input type="number" id="ft" value="14" min="0" step="1" inputmode="numeric"></div>
     <div><label for="in" class="hint" style="margin:0">Inches</label><input type="number" id="in" value="0" min="0" step="0.125" inputmode="decimal"></div>
+  </div>
+  <div id="wall-mm" hidden>
+    <label for="m" class="hint" style="margin:0">Meters</label><input type="number" id="m" value="4.267" min="0" step="0.001" inputmode="decimal">
   </div>
   <p class="hint">Measure one straight wall, corner to corner, at countertop height. L-shaped kitchen? See Options.</p>
 
@@ -119,7 +125,7 @@ const schema = webApp({
     <div class="pan">
       <h2>Cut list</h2>
       <div class="scroll"><table id="cl"><thead><tr><th>ID</th><th>Part</th><th class="n">Qty</th><th class="n">Length</th><th class="n">Width</th></tr></thead><tbody></tbody></table></div>
-      <p class="small" style="margin:8px 0 0">Inches, to the nearest 1/16. Length runs with the wood grain. Quantities are for all cabinets of that size. Cut one part first and check it.</p>
+      <p class="small" id="clnote" style="margin:8px 0 0">Inches, to the nearest 1/16. Length runs with the wood grain. Quantities are for all cabinets of that size. Cut one part first and check it.</p>
     </div>
   </details>
 </section>
@@ -165,7 +171,7 @@ const schema = webApp({
 
 <Related />
 
-<script is:inline set:html={core + "\n" + kcore + "\n" + v3}></script>
+<script is:inline set:html={units + "\n" + core + "\n" + kcore + "\n" + v3}></script>
 <script is:inline set:html={buyScript}></script>
 <script is:inline>
 {
@@ -174,14 +180,14 @@ const NM={fridge:'Fridge',range:'Range',sink:'Sink base',dw:'Dishwasher',base:'B
 const FRONTS={0:'Doors',1:'Drawer, doors',3:'3 drawers',4:'4 drawers'};
 let st={len:168,fridge:36,range:30,sink:36,dw:24,lw:true,rw:true,uh:30,win:false,style:'fl',fronts:1,slide:'side'},items=[];
 
-const opt=(arr,v)=>arr.map(x=>`<option value="${x}"${x==v?' selected':''}>${fr(x)}</option>`).join('');
+const opt=(arr,v)=>arr.map(x=>`<option value="${x}"${x==v?' selected':''}>${ccIsMm()?ccFmtMm(x):frIn(x)}</option>`).join('');
 function drawList(){
   const n=items.length;
   $('#lay').innerHTML=items.map((t,i)=>`<li><button type="button" class="mv" data-mv="${i}" data-d="-1" aria-label="Move ${NM[t.k]} left"${i?'':' disabled'}>◀</button><button type="button" class="mv" data-mv="${i}" data-d="1" aria-label="Move ${NM[t.k]} right"${i<n-1?'':' disabled'}>▶</button>
     <span class="nm">${NM[t.k]}${t.k==='base'?`<select class="fr" data-dr="${i}" aria-label="Base cabinet ${i+1} fronts">${Object.entries(FRONTS).map(([v,l])=>`<option value="${v}"${+v===(t.dr||0)?' selected':''}>${l}</option>`).join('')}</select>`:''}</span>${t.k==='base'?`<select data-w="${i}" aria-label="Base cabinet ${i+1} width">${opt(BW,t.w)}</select>`:`<span class="fixw">${fr(t.w)}</span>`}
     <button type="button" class="x" data-del="${i}" aria-label="Remove ${NM[t.k]}">×</button></li>`).join('')||'<li><span class="nm">Nothing yet. Add a base cabinet.</span></li>';
 }
-const ftin=x=>{const f=Math.floor(x/12+1e-9),i=x-f*12;return ((f?f+' ft ':'')+(i>1e-9||!f?fr(i)+' in':'')).trim()};
+const ftin=x=>ccFeet(x);
 let J=null;
 function calc(){
   J=job(st,items);const{S,e,G,rows,SG,nF,bF,hw,band}=J,bad=[...J.warn];
@@ -276,9 +282,10 @@ function drawWall(){
 
 function readTop(){const n=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>=0?v:d};
   $('#winl').hidden=!+$('#sink').value;
-  st={...st,fronts:+$('#fronts').value,slide:$('#slide').value,win:$('#win').checked&&!!+$('#sink').value,len:n('#ft',0)*12+n('#in',0),fridge:+$('#fridge').value,range:+$('#range').value,sink:+$('#sink').value,dw:+$('#dw').value,lw:$('#lw').checked,rw:$('#rw').checked,uh:+$('#uh').value}}
+  const len=ccIsMm()?((parseFloat($('#m').value)||0)*1000/25.4):(n('#ft',0)*12+n('#in',0));
+  st={...st,fronts:+$('#fronts').value,slide:$('#slide').value,win:$('#win').checked&&!!+$('#sink').value,len,fridge:+$('#fridge').value,range:+$('#range').value,sink:+$('#sink').value,dw:+$('#dw').value,lw:$('#lw').checked,rw:$('#rw').checked,uh:+$('#uh').value}}
 function reset(){readTop();items=suggest(st);drawList();calc()}
-['#ft','#in','#fridge','#range','#sink','#dw','#lw','#rw','#fronts'].forEach(s=>$(s).addEventListener('input',reset));
+['#ft','#in','#m','#fridge','#range','#sink','#dw','#lw','#rw','#fronts'].forEach(s=>$(s).addEventListener('input',reset));
 ['#uh','#win','#slide'].forEach(s=>$(s).addEventListener('input',()=>{readTop();calc()}));
 $('#reset').addEventListener('click',reset);
 const setStyle=s=>{st.style=s;$('#st-fl').setAttribute('aria-pressed',s==='fl');$('#st-ff').setAttribute('aria-pressed',s==='ff');calc()};
@@ -301,6 +308,14 @@ addEventListener('hashchange',()=>{if(location.hash==='#diagrams')openDet()});
 document.querySelectorAll('a[href="#diagrams"]').forEach(a=>a.addEventListener('click',openDet));
 addEventListener('beforeprint',()=>{openDet();$('#opts').open=true});
 if(location.hash==='#diagrams')openDet();
+ccMountUnits(()=>{
+  const mm=ccIsMm();
+  $('#wall-in').hidden=mm;$('#wall-mm').hidden=!mm;
+  if(mm)$('#m').value=(st.len*25.4/1000).toFixed(3);else{$('#ft').value=Math.floor(st.len/12);$('#in').value=+(st.len%12).toFixed(3)}
+  const note=$('#clnote');if(note)note.textContent=(mm?'Millimetres, to 0.1 mm.':'Inches, to the nearest 1/16.')+' Length runs with the wood grain. Quantities are for all cabinets of that size. Cut one part first and check it.';
+  document.querySelectorAll('#fridge option,#range option,#sink option,#dw option').forEach(o=>{const v=+o.value;if(!v)return;o.textContent=ccIsMm()?ccFmtMm(v)+' mm':v+' in'});
+  drawList();calc();
+});
 /*hook*/reset();
 }
 </script>
