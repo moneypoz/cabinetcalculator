@@ -61,6 +61,9 @@ try {
   if (!/mm/.test(fMm.querySelector('#big').textContent) || !/76/.test(fMm.querySelector('#big').textContent)) bad('filler metric', fMm.querySelector('#big').textContent);
   const home = load('index.html', 'mm');
   if (!home.querySelector('#u-mm') || home.querySelector('#u-mm').getAttribute('aria-pressed') !== 'true') bad('home metric toggle');
+  const homeBuy = home.querySelector('#buy') ? home.querySelector('#buy').textContent : '';
+  if (/5\.6 in/.test(homeBuy) || /7\/32 in/.test(homeBuy)) bad('home metric back label', homeBuy);
+  if (!/5\.6 mm plywood for backs/.test(homeBuy)) bad('home metric back thickness', homeBuy);
 } catch (e) {
   bad('metric page load', e.message);
 }

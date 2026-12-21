@@ -269,14 +269,14 @@ function calc(){
     r.P.forEach((p,k)=>{
       if(p.l<=0||p.w<=0){bad.push(`Cabinet ${i+1}: the ${p.name.toLowerCase()} comes out too small. Check the sizes.`);return}
       const L=lab(id++),tq=p.q*q;ids[p.name]=L;lets[k]=L;
-      rows.push({id:L,name:p.name+((x=>x?' ('+x+')':'')([(p.m==='back'?fr(S.bt)+' in':p.m==='ff'?'1×2':p.m==='dbox'?(r.D.dt>0.5?'5/8':'1/2')+' in':p.m==='dbot'?'1/4 in':''),p.note].filter(Boolean).join('; '))),q:tq,l:p.l,w:p.w});
+      rows.push({id:L,name:p.name+((x=>x?' ('+x+')':'')([(p.m==='back'?fru(S.bt):p.m==='ff'?'1×2':p.m==='dbox'?fru(r.D.dt>0.5?0.625:0.5):p.m==='dbot'?fru(0.25):''),p.note].filter(Boolean).join('; '))),q:tq,l:p.l,w:p.w});
       band+=p.band*tq;
       for(let j=0;j<tq;j++){if(p.m==='ff')ff.push(p.l);else pcs.push({...p,id:L})}
     });
-    const dr=r.P.find(p=>p.name==='Door');if(dr&&dr.w>650/25.4)bad.push(`Cabinet ${i+1}: each door is ${fr(dr.w)} in wide. Hinge makers only cover doors up to about 25-1/2 in (650 mm). Split it into two cabinets.`);
-    const shf=r.P.find(p=>p.name==='Shelf');if(shf&&shf.l>36)bad.push(`Cabinet ${i+1}: the shelves are ${fr(shf.l)} in long. Plywood shelves that long sag, even with a hardwood strip. Split it into two cabinets or add a divider in the middle.`);
-    r.P.filter(p=>p.m!=='ff'&&Math.max(p.l,p.w)>S.SL-0.5+1e-9&&Math.max(p.l,p.w)<=S.SL+1e-9).forEach(p=>bad.push(`Cabinet ${i+1}: the ${p.name.toLowerCase()} is ${fr(Math.max(p.l,p.w))} in long, the full length of the sheet. There is no room to trim a damaged or out-of-square factory end. Measure your sheets first, or pick a 4×10 sheet in Advanced.`));
-    r.P.filter(p=>p.m==='ff'&&p.l>96).forEach(p=>bad.push(`Cabinet ${i+1}: the ${p.name.toLowerCase()} is ${fr(p.l)} in long, more than an 8 ft board. Buy 10 ft 1×2 boards for it.`));
+    const dr=r.P.find(p=>p.name==='Door');if(dr&&dr.w>650/25.4)bad.push(`Cabinet ${i+1}: each door is ${fru(dr.w)} wide. Hinge makers only cover doors up to about 25-1/2 in (650 mm). Split it into two cabinets.`);
+    const shf=r.P.find(p=>p.name==='Shelf');if(shf&&shf.l>36)bad.push(`Cabinet ${i+1}: the shelves are ${fru(shf.l)} long. Plywood shelves that long sag, even with a hardwood strip. Split it into two cabinets or add a divider in the middle.`);
+    r.P.filter(p=>p.m!=='ff'&&Math.max(p.l,p.w)>S.SL-0.5+1e-9&&Math.max(p.l,p.w)<=S.SL+1e-9).forEach(p=>bad.push(`Cabinet ${i+1}: the ${p.name.toLowerCase()} is ${fru(Math.max(p.l,p.w))} long, the full length of the sheet. There is no room to trim a damaged or out-of-square factory end. Measure your sheets first, or pick a 4×10 sheet in Advanced.`));
+    r.P.filter(p=>p.m==='ff'&&p.l>96).forEach(p=>bad.push(`Cabinet ${i+1}: the ${p.name.toLowerCase()} is ${fru(p.l)} long, more than an 8 ft board. Buy 10 ft 1×2 boards for it.`));
     r.D.warn.forEach(t=>bad.push(`Cabinet ${i+1}: ${t}`));
     addHw(hw,r.hw,q);
   });
@@ -325,17 +325,17 @@ function buildSteps(g){
   const {c,S,ids,r}=g,FF=S.style==='ff',type=c.type,toe=type==='wall'?0:S.toe,has=n=>!!ids[n];
   const U=Object.keys(r.D.slides||{}).some(k=>/undermount/.test(k)),st=[],add=(t,x,parts,keys,hi)=>st.push({t,x,parts:parts.filter(has),add:keys||[],hi:hi||keys||[]});
   add('Cut the parts','Cut every part using the cutting diagram. Cut one side first and check it against the cut list. Write each part\'s letter on it in pencil, and mark which face of each side will show.',['Side'],['sideraw']);
-  if(toe)add('Notch the sides',`Cut a notch at the front bottom of each side, ${fr(toe)} in high and ${fr(notch(S))} in deep. This makes room for your toes. A jigsaw works.`,['Side'],['side'],['side']);
+  if(toe)add('Notch the sides',`Cut a notch at the front bottom of each side, ${fru(toe)} high and ${fru(notch(S))} deep. This makes room for your toes. A jigsaw works.`,['Side'],['side'],['side']);
   if(r.P.some(p=>p.band>0))add('Edge band','Iron edge banding onto the edges the cut list says to band, then trim it flush. It\'s easiest now, while the parts are loose.',[],[],FF?[]:['band']);
   if(has('Shelf'))add('Drill shelf pin holes',`Drill two rows of holes on the inside of both sides, about 2 in from the front and back edges${r.D.boxes.length?', below where the drawer goes':''}. A shelf pin jig keeps them level from side to side.`,['Side'],['pins'],['pins']);
   const up=toe+r.lift;
-  add('Attach the bottom',`Glue and screw the bottom between the sides, flush with their front and back edges, ${up>0?`with its underside ${fr(up)} in up from the bottom of the sides`:'flush with the bottom of the sides'}. Draw that line on the inside of each side first. Drill countersunk pilot holes so the plywood edge doesn't split, then drive 1-5/8 in screws through the sides about every 6 in. Clamp it square while you work. If a side will show, use pocket screws from underneath instead.`,['Bottom'],['bottom']);
+  add('Attach the bottom',`Glue and screw the bottom between the sides, flush with their front and back edges, ${up>0?`with its underside ${fru(up)} up from the bottom of the sides`:'flush with the bottom of the sides'}. Draw that line on the inside of each side first. Drill countersunk pilot holes so the plywood edge doesn't split, then drive 1-5/8 in screws through the sides about every 6 in. Clamp it square while you work. If a side will show, use pocket screws from underneath instead.`,['Bottom'],['bottom']);
   if(has('Toe kick'))add('Add the toe kick','Glue and screw the toe kick between the sides, under the bottom, with its front face level with the back of the notches.',['Toe kick'],['toe']);
   if(has('Top strip'))add('Add the top strips','Glue and screw both strips between the sides, flush with the top. The front one lies flat at the front. The back one stands on edge at the back, so you can screw through it into the wall later.',['Top strip'],['topf','topb']);
   if(has('Top'))add('Add the top','Glue and screw the top between the sides, flush with the top ends and the front and back edges.',['Top'],['top']);
   if(has('Hanging rail')){const two=r.P.find(p=>p.name==='Hanging rail').q>1;add(two?'Add the hanging rails':'Add the hanging rail',`Glue and screw ${two?'the rails':'the rail'} between the sides, on edge and flush with the back: ${two?'one under the top and one on top of the bottom':'right under the top'}. You'll screw through ${two?'them':'it'} into the wall.`,['Hanging rail'],['rail'])}
-  if(has('Fixed shelf'))add('Add the fixed shelf',`Glue and screw it between the sides, with its top face ${fr(r.mid)} in up from the bottom of the sides.${r.mid===34.5?' That matches your base cabinets, so the door lines up.':''}`,['Fixed shelf'],['fixed']);
-  add('Square it and add the back',`Measure both diagonals of the box. When they match, it's square. Glue and nail the back over the back edges with ${S.bt>0.3?'1-1/4':'1'} in brads every 4 to 6 in${toe?`, its bottom edge ${fr(toe)} in up`:''}. The back keeps the box square.`,['Back'],['back']);
+  if(has('Fixed shelf'))add('Add the fixed shelf',`Glue and screw it between the sides, with its top face ${fru(r.mid)} up from the bottom of the sides.${r.mid===34.5?' That matches your base cabinets, so the door lines up.':''}`,['Fixed shelf'],['fixed']);
+  add('Square it and add the back',`Measure both diagonals of the box. When they match, it's square. Glue and nail the back over the back edges with ${S.bt>0.3?'1-1/4':'1'} in brads every 4 to 6 in${toe?`, its bottom edge ${fru(toe)} up`:''}. The back keeps the box square.`,['Back'],['back']);
   if(FF){const op=ffOpenings(g).map(fr),ol=op.length>1?`${op.slice(0,-1).join(', ')} and ${op[op.length-1]}`:op[0];
     add('Add the face frame',`Glue and pocket-screw the rails between the stiles. ${op.length>1?`The openings between the rails, from the bottom, are ${ol} in.`:`The opening between the rails is ${ol} in high.`} The bottom rail's top edge is level with the cabinet floor. Glue and nail the frame on, flush with the outside of the sides and the top.`,['Face frame stile','Face frame rail'],['ff'])}
   if(r.D.boxes.length){

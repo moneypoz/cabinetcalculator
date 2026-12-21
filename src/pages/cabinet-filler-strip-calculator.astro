@@ -169,7 +169,7 @@ function calc(){
   $('#scribe').textContent=r.scribe||'';
   const items=[];
   if(r.fillers.length){
-    items.push([r.fillers.length,r.fillers.length===1?'filler strip, 3 in wide':'filler strips, 3 in wide','Rip to the width above']);
+    items.push([r.fillers.length,r.fillers.length===1?`filler strip, ${ccDimU(r.stockW)} wide`:`filler strips, ${ccDimU(r.stockW)} wide`,'Rip to the width above']);
     items.push([1,'scribe or compass','Mark the wall line']);
     items.push([1,'wood shims','Level the cabinets first']);
     items.push([1,'cabinet screws','Hold the filler while you fasten it']);

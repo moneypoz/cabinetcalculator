@@ -191,15 +191,15 @@ const ftin=x=>ccFeet(x);
 let J=null;
 function calc(){
   J=job(st,items);const{S,e,G,rows,SG,nF,bF,hw,band}=J,bad=[...J.warn];
-  $('#used').textContent=ftin(e.used);$('#fil').textContent=e.left>=0?fr(e.left)+' in':'none';$('#wall').textContent=ftin(st.len);
+  $('#used').textContent=ftin(e.used);$('#fil').textContent=e.left>=0?fru(e.left):'none';$('#wall').textContent=ftin(st.len);
   const apw=items.filter(t=>t.k!=='base').reduce((a,t)=>a+t.w,0),minf=(st.lw?MINF:0)+(st.rw?MINF:0);
   if(apw+minf>st.len+1e-9)bad.push(`Your appliances and fillers need ${ftin(apw+minf)}, but the wall is ${ftin(st.len)}. Pick a smaller appliance or set one to None above, or move one to another wall.`);
-  else if(e.left<-1e-9)bad.push(`The layout is ${fr(-e.left)} in longer than the wall. Make a base cabinet smaller or remove one.`);
-  else{[[st.lw,e.L,'left'],[st.rw,e.R,'right']].forEach(([w,v,s])=>{if(w&&items.length&&v<MINF-1e-9)bad.push(`The ${s} filler is only ${fr(v)} in. Doors may hit the wall. Make a cabinet 3 in smaller.`)});
-    const room=e.left-(st.lw?MINF:0)-(st.rw?MINF:0);if(room>=9-1e-9)bad.push(`There is ${fr(room)} in of unused space. Add a cabinet or make one wider.`)
+  else if(e.left<-1e-9)bad.push(`The layout is ${fru(-e.left)} longer than the wall. Make a base cabinet smaller or remove one.`);
+  else{[[st.lw,e.L,'left'],[st.rw,e.R,'right']].forEach(([w,v,s])=>{if(w&&items.length&&v<MINF-1e-9)bad.push(`The ${s} filler is only ${fru(v)}. Doors may hit the wall. Make a cabinet 3 in smaller.`)});
+    const room=e.left-(st.lw?MINF:0)-(st.rw?MINF:0);if(room>=9-1e-9)bad.push(`There is ${fru(room)} of unused space. Add a cabinet or make one wider.`)
     // counter next to the range (NKBA: at least 12 in on one side and 15 in on the other)
     const run=(i,d)=>{let s=0;for(let j=i+d;j>=0&&j<items.length;j+=d){const k=items[j].k;if(k==='fridge'||k==='range')break;s+=items[j].w}return s};
-    items.forEach((t,i)=>{if(t.k!=='range')return;const a=run(i,-1),b=run(i,1);if(Math.min(a,b)<12-1e-9||Math.max(a,b)<15-1e-9)bad.push(`The range has ${fr(a)} in of counter on its left and ${fr(b)} in on its right. Kitchen planning guides (NKBA) ask for at least 12 in on one side and 15 in on the other, for safety. Move it or add a base cabinet.`)});
+    items.forEach((t,i)=>{if(t.k!=='range')return;const a=run(i,-1),b=run(i,1);if(Math.min(a,b)<12-1e-9||Math.max(a,b)<15-1e-9)bad.push(`The range has ${fru(a)} of counter on its left and ${fru(b)} on its right. Kitchen planning guides (NKBA) ask for at least 12 in on one side and 15 in on the other, for safety. Move it or add a base cabinet.`)});
     // a dishwasher at the end of the run has no cabinet side to hold the countertop
     [0,items.length-1].forEach(i=>{if(items[i]&&items[i].k==='dw')bad.push('The dishwasher is at the end of the run. Add a finished end panel beside it to hold up the countertop (not in the cut list), or move it.')});
   }
@@ -276,7 +276,7 @@ function drawWall(){
       tag(c.x+c.w/2,toe+(rw.length>2?rw[0].y+rw[0].h-toe:BASEH-toe)*(rw.length>2?0.5:0.4),c.g.no)}});
   // floor and overall size
   o+=`<path d="M0 ${Y(0)}H${W+2*mx}" stroke="var(--ink)" stroke-width=".6"/>`;
-  const yy=Y(-12);o+=`<path d="M${mx} ${yy}H${mx+st.len}M${mx} ${yy-2}v4M${mx+st.len} ${yy-2}v4" stroke="var(--ink)" stroke-width=".35"/>`;T(st.len/2,-17.5,`Wall ${ftin(st.len)} (${fr(st.len)} in)`,3.4,'var(--ink)',700);
+  const yy=Y(-12);o+=`<path d="M${mx} ${yy}H${mx+st.len}M${mx} ${yy-2}v4M${mx+st.len} ${yy-2}v4" stroke="var(--ink)" stroke-width=".35"/>`;T(st.len/2,-17.5,`Wall ${ftin(st.len)} (${fru(st.len)})`,3.4,'var(--ink)',700);
   $('#kfig').innerHTML=`<svg viewBox="0 0 ${W+2*mx} ${H}" role="img" aria-label="Front view of the kitchen wall with cabinets numbered" font-family="Barlow,sans-serif">${o}</svg>`;
 }
 

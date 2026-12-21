@@ -52,8 +52,8 @@ const schema = [
   <div class="g2" style="margin-top:10px">
     <div><label for="dp">Cabinet depth (<span data-unit>in</span>)</label><input type="number" id="dp" value="22" min="8" step="0.0625" inputmode="decimal"></div>
     <div><label for="slide">Slide type</label><select id="slide">
-      <option value="side" selected>Side-mount, 1/2 in each side</option>
-      <option value="under">Undermount, 3/8 in total</option></select></div>
+      <option value="side" selected>Side-mount</option>
+      <option value="under">Undermount</option></select></div>
   </div>
   <p class="hint" id="slidehint">Side-mount slides take 1/2 in each side, 1 in total. The box is 1 in narrower than the opening.</p>
   <div class="g2" style="margin-top:10px">
@@ -61,7 +61,7 @@ const schema = [
       <option value="half" selected>1/2 in Baltic birch</option>
       <option value="five8">5/8 in plywood</option></select></div>
     <div><label for="bot">Bottom panel</label><select id="bot">
-      <option value="quarter" selected>1/4 in plywood in a groove</option>
+      <option value="quarter" selected>1/4 in groove</option>
       <option value="half">1/2 in bottom</option></select></div>
   </div>
   <div class="adv" id="adv" hidden>
@@ -163,7 +163,7 @@ function calc(){
   $('#clnote').textContent=(ccIsMm()?'Millimetres, to 0.1 mm.':'Inches, to the nearest 1/16.')+' Cut one part first and check it.';
   const ply=r.thickKey==='five8'?'5/8 plywood for the drawer box':'1/2 Baltic birch plywood for the drawer box';
   const bot=r.bottomKey==='half'?'1/2 plywood for the drawer bottom':'1/4 plywood for the drawer bottom';
-  const slides=r.slide==='under'?`${r.slideLen} in undermount drawer slides`:`${r.slideLen} in side-mount drawer slides`;
+  const slides=r.slide==='under'?`${ccDimU(r.slideLen)} undermount drawer slides`:`${ccDimU(r.slideLen)} side-mount drawer slides`;
   const items=[[1,slides,'One pair'],[1,ply,''],[1,bot,''],[1,'pocket hole screws','Or wood screws, glued']];
   $('#sum').textContent=`One drawer box, ${ccDimU(r.boxW)} wide.`;
   $('#buy').innerHTML=items.map(([v,l,s])=>{const link=buyAffiliate(l),foot=link?`<span class="buy-foot">${s?`<small>${esc(s)}</small>`:''}${link}</span>`:(s?`<small>${esc(s)}</small>`:'');return `<li><b>${v}</b><span>${esc(l)}${foot}</span></li>`}).join('');
