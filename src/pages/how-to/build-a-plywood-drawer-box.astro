@@ -1,0 +1,302 @@
+---
+import Base from '../../layouts/Base.astro';
+import Disclosure from '../../components/Disclosure.astro';
+import Paid from '../../components/Paid.astro';
+
+const pageUrl = 'https://cabinetcalculator.com/how-to/build-a-plywood-drawer-box/';
+const title = 'How to Build a Simple Plywood Drawer Box Step by Step';
+const description = 'Build a plywood drawer box that fits. Worked 21 × 6 × 22 in example with side-mount and Blum Tandem sizes, a cut list, diagrams, and seven shop steps.';
+const steps = [
+  ['Measure the cabinet opening', 'Measure the opening width at the front and the back, the height of the drawer space, and the inside depth from the cabinet face or face-frame back to the rear wall. Write the smallest width. The worked example is 21 in wide, 6 in high, and 22 in deep inside.'],
+  ['Choose slides and finalize your cut list', 'Pick side-mount or undermount slides, then size the box from the opening. For the 21 in side-mount example, the box is 20 in wide, 20 in deep, and 5 in high. Enter your own numbers on the drawer box calculator and cut from that list.'],
+  ['Rip all box parts to height first, then crosscut to length', 'Rip the two sides and the box front to 5 in and the back to a little over 4-1/4 in. Then crosscut the sides to 20 in and the front and back to 19-1/16 in. Check each piece with a tape before you cut the next one.'],
+  ['Cut the bottom groove and trim the back', 'Cut a 1/4 × 1/4 in groove 1/2 in up from the bottom edge on both sides and the box front. Trim the back to 4-1/4 in so it sits on top of the 1/4 in bottom and the bottom can slide in from the rear.'],
+  ['Glue and screw the box square', 'Glue the butt joints, clamp the box, and drive pocket screws or wood screws. Measure both diagonals. They should match. Adjust the clamps until the box is square, then let the glue set.'],
+  ['Slide in the bottom and fasten it to the back', 'Slide the 19-1/2 × 19-23/32 in bottom in from the back. It should move with a little play in the groove. Fasten the bottom to the lower edge of the back with glue and short screws or brads.'],
+  ['Mount the slides, test-fit, and size the drawer front', 'Mount the 20 in side-mount slides 1/2 in of side space each side, hang the box, and run it in and out. Then size the separate drawer front to the cabinet opening, not to the box.'],
+];
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: title,
+    description,
+    datePublished: '2026-12-22',
+    dateModified: '2026-12-22',
+    author: { '@type': 'Organization', name: 'Cabinet Calculator', url: 'https://cabinetcalculator.com/' },
+    publisher: { '@type': 'Organization', name: 'Cabinet Calculator', url: 'https://cabinetcalculator.com/' },
+    mainEntityOfPage: pageUrl,
+    url: pageUrl,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: title,
+    description,
+    datePublished: '2026-12-22',
+    dateModified: '2026-12-22',
+    author: { '@type': 'Organization', name: 'Cabinet Calculator', url: 'https://cabinetcalculator.com/' },
+    publisher: { '@type': 'Organization', name: 'Cabinet Calculator', url: 'https://cabinetcalculator.com/' },
+    step: steps.map(([name, text], i) => ({ '@type': 'HowToStep', position: i + 1, name, text })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Cabinet calculator', item: 'https://cabinetcalculator.com/' },
+      { '@type': 'ListItem', position: 2, name: 'How-To', item: 'https://cabinetcalculator.com/how-to/' },
+      { '@type': 'ListItem', position: 3, name: 'How to Build a Simple Plywood Drawer Box', item: pageUrl },
+    ],
+  },
+];
+---
+<Base title="How to Build a Simple Plywood Drawer Box Step by Step — Cabinet Calculator" description={description} path="/how-to/build-a-plywood-drawer-box/" schema={schema}>
+<style>
+.crumbs{font-size:14px;color:var(--mut);margin:0 0 12px}
+.crumbs a{color:var(--acc);text-decoration:none}
+.crumbs a:hover{text-decoration:underline}
+.article{max-width:70ch}
+.article h2{margin-top:28px}
+.article p,.article li{line-height:1.55}
+.article a{color:var(--acc)}
+.need{margin-top:18px}
+.need ul{margin:8px 0 0;padding-left:1.2em}
+.callout{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:16px 0}
+.callout p{margin:0 0 8px}
+.callout p:last-child{margin:0}
+.wide{max-width:none;margin-top:16px}
+.figbox{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px}
+.figscroll{overflow:visible}
+.figbox svg{width:100%;height:auto;display:block}
+.figbox figcaption{margin-top:8px;font-size:14px;color:var(--mut)}
+.swipe{display:none;margin:0 0 8px;font-size:13px;color:var(--mut)}
+@media(max-width:700px){
+.figscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.figscroll svg{width:640px;max-width:none}
+.swipe{display:block}
+}
+.steps{padding-left:1.3em}
+.steps li{margin:0 0 16px}
+.steps h3{margin:0 0 6px}
+.buywrap{margin-top:28px}
+</style>
+<main class="band"><div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Cabinet calculator</a> → <a href="/how-to/">How-To</a> → How to Build a Simple Plywood Drawer Box</nav>
+<h1>How to Build a Simple Plywood Drawer Box Step by Step</h1>
+<p class="byline">By the Cabinet Calculator team</p>
+<div class="article">
+<p class="lede">A drawer box is the open plywood box that rides on the slides. The pretty drawer front is a separate piece that goes on later. If the box is even 1/16 in too wide, the slides bind. If it is too narrow, the drawer rocks. This guide walks you through one real opening, the same default example as the <a href="/drawer-box-calculator/">drawer box calculator</a>: 21 in wide, 6 in high, in a cabinet that is 22 in deep inside. You will measure, cut, glue, and hang a first box that runs cleanly.</p>
+</div>
+
+<section class="pan need" aria-labelledby="need-h">
+  <h2 id="need-h">What you'll need</h2>
+  <div class="cols">
+    <div>
+      <h3>Tools</h3>
+      <ul>
+        <li>Tape measure and combination square</li>
+        <li>Table saw, or a circular saw with a straight guide</li>
+        <li>Drill/driver</li>
+        <li>Pocket-hole jig, or a way to drive screws square through the joints</li>
+        <li>Two clamps long enough to span the box</li>
+        <li>Pencil, safety glasses, and hearing protection</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Materials</h3>
+      <ul>
+        <li>1/2 in plywood, 15/32 in actual, for the sides, box front, and back</li>
+        <li>1/4 in plywood for the bottom</li>
+        <li>One pair of 20 in side-mount ball-bearing slides, Accuride 3832 type</li>
+        <li>Wood glue and pocket screws or wood screws</li>
+        <li>A separate drawer front, sized after the box is hung</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="article">
+<h2>The worked example</h2>
+<p>Stay with this opening until the method is familiar. Then put your own numbers in the calculator. The cabinet opening is the clear space between the cabinet sides, or the face-frame opening if the cabinet has a face frame. Measure width, height, and inside depth. Do not measure the outside of an old drawer and copy it.</p>
+<ul>
+  <li>Opening: 21 in wide × 6 in high × 22 in inside depth</li>
+  <li>Sides, box front, and back: 1/2 in plywood, 15/32 in actual</li>
+  <li>Bottom: 1/4 in plywood, sitting in a groove</li>
+  <li>Joinery: simple butt joints, glued and screwed</li>
+  <li>Slides: side-mount ball-bearing slides</li>
+</ul>
+<p>Side-mount slides such as the Accuride 3832 need 1/2 in of side space on each side of the box. Accuride lists that space as .50 in +0.031 / −0.0, and the slides may not run if the space is less than .50 in. Two sides make 1 in total, so the outside box width is 21 − 1 = <b>20 in</b>. Accuride also notes that 1-1/16 in total, which leaves a 19-15/16 in box, gives a touch of breathing room. This worked example uses the calculator default of 1 in total.</p>
+<p>Box depth equals slide length. Cabinet Calculator picks the longest standard even-inch side-mount slide that still leaves at least 1/2 in spare room in the cabinet. A 20 in slide needs 20-1/2 in, and 22 in of inside depth covers that. A 22 in slide needs 22-1/2 in, so it does not fit. The box is <b>20 in</b> deep, the same as the slide.</p>
+<p>Box height is the opening height minus 1 in of vertical clearance, rounded down to the nearest 1/4 in. 6 − 1 = <b>5 in</b>.</p>
+
+<div class="callout">
+  <p><b>Actual plywood is thinner than the label.</b> A sheet sold as 1/2 in plywood usually measures 15/32 in, about 12–13 mm. Cabinet Calculator uses 15/32 in. Two sides take 2 × 15/32 = 15/16 in. Subtract that from the 20 in outside width and the inside width is <b>19-1/16 in</b>. That is the length of the box front and the back, because those pieces fit between the sides.</p>
+  <p>If you treat the plywood as a full 1/2 in and cut the front and back at 19 in, the finished outside width is 19 + 15/32 + 15/32 = <b>19-15/16 in</b>. That box is 1/16 in too narrow for slides that expect 20 in. Measure the sheet you bought. If it is not 15/32 in, recut the front and back to the outside width minus twice the measured thickness.</p>
+</div>
+</div>
+
+<section class="wide">
+  <h2>Cut list for the 21 × 6 × 22 in side-mount box</h2>
+  <p class="lede">These are the exact parts from the drawer box calculator for this opening, 1/2 in sides, a 1/4 in bottom, and butt joints. Length is the first number. Width here is the ripped height of each board, except the bottom, where both numbers are panel sizes.</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Part</th><th class="n">Qty</th><th>Size</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Drawer sides</td><td class="n">2</td><td>20 in × 5 in</td><td>1/2 in plywood, 15/32 in actual. Full box depth. 1/4 × 1/4 in groove 1/2 in up from the bottom edge.</td></tr>
+        <tr><td>Drawer box front</td><td class="n">1</td><td>19-1/16 in × 5 in</td><td>Fits between the sides. Same groove as the sides.</td></tr>
+        <tr><td>Drawer box back</td><td class="n">1</td><td>19-1/16 in × 4-1/4 in</td><td>5 in − 1/2 in recess − 1/4 in bottom = 4-1/4 in, so the bottom can slide in from the back. The back sits on top of the bottom.</td></tr>
+        <tr><td>Drawer bottom</td><td class="n">1</td><td>19-1/2 in × 19-23/32 in</td><td>1/4 in plywood. 1/16 in play in the groove. The calculator rounds to the nearest 1/16 in and displays 19-1/2 × 19-3/4 in.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small" style="margin-top:8px">The bottom is wider than the inside of the box because it sits 1/4 in into each groove: 19-1/16 + 1/4 + 1/4 − 1/16 play = 19-1/2 in. Front to back it is 20 − 15/32 + 1/4 − 1/16 = 19-23/32 in, because the groove is in the box front and the bottom runs under the short back.</p>
+</section>
+
+<section class="wide">
+  <h2>Side-mount vs. undermount for the same opening</h2>
+  <p class="lede">Same 21 × 6 × 22 in opening, same 1/2 in sides at 15/32 in actual. The slide type changes the box. Do not mix a side-mount cut list with undermount slides.</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th></th><th>Side-mount, Accuride 3832 type</th><th>Undermount, Blum Tandem 563H/563F</th></tr></thead>
+      <tbody>
+        <tr><td>How width is set</td><td>Outside box width = opening − 1 in</td><td>Inside width = opening − 42 mm (1-21/32 in). Outside width = inside width + both sides.</td></tr>
+        <tr><td>Outside box width</td><td>20 in</td><td>20-9/32 in (515.2 mm; the calculator displays 20-5/16 in)</td></tr>
+        <tr><td>Inside width</td><td>19-1/16 in</td><td>19-11/32 in (491.4 mm; the calculator displays 19-3/8 in)</td></tr>
+        <tr><td>Slide length and box depth</td><td>20 in. A 22 in slide needs 22-1/2 in of inside depth.</td><td>21 in. A 21 in Tandem needs at least 21-15/16 in inside depth.</td></tr>
+        <tr><td>Box height</td><td>5 in (6 − 1 in)</td><td>5 in (6 − 13/16 = 5-3/16, rounded down to the nearest 1/4 in)</td></tr>
+        <tr><td>Bottom and back</td><td>1/2 in bottom recess, groove in the sides and box front, short back so the bottom slides in</td><td>Same 1/2 in recess, plus rear notches at least 1-3/8 in wide and hook holes in the back. Locking devices are sold separately.</td></tr>
+        <tr><td>Side thickness</td><td>1/2 in plywood is the usual box. 5/8 in and 3/4 in also work if you keep 1/2 in of side space.</td><td>1/2 to 5/8 in (12–16 mm) sides. 3/4 in sides will not fit without rabbeting the bottom edges. Minimum inside width is 170 mm (6-11/16 in).</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small" style="margin-top:8px">Blum Tandem 563H/563F runners hang under the box, so the inside width has to match the runner, not a 1/2 in side gap. Face-frame cabinets need rear mounting brackets for undermount slides, or slide spacers for side-mount slides. If you switch slide type, run the opening through the <a href="/drawer-box-calculator/">drawer box calculator</a> again and cut a new list.</p>
+</section>
+
+<section class="wide">
+  <h2>Two drawings to keep at the saw</h2>
+  <figure class="figbox">
+    <p class="swipe">Swipe sideways to read every label on this drawing.</p>
+    <div class="figscroll" tabindex="0" aria-label="Top-down drawer box drawing. On a narrow screen, swipe sideways to read every label.">
+    <svg viewBox="0 0 820 500" role="img" aria-labelledby="plan-title plan-desc">
+      <title id="plan-title">Top-down plan of a 20 inch drawer box in a 21 inch cabinet opening</title>
+      <desc id="plan-desc">The cabinet opening is 21 inches wide. Side-mount slides take 1/2 inch on the left and 1/2 inch on the right. The drawer box is 20 inches wide and 20 inches deep. Each side wall is 15/32 inch thick. The front and back are 19-1/16 inches long.</desc>
+      <rect x="118" y="96" width="28" height="250" fill="var(--ply)" stroke="var(--plye)" stroke-width="2"/>
+      <rect x="674" y="96" width="28" height="250" fill="var(--ply)" stroke="var(--plye)" stroke-width="2"/>
+      <rect x="146" y="96" width="528" height="250" fill="var(--pan)" stroke="var(--ink)" stroke-width="1.4"/>
+      <rect x="146" y="96" width="14" height="250" fill="var(--acc)" opacity=".28"/>
+      <rect x="660" y="96" width="14" height="250" fill="var(--acc)" opacity=".28"/>
+      <rect x="160" y="110" width="500" height="222" fill="var(--sheet)" stroke="var(--plye)" stroke-width="2"/>
+      <rect x="160" y="110" width="14" height="222" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.5"/>
+      <rect x="646" y="110" width="14" height="222" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.5"/>
+      <rect x="174" y="110" width="472" height="14" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.5"/>
+      <rect x="174" y="318" width="472" height="14" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.5"/>
+      <line x1="146" y1="72" x2="674" y2="72" stroke="var(--ink)" stroke-width="1.4"/>
+      <line x1="146" y1="66" x2="146" y2="78" stroke="var(--ink)" stroke-width="1.4"/>
+      <line x1="674" y1="66" x2="674" y2="78" stroke="var(--ink)" stroke-width="1.4"/>
+      <text x="410" y="58" text-anchor="middle" fill="var(--ink)" font-size="18" font-family="Barlow, sans-serif">21 in cabinet opening</text>
+      <text x="96" y="230" text-anchor="middle" fill="var(--mut)" font-size="15" font-family="Barlow, sans-serif" transform="rotate(-90 96 230)">cabinet side</text>
+      <text x="724" y="230" text-anchor="middle" fill="var(--mut)" font-size="15" font-family="Barlow, sans-serif" transform="rotate(90 724 230)">cabinet side</text>
+      <text x="153" y="368" text-anchor="middle" fill="var(--acc)" font-size="18" font-family="Barlow, sans-serif">1/2 in</text>
+      <text x="667" y="368" text-anchor="middle" fill="var(--acc)" font-size="18" font-family="Barlow, sans-serif">1/2 in</text>
+      <line x1="153" y1="346" x2="153" y2="354" stroke="var(--acc)" stroke-width="1.2"/>
+      <line x1="667" y1="346" x2="667" y2="354" stroke="var(--acc)" stroke-width="1.2"/>
+      <text x="410" y="214" text-anchor="middle" fill="var(--ink)" font-size="24" font-family="Barlow Semi Condensed, sans-serif">20 in outside box width</text>
+      <text x="410" y="242" text-anchor="middle" fill="var(--ink)" font-size="18" font-family="Barlow, sans-serif">19-1/16 in front and back</text>
+      <line x1="167" y1="332" x2="167" y2="384" stroke="var(--mut)" stroke-width="1.2"/>
+      <line x1="653" y1="332" x2="653" y2="384" stroke="var(--mut)" stroke-width="1.2"/>
+      <text x="167" y="402" text-anchor="middle" fill="var(--mut)" font-size="17" font-family="Barlow, sans-serif">15/32 in side</text>
+      <text x="653" y="402" text-anchor="middle" fill="var(--mut)" font-size="17" font-family="Barlow, sans-serif">15/32 in side</text>
+      <line x1="160" y1="426" x2="660" y2="426" stroke="var(--ink)" stroke-width="1.4"/>
+      <line x1="160" y1="420" x2="160" y2="432" stroke="var(--ink)" stroke-width="1.4"/>
+      <line x1="660" y1="420" x2="660" y2="432" stroke="var(--ink)" stroke-width="1.4"/>
+      <text x="410" y="450" text-anchor="middle" fill="var(--ink)" font-size="17" font-family="Barlow, sans-serif">20 in box depth, same as the slide</text>
+      <text x="410" y="476" text-anchor="middle" fill="var(--mut)" font-size="15" font-family="Barlow, sans-serif">Top view. Front of the cabinet is at the bottom of this drawing.</text>
+    </svg>
+    </div>
+    <figcaption>Top-down plan: 21 in opening, 1/2 in slide clearance on each side, 20 in outside box, 15/32 in sides, 19-1/16 in front and back, 20 in depth.</figcaption>
+  </figure>
+
+  <figure class="figbox">
+    <p class="swipe">Swipe sideways to read every label on this drawing.</p>
+    <div class="figscroll" tabindex="0" aria-label="Side cross-section of the drawer box. On a narrow screen, swipe sideways to read every label.">
+    <svg viewBox="0 0 820 470" role="img" aria-labelledby="sec-title sec-desc">
+      <title id="sec-title">Side cross-section of the drawer box, bottom groove, and short back</title>
+      <desc id="sec-desc">The side and box front are 5 inches high. A 1/4 by 1/4 inch groove sits 1/2 inch up from the bottom edge and holds the 1/4 inch bottom. The back is 4-1/4 inches high and rests on top of the bottom so the bottom can slide in from the rear.</desc>
+      <rect x="120" y="88" width="48" height="240" fill="var(--ply)" stroke="var(--plye)" stroke-width="2"/>
+      <rect x="144" y="292" width="24" height="12" fill="var(--sheet)" stroke="var(--acc)" stroke-width="1.6"/>
+      <rect x="144" y="292" width="500" height="12" fill="var(--bk)" stroke="var(--plye)" stroke-width="1.5"/>
+      <rect x="644" y="88" width="48" height="204" fill="var(--ply)" stroke="var(--plye)" stroke-width="2"/>
+      <line x1="88" y1="88" x2="88" y2="328" stroke="var(--ink)" stroke-width="1.4"/>
+      <line x1="82" y1="88" x2="94" y2="88" stroke="var(--ink)" stroke-width="1.4"/>
+      <line x1="82" y1="328" x2="94" y2="328" stroke="var(--ink)" stroke-width="1.4"/>
+      <text x="68" y="216" text-anchor="middle" fill="var(--ink)" font-size="16" font-family="Barlow, sans-serif" transform="rotate(-90 68 216)">5 in side and front</text>
+      <line x1="724" y1="88" x2="724" y2="292" stroke="var(--ink)" stroke-width="1.4"/>
+      <line x1="718" y1="88" x2="730" y2="88" stroke="var(--ink)" stroke-width="1.4"/>
+      <line x1="718" y1="292" x2="730" y2="292" stroke="var(--ink)" stroke-width="1.4"/>
+      <text x="746" y="198" text-anchor="middle" fill="var(--ink)" font-size="16" font-family="Barlow, sans-serif" transform="rotate(90 746 198)">4-1/4 in back</text>
+      <line x1="120" y1="352" x2="692" y2="352" stroke="var(--ink)" stroke-width="1.4"/>
+      <text x="406" y="376" text-anchor="middle" fill="var(--ink)" font-size="17" font-family="Barlow, sans-serif">box depth equals the 20 in slide</text>
+      <text x="120" y="74" fill="var(--mut)" font-size="16" font-family="Barlow, sans-serif">Box front</text>
+      <text x="620" y="74" fill="var(--mut)" font-size="16" font-family="Barlow, sans-serif">Back</text>
+      <line x1="168" y1="298" x2="210" y2="250" stroke="var(--acc)" stroke-width="1.3"/>
+      <text x="216" y="246" fill="var(--acc)" font-size="16" font-family="Barlow, sans-serif">1/4 × 1/4 in groove, 1/2 in up</text>
+      <text x="250" y="286" fill="var(--ink)" font-size="16" font-family="Barlow, sans-serif">1/4 in bottom in the groove</text>
+      <line x1="548" y1="168" x2="644" y2="286" stroke="var(--acc)" stroke-width="1.3"/>
+      <text x="340" y="160" fill="var(--ink)" font-size="16" font-family="Barlow, sans-serif">back sits on the bottom</text>
+      <text x="390" y="322" fill="var(--acc)" font-size="16" font-family="Barlow, sans-serif">bottom slides in from the rear →</text>
+      <text x="410" y="430" text-anchor="middle" fill="var(--mut)" font-size="15" font-family="Barlow, sans-serif">Side section. Groove the sides and box front. Leave the back ungrooved and 4-1/4 in high.</text>
+    </svg>
+    </div>
+    <figcaption>Side cross-section: 5 in sides and box front, 1/2 in bottom recess, 1/4 × 1/4 in groove holding the 1/4 in bottom, and a 4-1/4 in back so the bottom slides in from the rear.</figcaption>
+  </figure>
+</section>
+
+<div class="article">
+<h2>Build the box in seven steps</h2>
+<ol class="steps">
+  <li>
+    <h3>Measure the cabinet opening</h3>
+    <p>Measure the opening width at the front and again at the back. Cabinets are often a hair narrower at one end. Write the smaller number. Measure the height of the drawer space, from the cabinet bottom or the rail below the drawer up to the next rail or the underside of the top. Measure inside depth from the cabinet face, or from the back of the face frame, to the rear wall. For this example those numbers are 21 in, 6 in, and 22 in. If your cabinet is a frameless box from the <a href="/">cabinet calculator</a>, the opening is the inside width between the 3/4 in sides. Face-frame openings are the hole in the frame, which is smaller than the box.</p>
+  </li>
+  <li>
+    <h3>Choose slides and finalize your cut list</h3>
+    <p>Buy the slides before you cut. Side-mount slides need the 1/2 in gap on each side. Blum Tandem undermount slides need the inside width to equal the opening minus 42 mm. Enter the opening, depth, slide type, and plywood thickness on the <a href="/drawer-box-calculator/">drawer box calculator</a>. For this 21 × 6 × 22 in side-mount opening the list is the table above: sides 20 × 5 in, box front 19-1/16 × 5 in, back 19-1/16 × 4-1/4 in, bottom 19-1/2 × 19-23/32 in. If you are cutting more than one box, the <a href="/plywood-sheet-calculator/">plywood sheet calculator</a> will tell you how many sheets those parts take. Cut one side first and check the groove with the plywood you actually bought.</p>
+  </li>
+  <li>
+    <h3>Rip all box parts to height first, then crosscut to length</h3>
+    <p>Rip the two sides and the box front to 5 in. Rip the back a little wide, about 4-1/2 in, so you can trim it after the groove is set. Then crosscut the sides to 20 in and the front and back to 19-1/16 in. Ripping first keeps every piece the same height, which matters when you groove them. Mark the bottom edge of each piece as you go. A 20 in side that is 5-1/16 in tall will still assemble, but the drawer front will not sit evenly later. Keep the guard on the saw and use a push stick on the last rips.</p>
+  </li>
+  <li>
+    <h3>Cut the 1/4 × 1/4 in bottom groove 1/2 in up, and trim the back to 4-1/4 in</h3>
+    <p>Set the blade or a 1/4 in dado to 1/4 in deep. The groove is 1/4 in wide for a 1/4 in bottom. Cut it 1/2 in up from the bottom edge on both sides and on the box front. Do not groove the back. After the groove is cut, trim the back to 4-1/4 in. That height is 5 in minus the 1/2 in recess minus the 1/4 in bottom. The back then rests on top of the bottom, and the bottom can slide in from the rear after the box is glued. Test the groove with a scrap of the bottom plywood. It should slide, not wedge.</p>
+  </li>
+  <li>
+    <h3>Glue and screw the box square</h3>
+    <p>Dry-fit the two sides, the box front, and the back. The front and back sit between the sides. The grooves in the sides and front should line up. Spread glue on the butt joints, clamp the box, and drive pocket screws from the inside or wood screws through the sides. Measure both diagonals from corner to corner. If one diagonal is longer, the box is a parallelogram and the slides will bind. Nudge the clamps until the diagonals match, then let the glue set. Wipe squeeze-out out of the groove before it hardens.</p>
+  </li>
+  <li>
+    <h3>Slide in the 1/4 in bottom from the back and fasten it to the back piece</h3>
+    <p>Slide the bottom in from the rear. It should travel in the grooves with about 1/16 in of play. If it binds, check that the groove is 1/4 in deep and that glue has not filled a corner. Once the bottom is home, fasten it to the lower edge of the back with a little glue and short screws or brads. Do not glue the bottom into the grooves. The play lets the plywood move. Check the outside width again: it should still be 20 in.</p>
+  </li>
+  <li>
+    <h3>Mount the slides, test-fit, and size the separate drawer front</h3>
+    <p>Mount the cabinet members of the 20 in slides so the box has 1/2 in of space on each side. On a face-frame cabinet, use the slide spacers that come with many side-mount pairs, or the slides will sit inboard of the frame. Hang the drawer members on the box, set the box on the slides, and run it in and out. It should move without rubbing the cabinet sides. Then size the separate drawer front. That front covers the opening and is not the same piece as the 19-1/16 in box front. Use the <a href="/cabinet-door-calculator/">cabinet door calculator</a> for overlay or inset sizes, and leave an even gap around the front. More first-build notes live on the <a href="/how-to/">How-To</a> page.</p>
+  </li>
+</ol>
+
+<p>When the box runs true, you can build the next one from the same method with your own opening. Measure first, size the slides second, and cut the front and back from the actual plywood thickness. That is the whole job.</p>
+</div>
+
+<section class="buywrap pan" aria-labelledby="buy-h">
+  <h2 id="buy-h">What to buy</h2>
+  <p class="lede">For the worked side-mount example. Match the slide length to your cabinet depth if your opening is different.</p>
+  <Disclosure />
+  <ul class="buy">
+    <li><b>1</b><span>20 in side-mount drawer slides<span class="buy-foot"><small>One pair, Accuride 3832 type</small><Paid q="20 inch side mount drawer slides" item="drawer slides" /></span></span></li>
+    <li><b>1</b><span>1/2 in plywood for the drawer box<span class="buy-foot"><small>15/32 in actual, sides, front, and back</small><Paid q="1/2 birch plywood 4x8" item="plywood" /></span></span></li>
+    <li><b>1</b><span>1/4 in plywood for the drawer bottom<span class="buy-foot"><small>Must fit the 1/4 in groove</small><Paid q="1/4 inch plywood 4x8" item="plywood" /></span></span></li>
+    <li><b>1</b><span>Pocket hole screws<span class="buy-foot"><small>Or wood screws, glued</small><Paid q="pocket hole screws" item="pocket screws" /></span></span></li>
+  </ul>
+</section>
+</div></main>
+</Base>
