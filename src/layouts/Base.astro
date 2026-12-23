@@ -233,11 +233,22 @@ tr.grp td{background:var(--sheet);font-weight:600;padding-top:9px}
 .foot{background:var(--ink);color:var(--bg);margin-top:24px}
 .foot .brand{color:var(--bg)}
 .foot p{margin:8px 0 0;opacity:.8;font-size:15px}
-.fcols{display:flex;justify-content:space-between;gap:20px 40px;flex-wrap:wrap}
-.foot nav{display:flex;flex-direction:column;gap:8px;font-size:15px}
-.foot nav a{color:var(--bg);opacity:.85;text-decoration:none}
+.fcols{display:flex;justify-content:space-between;align-items:flex-start;gap:28px 48px;flex-wrap:wrap}
+.fbrand{flex:1 1 240px;max-width:38ch}
+.fnavs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 40px;flex:1 1 460px}
+.foot nav{display:flex;flex-direction:column;gap:8px;font-size:15px;min-width:0}
+.foot .fh{margin:0 0 2px;font:600 15px/1.2 "Barlow Semi Condensed",Barlow,sans-serif;letter-spacing:-.01em;opacity:.72}
+.foot nav a{color:var(--bg);opacity:.85;text-decoration:none;overflow-wrap:anywhere}
 .foot nav a:hover{opacity:1;text-decoration:underline}
 .foot .fine{font-size:13px;opacity:.65;border-top:1px solid color-mix(in srgb,var(--bg) 25%,transparent);margin-top:20px;padding-top:12px}
+@media(max-width:720px){
+.fnavs{flex:1 1 100%;width:100%;gap:20px 20px}
+.foot nav{gap:2px}
+.foot nav a{display:block;min-height:40px;padding:8px 0;line-height:1.35}
+}
+@media(max-width:640px){
+.fnavs{grid-template-columns:minmax(0,1fr);gap:22px}
+}
 @media print{.foot{display:none}}
 </style>
 </head>
@@ -278,9 +289,31 @@ document.getElementById('signup-form').addEventListener('submit', function (e) {
 </script>
 <footer class="foot band"><div class="wrap">
 <div class="fcols">
-<div><a class="brand" href="/"><b>CabinetCalculator<span>.com</span></b></a>
+<div class="fbrand"><a class="brand" href="/"><b>CabinetCalculator<span>.com</span></b></a>
 <p>Free cabinet cut list, plywood and shelf calculators for DIY builders.</p></div>
-<nav aria-label="Footer"><a href="/#calc">Cabinet calculator</a><a href="/kitchen-cabinet-calculator/">Kitchen cabinet calculator</a><a href="/kitchen-cabinet-cost-calculator/">Kitchen cabinet cost calculator</a><a href="/cabinet-door-calculator/">Cabinet door calculator</a><a href="/plywood-sheet-calculator/">Plywood sheet calculator</a><a href="/shelf-spacing-calculator/">Shelf spacing calculator</a><a href="/drawer-box-calculator/">Drawer box calculator</a><a href="/cabinet-filler-strip-calculator/">Cabinet filler strip calculator</a><a href="/how-to/">How-To</a><a href="/#diagrams">Cutting diagram</a><a href="/#how">How the sizes are worked out</a><a href="/#faq">Common questions</a><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="mailto:hello@cabinetcalculator.com">hello@cabinetcalculator.com</a></nav>
+<div class="fnavs">
+<nav aria-labelledby="foot-calcs">
+<h2 class="fh" id="foot-calcs">Calculators</h2>
+<a href="/#calc">Cabinet calculator</a>
+<a href="/kitchen-cabinet-calculator/">Kitchen cabinet calculator</a>
+<a href="/kitchen-cabinet-cost-calculator/">Kitchen cabinet cost calculator</a>
+<a href="/cabinet-door-calculator/">Cabinet door calculator</a>
+<a href="/plywood-sheet-calculator/">Plywood sheet calculator</a>
+<a href="/shelf-spacing-calculator/">Shelf spacing calculator</a>
+<a href="/drawer-box-calculator/">Drawer box calculator</a>
+<a href="/cabinet-filler-strip-calculator/">Cabinet filler strip calculator</a>
+</nav>
+<nav aria-labelledby="foot-info">
+<h2 class="fh" id="foot-info">Guides &amp; info</h2>
+<a href="/how-to/">How-To</a>
+<a href="/#diagrams">Cutting diagram</a>
+<a href="/#how">How the sizes are worked out</a>
+<a href="/#faq">Common questions</a>
+<a href="/about/">About</a>
+<a href="/privacy/">Privacy</a>
+<a href="mailto:hello@cabinetcalculator.com">hello@<wbr>cabinetcalculator.com</a>
+</nav>
+</div>
 </div>
 <p class="fine">Sizes are a guide. Measure your plywood and cut one part first. © {new Date().getFullYear()} CabinetCalculator.com</p>
 <p class="fine">{DISCLOSURE}</p>
