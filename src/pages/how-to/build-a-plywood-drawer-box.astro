@@ -11,9 +11,9 @@ const steps = [
   ['Choose slides and finalize your cut list', 'Pick side-mount or undermount slides, then size the box from the opening. For the 21 in side-mount example, the box is 20 in wide, 20 in deep, and 5 in high. Enter your own numbers on the drawer box calculator and cut from that list.'],
   ['Rip all box parts to height first, then crosscut to length', 'Rip the two sides and the box front to 5 in and the back to a little over 4-1/4 in. Then crosscut the sides to 20 in and the front and back to 19-1/16 in. Check each piece with a tape before you cut the next one.'],
   ['Cut the bottom groove and trim the back', 'Cut a 1/4 × 1/4 in groove 1/2 in up from the bottom edge on both sides and the box front. Trim the back to 4-1/4 in so it sits on top of the 1/4 in bottom and the bottom can slide in from the rear.'],
-  ['Glue and screw the box square', 'Glue the butt joints, clamp the box, and drive pocket screws or wood screws. Measure both diagonals. They should match. Adjust the clamps until the box is square, then let the glue set.'],
+  ['Glue and screw the box square', 'Glue the butt joints, clamp the box, and drive wood screws through the sides, or drill pocket holes on the outside of the box front and back. Measure both diagonals. They should match. Adjust the clamps until the box is square, then let the glue set.'],
   ['Slide in the bottom and fasten it to the back', 'Slide the 19-1/2 × 19-23/32 in bottom in from the back. It should move with a little play in the groove. Fasten the bottom to the lower edge of the back with glue and short screws or brads.'],
-  ['Mount the slides, test-fit, and size the drawer front', 'Mount the 20 in side-mount slides 1/2 in of side space each side, hang the box, and run it in and out. Then size the separate drawer front to the cabinet opening, not to the box.'],
+  ['Mount the slides, test-fit, and size the drawer front', 'Mount the 20 in side-mount slides with 1/2 in of side space on each side, hang the box, and run it in and out. Then size the separate drawer front to the cabinet opening, not to the box.'],
 ];
 const schema = [
   {
@@ -22,7 +22,7 @@ const schema = [
     headline: title,
     description,
     datePublished: '2026-12-22',
-    dateModified: '2026-12-22',
+    dateModified: '2026-12-23',
     author: { '@type': 'Organization', name: 'Cabinet Calculator', url: 'https://cabinetcalculator.com/' },
     publisher: { '@type': 'Organization', name: 'Cabinet Calculator', url: 'https://cabinetcalculator.com/' },
     mainEntityOfPage: pageUrl,
@@ -34,7 +34,7 @@ const schema = [
     name: title,
     description,
     datePublished: '2026-12-22',
-    dateModified: '2026-12-22',
+    dateModified: '2026-12-23',
     author: { '@type': 'Organization', name: 'Cabinet Calculator', url: 'https://cabinetcalculator.com/' },
     publisher: { '@type': 'Organization', name: 'Cabinet Calculator', url: 'https://cabinetcalculator.com/' },
     step: steps.map(([name, text], i) => ({ '@type': 'HowToStep', position: i + 1, name, text })),
@@ -76,8 +76,9 @@ const schema = [
 .swipe{display:block}
 }
 .steps{padding-left:1.3em}
-.steps li{margin:0 0 16px}
+.steps li{margin:0 0 22px}
 .steps h3{margin:0 0 6px}
+.steps .figbox{margin:10px 0 2px}
 .buywrap{margin-top:28px}
 </style>
 <main class="band"><div class="wrap">
@@ -196,14 +197,16 @@ const schema = [
       <text x="410" y="50" text-anchor="middle" fill="var(--ink)" font-size="18" font-family="Barlow, sans-serif">21 in cabinet opening</text>
       <text x="96" y="222" text-anchor="middle" fill="var(--mut)" font-size="15" font-family="Barlow, sans-serif" transform="rotate(-90 96 222)">cabinet side</text>
       <text x="718" y="222" text-anchor="middle" fill="var(--mut)" font-size="15" font-family="Barlow, sans-serif" transform="rotate(90 718 222)">cabinet side</text>
-      <text x="153" y="360" text-anchor="middle" fill="var(--acc)" font-size="18" font-family="Barlow, sans-serif">1/2 in</text>
-      <text x="667" y="360" text-anchor="middle" fill="var(--acc)" font-size="18" font-family="Barlow, sans-serif">1/2 in</text>
+      <text x="118" y="358" text-anchor="middle" fill="var(--acc)" font-size="18" font-family="Barlow, sans-serif">1/2 in</text>
+      <text x="702" y="358" text-anchor="middle" fill="var(--acc)" font-size="18" font-family="Barlow, sans-serif">1/2 in</text>
       <line x1="153" y1="338" x2="153" y2="346" stroke="var(--acc)" stroke-width="1.2"/>
       <line x1="667" y1="338" x2="667" y2="346" stroke="var(--acc)" stroke-width="1.2"/>
+      <line x1="153" y1="346" x2="132" y2="346" stroke="var(--acc)" stroke-width="1.2"/>
+      <line x1="667" y1="346" x2="688" y2="346" stroke="var(--acc)" stroke-width="1.2"/>
       <text x="410" y="206" text-anchor="middle" fill="var(--ink)" font-size="24" font-family="Barlow Semi Condensed, sans-serif">20 in outside box width</text>
       <text x="410" y="234" text-anchor="middle" fill="var(--ink)" font-size="18" font-family="Barlow, sans-serif">19-1/16 in front and back</text>
-      <line x1="167" y1="324" x2="167" y2="376" stroke="var(--mut)" stroke-width="1.2"/>
-      <line x1="653" y1="324" x2="653" y2="376" stroke="var(--mut)" stroke-width="1.2"/>
+      <line x1="167" y1="328" x2="167" y2="372" stroke="var(--mut)" stroke-width="1.2"/>
+      <line x1="653" y1="328" x2="653" y2="372" stroke="var(--mut)" stroke-width="1.2"/>
       <text x="167" y="394" text-anchor="middle" fill="var(--mut)" font-size="17" font-family="Barlow, sans-serif">15/32 in side</text>
       <text x="653" y="394" text-anchor="middle" fill="var(--mut)" font-size="17" font-family="Barlow, sans-serif">15/32 in side</text>
       <line x1="708" y1="102" x2="768" y2="102" stroke="var(--ink)" stroke-width="1.2"/>
@@ -259,30 +262,272 @@ const schema = [
   <li>
     <h3>Measure the cabinet opening</h3>
     <p>Measure the opening width at the front and again at the back. Cabinets are often a hair narrower at one end. Write the smaller number. Measure the height of the drawer space, from the cabinet bottom or the rail below the drawer up to the next rail or the underside of the top. Measure inside depth from the cabinet face, or from the back of the face frame, to the rear wall. For this example those numbers are 21 in, 6 in, and 22 in. If your cabinet is a frameless box from the <a href="/">cabinet calculator</a>, the opening is the inside width between the 3/4 in sides. Face-frame openings are the hole in the frame, which is smaller than the box.</p>
+    <figure class="figbox">
+      <p class="swipe">Swipe sideways to read every label on this drawing.</p>
+      <div class="figscroll" tabindex="0" aria-label="Cabinet opening measurements. On a narrow screen, swipe sideways to read every label.">
+      <svg viewBox="-18 0 718 292" role="img" aria-labelledby="s1-title s1-desc">
+        <title id="s1-title">Measure the 21 by 6 by 22 inch cabinet opening</title>
+        <desc id="s1-desc">Front view of the cabinet opening. Check the width at the front and the back and use the smaller number, 21 inches. The opening height is 6 inches. A side view shows 22 inches of inside depth from the cabinet face or the back of the face frame to the rear wall.</desc>
+        <text x="176" y="18" text-anchor="middle" fill="var(--ink)" font-size="15" font-family="Barlow Semi Condensed, sans-serif">Front of the opening</text>
+        <rect x="48" y="58" width="256" height="162" fill="var(--ply)" stroke="var(--plye)" stroke-width="2"/>
+        <rect x="78" y="86" width="196" height="104" fill="var(--sheet)" stroke="var(--ink)" stroke-width="1.5"/>
+        <line x1="78" y1="46" x2="274" y2="46" stroke="var(--ink)" stroke-width="1.3"/>
+        <line x1="78" y1="40" x2="78" y2="52" stroke="var(--ink)" stroke-width="1.3"/>
+        <line x1="274" y1="40" x2="274" y2="52" stroke="var(--ink)" stroke-width="1.3"/>
+        <text x="176" y="36" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif">21 in width, front and back</text>
+        <line x1="36" y1="86" x2="36" y2="190" stroke="var(--ink)" stroke-width="1.3"/>
+        <line x1="30" y1="86" x2="42" y2="86" stroke="var(--ink)" stroke-width="1.3"/>
+        <line x1="30" y1="190" x2="42" y2="190" stroke="var(--ink)" stroke-width="1.3"/>
+        <text x="20" y="142" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif" transform="rotate(-90 20 142)">6 in height</text>
+        <text x="176" y="242" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Use the smaller width: 21 in</text>
+        <text x="176" y="260" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Check width again at the back</text>
+        <text x="512" y="22" text-anchor="middle" fill="var(--ink)" font-size="15" font-family="Barlow Semi Condensed, sans-serif">Inside depth</text>
+        <rect x="392" y="82" width="240" height="108" fill="var(--ply)" stroke="var(--plye)" stroke-width="2"/>
+        <rect x="408" y="82" width="208" height="108" fill="var(--sheet)" stroke="var(--ink)" stroke-width="1.4"/>
+        <rect x="392" y="82" width="16" height="108" fill="var(--plye)"/>
+        <text x="400" y="74" text-anchor="middle" fill="var(--mut)" font-size="12" font-family="Barlow, sans-serif">face</text>
+        <text x="616" y="74" text-anchor="middle" fill="var(--mut)" font-size="12" font-family="Barlow, sans-serif">rear wall</text>
+        <line x1="408" y1="214" x2="616" y2="214" stroke="var(--ink)" stroke-width="1.3"/>
+        <line x1="408" y1="208" x2="408" y2="220" stroke="var(--ink)" stroke-width="1.3"/>
+        <line x1="616" y1="208" x2="616" y2="220" stroke="var(--ink)" stroke-width="1.3"/>
+        <text x="512" y="236" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif">22 in inside depth</text>
+        <text x="512" y="256" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">From the cabinet face, or the</text>
+        <text x="512" y="272" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">back of the face frame, to the rear wall</text>
+      </svg>
+      </div>
+      <figcaption>Measure width at the front and back (use 21 in), height (6 in), and inside depth (22 in).</figcaption>
+    </figure>
   </li>
   <li>
     <h3>Choose slides and finalize your cut list</h3>
     <p>Buy the slides before you cut. Side-mount slides need the 1/2 in gap on each side. Blum Tandem undermount slides need the inside width to equal the opening minus 42 mm. Enter the opening, depth, slide type, and plywood thickness on the <a href="/drawer-box-calculator/">drawer box calculator</a>. For this 21 × 6 × 22 in side-mount opening the list is the table above: sides 20 × 5 in, box front 19-1/16 × 5 in, back 19-1/16 × 4-1/4 in, bottom 19-1/2 × 19-23/32 in. If you are cutting more than one box, the <a href="/plywood-sheet-calculator/">plywood sheet calculator</a> will tell you how many sheets those parts take. Cut one side first and check the groove with the plywood you actually bought.</p>
+    <figure class="figbox">
+      <p class="swipe">Swipe sideways to read every label on this drawing.</p>
+      <div class="figscroll" tabindex="0" aria-label="Side-mount versus undermount end views. On a narrow screen, swipe sideways to read every label.">
+      <svg viewBox="0 0 700 268" role="img" aria-labelledby="s2-title s2-desc">
+        <title id="s2-title">Side-mount versus undermount slides in the same 21 inch opening</title>
+        <desc id="s2-desc">End views of the same 21 inch opening. Side-mount slides leave a 1/2 inch gap on each side, so the outside box is 20 inches. Blum Tandem undermount runners tuck under the 1/2 inch bottom recess, and the inside width equals the opening minus 42 millimeters.</desc>
+        <text x="176" y="22" text-anchor="middle" fill="var(--ink)" font-size="15" font-family="Barlow Semi Condensed, sans-serif">Side-mount</text>
+        <rect x="36" y="48" width="18" height="132" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.6"/>
+        <rect x="298" y="48" width="18" height="132" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.6"/>
+        <rect x="54" y="48" width="244" height="132" fill="var(--pan)" stroke="var(--ink)" stroke-width="1.3"/>
+        <rect x="54" y="48" width="14" height="132" fill="var(--acc)" opacity=".28"/>
+        <rect x="284" y="48" width="14" height="132" fill="var(--acc)" opacity=".28"/>
+        <rect x="60" y="118" width="10" height="28" fill="var(--bk)" stroke="var(--ink)" stroke-width="1"/>
+        <rect x="282" y="118" width="10" height="28" fill="var(--bk)" stroke="var(--ink)" stroke-width="1"/>
+        <rect x="68" y="62" width="216" height="104" fill="var(--sheet)" stroke="var(--plye)" stroke-width="1.6"/>
+        <rect x="68" y="62" width="12" height="104" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.3"/>
+        <rect x="272" y="62" width="12" height="104" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.3"/>
+        <rect x="80" y="150" width="192" height="8" fill="var(--bk)" stroke="var(--plye)" stroke-width="1"/>
+        <text x="61" y="198" text-anchor="middle" fill="var(--acc)" font-size="13" font-family="Barlow, sans-serif">1/2 in</text>
+        <text x="291" y="198" text-anchor="middle" fill="var(--acc)" font-size="13" font-family="Barlow, sans-serif">1/2 in</text>
+        <text x="176" y="198" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif">20 in outside box</text>
+        <text x="176" y="220" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">1/2 in gap each side</text>
+        <text x="176" y="248" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">21 in opening − 1 in = 20 in</text>
+        <text x="524" y="22" text-anchor="middle" fill="var(--ink)" font-size="15" font-family="Barlow Semi Condensed, sans-serif">Undermount</text>
+        <rect x="384" y="48" width="18" height="132" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.6"/>
+        <rect x="646" y="48" width="18" height="132" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.6"/>
+        <rect x="402" y="48" width="244" height="132" fill="var(--pan)" stroke="var(--ink)" stroke-width="1.3"/>
+        <rect x="410" y="58" width="228" height="96" fill="var(--sheet)" stroke="var(--plye)" stroke-width="1.6"/>
+        <rect x="410" y="58" width="12" height="112" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.3"/>
+        <rect x="626" y="58" width="12" height="112" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.3"/>
+        <rect x="422" y="138" width="204" height="8" fill="var(--bk)" stroke="var(--plye)" stroke-width="1"/>
+        <rect x="422" y="150" width="28" height="16" fill="var(--acc)" opacity=".55" stroke="var(--acc)" stroke-width="1"/>
+        <rect x="598" y="150" width="28" height="16" fill="var(--acc)" opacity=".55" stroke="var(--acc)" stroke-width="1"/>
+        <text x="524" y="198" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Barlow, sans-serif">inside width = opening − 42 mm</text>
+        <text x="524" y="220" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Tandem runners under the 1/2 in recess</text>
+        <text x="524" y="248" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Do not use the side-mount cut list</text>
+      </svg>
+      </div>
+      <figcaption>Same 21 in opening. Side-mount: 1/2 in each side, 20 in outside box. Undermount: runners under the recess, inside width = opening − 42 mm.</figcaption>
+    </figure>
   </li>
   <li>
     <h3>Rip all box parts to height first, then crosscut to length</h3>
     <p>Rip the two sides and the box front to 5 in. Rip the back a little wide, about 4-1/2 in, so you can trim it after the groove is set. Then crosscut the sides to 20 in and the front and back to 19-1/16 in. Ripping first keeps every piece the same height, which matters when you groove them. Mark the bottom edge of each piece as you go. A 20 in side that is 5-1/16 in tall will still assemble, but the drawer front will not sit evenly later. Keep the guard on the saw and use a push stick on the last rips.</p>
+    <figure class="figbox">
+      <p class="swipe">Swipe sideways to read every label on this drawing.</p>
+      <div class="figscroll" tabindex="0" aria-label="Ripped and crosscut drawer box boards. On a narrow screen, swipe sideways to read every label.">
+      <svg viewBox="0 0 700 248" role="img" aria-labelledby="s3-title s3-desc">
+        <title id="s3-title">Four drawer box boards ripped to height, then crosscut to length</title>
+        <desc id="s3-desc">Two sides at 20 by 5 inches, one box front at 19-1/16 by 5 inches, and one back ripped rough to 19-1/16 by 4-1/2 inches so it can be trimmed after the groove. Each board has its bottom edge marked.</desc>
+        <text x="350" y="20" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Rip to height first, then crosscut. Mark every bottom edge.</text>
+        <rect x="28" y="48" width="200" height="50" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.6"/>
+        <line x1="28" y1="94" x2="228" y2="94" stroke="var(--acc)" stroke-width="3"/>
+        <text x="128" y="78" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif">Side · 20 × 5 in</text>
+        <text x="128" y="118" text-anchor="middle" fill="var(--acc)" font-size="12" font-family="Barlow, sans-serif">bottom edge</text>
+        <rect x="248" y="48" width="200" height="50" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.6"/>
+        <line x1="248" y1="94" x2="448" y2="94" stroke="var(--acc)" stroke-width="3"/>
+        <text x="348" y="78" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif">Side · 20 × 5 in</text>
+        <text x="348" y="118" text-anchor="middle" fill="var(--acc)" font-size="12" font-family="Barlow, sans-serif">bottom edge</text>
+        <rect x="28" y="142" width="191" height="50" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.6"/>
+        <line x1="28" y1="188" x2="219" y2="188" stroke="var(--acc)" stroke-width="3"/>
+        <text x="123" y="172" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Barlow, sans-serif">Box front · 19-1/16 × 5 in</text>
+        <text x="123" y="212" text-anchor="middle" fill="var(--acc)" font-size="12" font-family="Barlow, sans-serif">bottom edge</text>
+        <rect x="248" y="146" width="191" height="45" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.6"/>
+        <line x1="248" y1="187" x2="439" y2="187" stroke="var(--acc)" stroke-width="3"/>
+        <text x="343" y="172" text-anchor="middle" fill="var(--ink)" font-size="12" font-family="Barlow, sans-serif">Back · 19-1/16 × 4-1/2 in rough</text>
+        <text x="343" y="212" text-anchor="middle" fill="var(--acc)" font-size="12" font-family="Barlow, sans-serif">bottom edge · trim after groove</text>
+        <text x="560" y="78" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif">2 sides</text>
+        <text x="560" y="98" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">20 × 5 in</text>
+        <text x="560" y="168" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif">Front 5 in</text>
+        <text x="560" y="188" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Back left rough</text>
+        <text x="560" y="208" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">at 4-1/2 in</text>
+      </svg>
+      </div>
+      <figcaption>Two sides 20 × 5 in, box front 19-1/16 × 5 in, and back 19-1/16 × 4-1/2 in rough. Mark the bottom edges.</figcaption>
+    </figure>
   </li>
   <li>
     <h3>Cut the 1/4 × 1/4 in bottom groove 1/2 in up, and trim the back to 4-1/4 in</h3>
     <p>Set the blade or a 1/4 in dado to 1/4 in deep. The groove is 1/4 in wide for a 1/4 in bottom. Cut it 1/2 in up from the bottom edge on both sides and on the box front. Do not groove the back. After the groove is cut, trim the back to 4-1/4 in. That height is 5 in minus the 1/2 in recess minus the 1/4 in bottom. The back then rests on top of the bottom, and the bottom can slide in from the rear after the box is glued. Test the groove with a scrap of the bottom plywood. It should slide, not wedge.</p>
+    <figure class="figbox">
+      <p class="swipe">Swipe sideways to read every label on this drawing.</p>
+      <div class="figscroll" tabindex="0" aria-label="Bottom groove and short back cross-section. On a narrow screen, swipe sideways to read every label.">
+      <svg viewBox="0 0 700 292" role="img" aria-labelledby="s4-title s4-desc">
+        <title id="s4-title">Close-up of the 1/4 inch groove and the 4-1/4 inch ungrooved back</title>
+        <desc id="s4-desc">Cross-section of a 15/32 inch side. A 1/4 by 1/4 inch groove sits 1/2 inch up from the bottom edge. The 4-1/4 inch back is ungrooved and sits on top of the groove line so the bottom can slide in from the rear.</desc>
+        <text x="168" y="22" text-anchor="middle" fill="var(--ink)" font-size="15" font-family="Barlow Semi Condensed, sans-serif">15/32 in side, grooved</text>
+        <rect x="118" y="40" width="56" height="180" fill="var(--ply)" stroke="var(--plye)" stroke-width="2"/>
+        <rect x="146" y="176" width="28" height="18" fill="var(--sheet)" stroke="var(--acc)" stroke-width="1.6"/>
+        <rect x="146" y="176" width="210" height="18" fill="var(--bk)" stroke="var(--plye)" stroke-width="1.4"/>
+        <line x1="96" y1="194" x2="96" y2="220" stroke="var(--acc)" stroke-width="1.3"/>
+        <line x1="90" y1="194" x2="102" y2="194" stroke="var(--acc)" stroke-width="1.3"/>
+        <line x1="90" y1="220" x2="102" y2="220" stroke="var(--acc)" stroke-width="1.3"/>
+        <text x="78" y="212" text-anchor="end" fill="var(--acc)" font-size="13" font-family="Barlow, sans-serif">1/2 in</text>
+        <text x="78" y="228" text-anchor="end" fill="var(--acc)" font-size="13" font-family="Barlow, sans-serif">recess</text>
+        <line x1="174" y1="185" x2="230" y2="148" stroke="var(--acc)" stroke-width="1.2"/>
+        <text x="236" y="144" fill="var(--acc)" font-size="13" font-family="Barlow, sans-serif">1/4 × 1/4 in groove</text>
+        <text x="236" y="162" fill="var(--ink)" font-size="13" font-family="Barlow, sans-serif">1/4 in bottom</text>
+        <line x1="118" y1="236" x2="174" y2="236" stroke="var(--ink)" stroke-width="1.3"/>
+        <line x1="118" y1="230" x2="118" y2="242" stroke="var(--ink)" stroke-width="1.3"/>
+        <line x1="174" y1="230" x2="174" y2="242" stroke="var(--ink)" stroke-width="1.3"/>
+        <text x="196" y="250" fill="var(--ink)" font-size="13" font-family="Barlow, sans-serif">15/32 in</text>
+        <text x="470" y="22" text-anchor="middle" fill="var(--ink)" font-size="15" font-family="Barlow Semi Condensed, sans-serif">Back sits on the groove line</text>
+        <rect x="400" y="176" width="210" height="18" fill="var(--bk)" stroke="var(--plye)" stroke-width="1.4"/>
+        <rect x="400" y="40" width="48" height="136" fill="var(--ply)" stroke="var(--plye)" stroke-width="2"/>
+        <line x1="372" y1="40" x2="372" y2="176" stroke="var(--ink)" stroke-width="1.3"/>
+        <line x1="366" y1="40" x2="378" y2="40" stroke="var(--ink)" stroke-width="1.3"/>
+        <line x1="366" y1="176" x2="378" y2="176" stroke="var(--ink)" stroke-width="1.3"/>
+        <text x="356" y="112" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Barlow, sans-serif" transform="rotate(-90 356 112)">4-1/4 in back</text>
+        <text x="520" y="88" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">ungrooved back</text>
+        <text x="520" y="108" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">rests on the bottom</text>
+        <text x="520" y="214" fill="var(--acc)" font-size="13" font-family="Barlow, sans-serif">groove line</text>
+        <line x1="448" y1="176" x2="512" y2="208" stroke="var(--acc)" stroke-width="1.2"/>
+        <text x="350" y="278" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Groove the sides and box front only. Trim the back to 4-1/4 in after the groove is set.</text>
+      </svg>
+      </div>
+      <figcaption>1/2 in recess, 1/4 × 1/4 in groove in the 15/32 in side, and a 4-1/4 in ungrooved back sitting on the groove line.</figcaption>
+    </figure>
   </li>
   <li>
     <h3>Glue and screw the box square</h3>
-    <p>Dry-fit the two sides, the box front, and the back. The front and back sit between the sides. The grooves in the sides and front should line up. Spread glue on the butt joints, clamp the box, and drive pocket screws from the inside or wood screws through the sides. Measure both diagonals from corner to corner. If one diagonal is longer, the box is a parallelogram and the slides will bind. Nudge the clamps until the diagonals match, then let the glue set. Wipe squeeze-out out of the groove before it hardens.</p>
+    <p>Dry-fit the two sides, the box front, and the back. The front and back sit between the sides. The grooves in the sides and front should line up. Spread glue on the butt joints, clamp the box, and drive wood screws through the sides, or drill pocket holes on the outside of the box front and back (hidden behind the separate drawer front and inside the cabinet) using the 1/2 in jig setting and 3/4 in pan-head pocket screws so screws don't poke through 15/32 in plywood. Measure both diagonals from corner to corner. If one diagonal is longer, the box is a parallelogram and the slides will bind. Nudge the clamps until the diagonals match, then let the glue set. Wipe squeeze-out out of the groove before it hardens.</p>
+    <figure class="figbox">
+      <p class="swipe">Swipe sideways to read every label on this drawing.</p>
+      <div class="figscroll" tabindex="0" aria-label="Clamped drawer box with equal diagonals. On a narrow screen, swipe sideways to read every label.">
+      <svg viewBox="0 0 700 280" role="img" aria-labelledby="s5-title s5-desc">
+        <title id="s5-title">Clamped drawer box with front and back between the sides</title>
+        <desc id="s5-desc">Top view of the glued box. The front and back sit between the two sides. Two clamps hold the joints. Dashed diagonals A and B must be equal for the box to be square.</desc>
+        <text x="350" y="18" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Top view. Front and back sit between the sides.</text>
+        <rect x="168" y="52" width="18" height="176" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.6"/>
+        <rect x="514" y="52" width="18" height="176" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.6"/>
+        <rect x="186" y="52" width="328" height="18" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.6"/>
+        <rect x="186" y="210" width="328" height="18" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.6"/>
+        <rect x="186" y="70" width="328" height="140" fill="var(--sheet)" stroke="var(--plye)" stroke-width="1.2"/>
+        <line x1="186" y1="70" x2="514" y2="210" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="6 4"/>
+        <line x1="514" y1="70" x2="186" y2="210" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="6 4"/>
+        <rect x="268" y="124" width="164" height="40" rx="4" fill="var(--sheet)" stroke="var(--line)" stroke-width="1"/>
+        <text x="350" y="142" text-anchor="middle" fill="var(--ink)" font-size="15" font-family="Barlow Semi Condensed, sans-serif">A = B</text>
+        <text x="350" y="158" text-anchor="middle" fill="var(--mut)" font-size="12" font-family="Barlow, sans-serif">equal diagonals = square</text>
+        <text x="248" y="108" fill="var(--acc)" font-size="14" font-family="Barlow, sans-serif">A</text>
+        <text x="444" y="108" fill="var(--acc)" font-size="14" font-family="Barlow, sans-serif">B</text>
+        <text x="350" y="42" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Barlow, sans-serif">Back</text>
+        <text x="350" y="248" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Barlow, sans-serif">Box front</text>
+        <text x="148" y="146" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif" transform="rotate(-90 148 146)">Side</text>
+        <text x="552" y="146" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif" transform="rotate(90 552 146)">Side</text>
+        <rect x="92" y="78" width="18" height="36" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/>
+        <rect x="92" y="166" width="18" height="36" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/>
+        <line x1="110" y1="96" x2="168" y2="96" stroke="var(--ink)" stroke-width="2"/>
+        <line x1="110" y1="184" x2="168" y2="184" stroke="var(--ink)" stroke-width="2"/>
+        <rect x="590" y="78" width="18" height="36" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/>
+        <rect x="590" y="166" width="18" height="36" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/>
+        <line x1="532" y1="96" x2="590" y2="96" stroke="var(--ink)" stroke-width="2"/>
+        <line x1="532" y1="184" x2="590" y2="184" stroke="var(--ink)" stroke-width="2"/>
+        <text x="350" y="270" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Clamp across the sides. Nudge until A and B match.</text>
+      </svg>
+      </div>
+      <figcaption>Front and back trapped between the sides. Equal diagonals A = B mean the box is square.</figcaption>
+    </figure>
   </li>
   <li>
     <h3>Slide in the 1/4 in bottom from the back and fasten it to the back piece</h3>
     <p>Slide the bottom in from the rear. It should travel in the grooves with about 1/16 in of play. If it binds, check that the groove is 1/4 in deep and that glue has not filled a corner. Once the bottom is home, fasten it to the lower edge of the back with a little glue and short screws or brads. Do not glue the bottom into the grooves. The play lets the plywood move. Check the outside width again: it should still be 20 in.</p>
+    <figure class="figbox">
+      <p class="swipe">Swipe sideways to read every label on this drawing.</p>
+      <div class="figscroll" tabindex="0" aria-label="Bottom sliding in from the rear. On a narrow screen, swipe sideways to read every label.">
+      <svg viewBox="0 0 700 268" role="img" aria-labelledby="s6-title s6-desc">
+        <title id="s6-title">Slide the 1/4 inch bottom in from the rear under the short back</title>
+        <desc id="s6-desc">Side view with the box front on the left and the 4-1/4 inch back on the right. The 1/4 inch bottom, 19-1/2 by 19-23/32 inches, slides forward under the short back into the groove. Short screws or brads fasten the bottom to the back bottom edge.</desc>
+        <text x="350" y="22" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Side view. Front is on the left. The bottom slides in from the rear.</text>
+        <rect x="88" y="48" width="36" height="140" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.8"/>
+        <rect x="106" y="156" width="18" height="14" fill="var(--sheet)" stroke="var(--acc)" stroke-width="1.4"/>
+        <rect x="112" y="156" width="486" height="14" fill="var(--bk)" stroke="var(--acc)" stroke-width="1.5"/>
+        <rect x="496" y="48" width="36" height="108" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.8"/>
+        <text x="88" y="40" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Box front</text>
+        <text x="456" y="40" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">4-1/4 in back</text>
+        <text x="230" y="148" fill="var(--ink)" font-size="13" font-family="Barlow, sans-serif">1/4 in bottom · 19-1/2 × 19-23/32 in</text>
+        <text x="612" y="150" fill="var(--acc)" font-size="20" font-family="Barlow, sans-serif">←</text>
+        <text x="548" y="196" fill="var(--acc)" font-size="13" font-family="Barlow, sans-serif">slides forward</text>
+        <circle cx="508" cy="163" r="2.6" fill="var(--ink)"/>
+        <circle cx="522" cy="163" r="2.6" fill="var(--ink)"/>
+        <text x="548" y="216" fill="var(--ink)" font-size="13" font-family="Barlow, sans-serif">short screws or brads</text>
+        <text x="548" y="232" fill="var(--mut)" font-size="12" font-family="Barlow, sans-serif">into the back bottom edge</text>
+        <line x1="522" y1="170" x2="546" y2="208" stroke="var(--ink)" stroke-width="1"/>
+        <text x="350" y="252" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">The bottom runs under the short back and into the groove in the box front.</text>
+      </svg>
+      </div>
+      <figcaption>Slide the 19-1/2 × 19-23/32 in bottom forward under the 4-1/4 in back, then fasten it to the back bottom edge.</figcaption>
+    </figure>
   </li>
   <li>
     <h3>Mount the slides, test-fit, and size the separate drawer front</h3>
     <p>Mount the cabinet members of the 20 in slides so the box has 1/2 in of space on each side. On a face-frame cabinet, use the slide spacers that come with many side-mount pairs, or the slides will sit inboard of the frame. Hang the drawer members on the box, set the box on the slides, and run it in and out. It should move without rubbing the cabinet sides. Then size the separate drawer front. That front covers the opening and is not the same piece as the 19-1/16 in box front. Use the <a href="/cabinet-door-calculator/">cabinet door calculator</a> for overlay or inset sizes, and leave an even gap around the front. More first-build notes live on the <a href="/how-to/">How-To</a> page.</p>
+    <figure class="figbox">
+      <p class="swipe">Swipe sideways to read every label on this drawing.</p>
+      <div class="figscroll" tabindex="0" aria-label="Slides in the side gaps and a separate drawer front. On a narrow screen, swipe sideways to read every label.">
+      <svg viewBox="0 0 700 292" role="img" aria-labelledby="s7-title s7-desc">
+        <title id="s7-title">Mount 20 inch side-mount slides and add the separate drawer front</title>
+        <desc id="s7-desc">Top cutaway showing 20 inch side-mount slides in the 1/2 inch gaps on each side of the 20 inch box. A front view shows the separate drawer front mounted on the outside of the box front with an even reveal around the opening.</desc>
+        <text x="176" y="22" text-anchor="middle" fill="var(--ink)" font-size="15" font-family="Barlow Semi Condensed, sans-serif">Top: slides in the gaps</text>
+        <rect x="40" y="44" width="16" height="150" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.5"/>
+        <rect x="296" y="44" width="16" height="150" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.5"/>
+        <rect x="56" y="44" width="240" height="150" fill="var(--pan)" stroke="var(--ink)" stroke-width="1.3"/>
+        <rect x="56" y="44" width="16" height="150" fill="var(--acc)" opacity=".28"/>
+        <rect x="280" y="44" width="16" height="150" fill="var(--acc)" opacity=".28"/>
+        <rect x="60" y="78" width="10" height="82" fill="var(--bk)" stroke="var(--ink)" stroke-width="1"/>
+        <rect x="282" y="78" width="10" height="82" fill="var(--bk)" stroke="var(--ink)" stroke-width="1"/>
+        <rect x="72" y="56" width="208" height="126" fill="var(--sheet)" stroke="var(--plye)" stroke-width="1.5"/>
+        <rect x="72" y="56" width="12" height="126" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.2"/>
+        <rect x="268" y="56" width="12" height="126" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.2"/>
+        <rect x="84" y="170" width="184" height="12" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.2"/>
+        <text x="64" y="214" text-anchor="middle" fill="var(--acc)" font-size="12" font-family="Barlow, sans-serif">1/2 in</text>
+        <text x="288" y="214" text-anchor="middle" fill="var(--acc)" font-size="12" font-family="Barlow, sans-serif">1/2 in</text>
+        <text x="176" y="214" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Barlow, sans-serif">20 in box</text>
+        <text x="176" y="234" text-anchor="middle" fill="var(--mut)" font-size="12" font-family="Barlow, sans-serif">20 in side-mount slides</text>
+        <text x="176" y="268" text-anchor="middle" fill="var(--mut)" font-size="12" font-family="Barlow, sans-serif">Front of the cabinet is at the bottom</text>
+        <text x="524" y="22" text-anchor="middle" fill="var(--ink)" font-size="15" font-family="Barlow Semi Condensed, sans-serif">Front: separate drawer front</text>
+        <rect x="392" y="48" width="264" height="168" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.6"/>
+        <rect x="412" y="66" width="224" height="132" fill="var(--ply)" stroke="var(--acc)" stroke-width="2"/>
+        <rect x="424" y="78" width="200" height="108" fill="none" stroke="var(--ink)" stroke-width="1.3" stroke-dasharray="5 3"/>
+        <text x="524" y="138" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif">drawer front</text>
+        <text x="524" y="232" text-anchor="middle" fill="var(--acc)" font-size="13" font-family="Barlow, sans-serif">even reveal around the opening</text>
+        <text x="524" y="252" text-anchor="middle" fill="var(--mut)" font-size="12" font-family="Barlow, sans-serif">Mounted to the outside of the box front</text>
+        <text x="524" y="270" text-anchor="middle" fill="var(--mut)" font-size="12" font-family="Barlow, sans-serif">Not the 19-1/16 in box front</text>
+      </svg>
+      </div>
+      <figcaption>20 in side-mount slides sit in the 1/2 in gaps. The separate drawer front mounts to the outside of the box front with an even reveal.</figcaption>
+    </figure>
   </li>
 </ol>
 
