@@ -156,7 +156,7 @@ if (!privacy.includes(DISC) || !privacy.includes('Amazon') || privacy.includes('
 if (!privacy.includes('affiliate_click') && !privacy.toLowerCase().includes('record that click')) bad('privacy click note');
 const smFiles = fs.readdirSync(path.join(root, 'dist')).filter(f => /^sitemap-\d+\.xml$/.test(f));
 const sm = smFiles.map(f => read('dist/' + f)).join('\n');
-if (!sm.includes('<lastmod>') || !sm.includes('2026-12-22')) bad('sitemap lastmod');
+if (!sm.includes('<lastmod>') || !sm.includes('2026-12-23')) bad('sitemap lastmod');
 if (read('dist/sitemap-index.xml').includes('/404') || sm.includes('/404')) bad('404 in sitemap');
 function pageUrl(file) {
   let rel = path.relative(path.join(root, 'dist'), file).split(path.sep).join('/');
@@ -237,7 +237,7 @@ else {
   if (!guideHtml.includes('"@type":"HowTo"') && !guideHtml.includes('"@type": "HowTo"')) bad('drawer how-to HowTo schema');
   if (!guideHtml.includes('"@type":"Article"') && !guideHtml.includes('"@type": "Article"')) bad('drawer how-to Article schema');
   if (!guideHtml.includes('BreadcrumbList')) bad('drawer how-to breadcrumb');
-  if (!guideHtml.includes('"datePublished":"2026-12-22"') || !guideHtml.includes('"dateModified":"2026-12-22"')) bad('drawer how-to dates');
+  if (!guideHtml.includes('"datePublished":"2026-12-22"') || !guideHtml.includes('"dateModified":"2026-12-23"')) bad('drawer how-to dates');
   if (!guideHtml.includes('/drawer-box-calculator/') || !guideHtml.includes('/cabinet-door-calculator/') || !guideHtml.includes('/plywood-sheet-calculator/') || !guideHtml.includes('/how-to/')) bad('drawer how-to links');
   if (!guideHtml.includes('19-1/16') || !guideHtml.includes('19-23/32') || !guideHtml.includes('15/32')) bad('drawer how-to worked sizes');
   const guideBuy = gd.querySelector('.buy');
