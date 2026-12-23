@@ -156,7 +156,7 @@ if (!privacy.includes(DISC) || !privacy.includes('Amazon') || privacy.includes('
 if (!privacy.includes('affiliate_click') && !privacy.toLowerCase().includes('record that click')) bad('privacy click note');
 const smFiles = fs.readdirSync(path.join(root, 'dist')).filter(f => /^sitemap-\d+\.xml$/.test(f));
 const sm = smFiles.map(f => read('dist/' + f)).join('\n');
-if (!sm.includes('<lastmod>') || !sm.includes('2026-12-21')) bad('sitemap lastmod');
+if (!sm.includes('<lastmod>') || !sm.includes('2026-12-22')) bad('sitemap lastmod');
 if (read('dist/sitemap-index.xml').includes('/404') || sm.includes('/404')) bad('404 in sitemap');
 function pageUrl(file) {
   let rel = path.relative(path.join(root, 'dist'), file).split(path.sep).join('/');
@@ -183,7 +183,7 @@ htmlFiles.forEach(file => {
   const url = pageUrl(file);
   if (!locs.includes(url)) bad('sitemap missing', url);
 });
-['https://cabinetcalculator.com/about/', 'https://cabinetcalculator.com/privacy/', 'https://cabinetcalculator.com/plywood-sheet-calculator/', 'https://cabinetcalculator.com/shelf-spacing-calculator/', 'https://cabinetcalculator.com/how-to/', 'https://cabinetcalculator.com/drawer-box-calculator/', 'https://cabinetcalculator.com/cabinet-filler-strip-calculator/'].forEach(url => {
+['https://cabinetcalculator.com/about/', 'https://cabinetcalculator.com/privacy/', 'https://cabinetcalculator.com/plywood-sheet-calculator/', 'https://cabinetcalculator.com/shelf-spacing-calculator/', 'https://cabinetcalculator.com/how-to/', 'https://cabinetcalculator.com/how-to/build-a-plywood-drawer-box/', 'https://cabinetcalculator.com/drawer-box-calculator/', 'https://cabinetcalculator.com/cabinet-filler-strip-calculator/'].forEach(url => {
   if (!locs.includes(url)) bad('sitemap required', url);
 });
 
@@ -221,9 +221,32 @@ if (!howto.includes('How Many Cabinets Fit on a 12-Foot Kitchen Wall?')) bad('ki
 if (!howto.includes('https://www.youtube.com/@cabinetcalculator')) bad('channel link');
 if (!howto.includes('BreadcrumbList') || !howto.includes('Quick Calculator Demos')) bad('how-to seo');
 if (howto.includes('coming soon') || howto.includes('Coming soon')) bad('empty guides placeholder');
-if (howto.includes('Step-by-Step Guides')) bad('guides section should stay hidden until an article exists');
+if (!howto.includes('Step-by-Step Guides')) bad('guides section missing');
+if (!howto.includes('/how-to/build-a-plywood-drawer-box/')) bad('how-to index missing drawer box guide');
+if (!howto.includes('How to Build a Simple Plywood Drawer Box Step by Step')) bad('how-to guide title');
 if (/cabinetcal/i.test(howto.split(tag).join('').replace(/cabinetcalculator/ig, ''))) bad('how-to brand');
 if (locs.includes('https://cabinetcalculator.com/videos/')) bad('videos in sitemap');
+
+if (!fs.existsSync(path.join(root, 'dist/how-to/build-a-plywood-drawer-box/index.html'))) bad('drawer box how-to missing');
+else {
+  const guideHtml = read('dist/how-to/build-a-plywood-drawer-box/index.html');
+  const guide = load('dist/how-to/build-a-plywood-drawer-box/index.html', 'https://cabinetcalculator.com/how-to/build-a-plywood-drawer-box/');
+  const gd = guide.window.document;
+  if (!guideHtml.includes('How to Build a Simple Plywood Drawer Box Step by Step — Cabinet Calculator')) bad('drawer how-to title');
+  if (!guideHtml.includes('By the Cabinet Calculator team')) bad('drawer how-to byline');
+  if (!guideHtml.includes('"@type":"HowTo"') && !guideHtml.includes('"@type": "HowTo"')) bad('drawer how-to HowTo schema');
+  if (!guideHtml.includes('"@type":"Article"') && !guideHtml.includes('"@type": "Article"')) bad('drawer how-to Article schema');
+  if (!guideHtml.includes('BreadcrumbList')) bad('drawer how-to breadcrumb');
+  if (!guideHtml.includes('"datePublished":"2026-12-22"') || !guideHtml.includes('"dateModified":"2026-12-22"')) bad('drawer how-to dates');
+  if (!guideHtml.includes('/drawer-box-calculator/') || !guideHtml.includes('/cabinet-door-calculator/') || !guideHtml.includes('/plywood-sheet-calculator/') || !guideHtml.includes('/how-to/')) bad('drawer how-to links');
+  if (!guideHtml.includes('19-1/16') || !guideHtml.includes('19-23/32') || !guideHtml.includes('15/32')) bad('drawer how-to worked sizes');
+  const guideBuy = gd.querySelector('.buy');
+  if (!guideBuy || !guideBuy.previousElementSibling || guideBuy.previousElementSibling.textContent !== DISC) bad('drawer how-to disclosure');
+  const guideLinks = [...gd.querySelectorAll('.buy a.paid')];
+  if (guideLinks.length < 3) bad('drawer how-to links count', guideLinks.length);
+  guideLinks.forEach(a => { linkOk(a, 'drawer-howto'); if (!a.parentElement.classList.contains('buy-foot')) bad('drawer how-to pill'); });
+  if (/cabinetcal/i.test(guideHtml.split(tag).join('').replace(/cabinetcalculator/ig, ''))) bad('drawer how-to brand');
+}
 
 const drawer = load('dist/drawer-box-calculator/index.html', 'https://cabinetcalculator.com/drawer-box-calculator/');
 const drd = drawer.window.document;

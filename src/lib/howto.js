@@ -1,5 +1,5 @@
 // How-to videos and guides. Append a row when a new demo or article is published.
-// Article pages live at /how-to/<slug>/ . Leave GUIDES empty until the first article exists.
+// Article pages live at /how-to/<slug>/ .
 export const YT_CHANNEL = 'https://www.youtube.com/@cabinetcalculator';
 
 export const WALKTHROUGH = {
@@ -26,7 +26,9 @@ export const DEMOS = [
 ];
 
 // { slug, title, summary } — slug becomes /how-to/<slug>/
-export const GUIDES = [];
+export const GUIDES = [
+  { slug: 'build-a-plywood-drawer-box', title: 'How to Build a Simple Plywood Drawer Box Step by Step', summary: 'Exact clearances, a worked 21 × 6 × 22 in cut list, and step-by-step assembly for side-mount or undermount slides.' },
+];
 
 export function embedUrl(id) {
   return 'https://www.youtube-nocookie.com/embed/' + id;
