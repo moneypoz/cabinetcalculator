@@ -28,6 +28,7 @@ export const DEMOS = [
 // { slug, title, summary } — slug becomes /how-to/<slug>/
 export const GUIDES = [
   { slug: 'build-a-plywood-drawer-box', title: 'How to Build a Simple Plywood Drawer Box Step by Step', summary: 'Exact clearances, a worked 21 × 6 × 22 in cut list, and step-by-step assembly for side-mount or undermount slides.' },
+  { slug: 'overlay-vs-inset-cabinet-doors', title: 'Overlay vs. Inset Cabinet Doors: How to Measure and Size Them', summary: 'Where to measure, overlay and inset formulas, and worked 30 in base and 18 in wall door sizes.' },
 ];
 
 export function embedUrl(id) {
