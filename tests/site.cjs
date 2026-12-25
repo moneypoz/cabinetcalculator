@@ -156,7 +156,7 @@ if (!privacy.includes(DISC) || !privacy.includes('Amazon') || privacy.includes('
 if (!privacy.includes('affiliate_click') && !privacy.toLowerCase().includes('record that click')) bad('privacy click note');
 const smFiles = fs.readdirSync(path.join(root, 'dist')).filter(f => /^sitemap-\d+\.xml$/.test(f));
 const sm = smFiles.map(f => read('dist/' + f)).join('\n');
-if (!sm.includes('<lastmod>') || !sm.includes('2026-12-23')) bad('sitemap lastmod');
+if (!sm.includes('<lastmod>') || !sm.includes('2026-12-25')) bad('sitemap lastmod');
 if (read('dist/sitemap-index.xml').includes('/404') || sm.includes('/404')) bad('404 in sitemap');
 function pageUrl(file) {
   let rel = path.relative(path.join(root, 'dist'), file).split(path.sep).join('/');
@@ -183,7 +183,7 @@ htmlFiles.forEach(file => {
   const url = pageUrl(file);
   if (!locs.includes(url)) bad('sitemap missing', url);
 });
-['https://cabinetcalculator.com/about/', 'https://cabinetcalculator.com/privacy/', 'https://cabinetcalculator.com/plywood-sheet-calculator/', 'https://cabinetcalculator.com/shelf-spacing-calculator/', 'https://cabinetcalculator.com/how-to/', 'https://cabinetcalculator.com/how-to/build-a-plywood-drawer-box/', 'https://cabinetcalculator.com/drawer-box-calculator/', 'https://cabinetcalculator.com/cabinet-filler-strip-calculator/'].forEach(url => {
+['https://cabinetcalculator.com/about/', 'https://cabinetcalculator.com/privacy/', 'https://cabinetcalculator.com/plywood-sheet-calculator/', 'https://cabinetcalculator.com/shelf-spacing-calculator/', 'https://cabinetcalculator.com/how-to/', 'https://cabinetcalculator.com/how-to/build-a-plywood-drawer-box/', 'https://cabinetcalculator.com/how-to/overlay-vs-inset-cabinet-doors/', 'https://cabinetcalculator.com/drawer-box-calculator/', 'https://cabinetcalculator.com/cabinet-filler-strip-calculator/'].forEach(url => {
   if (!locs.includes(url)) bad('sitemap required', url);
 });
 
@@ -224,6 +224,8 @@ if (howto.includes('coming soon') || howto.includes('Coming soon')) bad('empty g
 if (!howto.includes('Step-by-Step Guides')) bad('guides section missing');
 if (!howto.includes('/how-to/build-a-plywood-drawer-box/')) bad('how-to index missing drawer box guide');
 if (!howto.includes('How to Build a Simple Plywood Drawer Box Step by Step')) bad('how-to guide title');
+if (!howto.includes('/how-to/overlay-vs-inset-cabinet-doors/')) bad('how-to index missing overlay vs inset guide');
+if (!howto.includes('Overlay vs. Inset Cabinet Doors: How to Measure and Size Them')) bad('how-to overlay guide title');
 if (/cabinetcal/i.test(howto.split(tag).join('').replace(/cabinetcalculator/ig, ''))) bad('how-to brand');
 if (locs.includes('https://cabinetcalculator.com/videos/')) bad('videos in sitemap');
 
@@ -246,6 +248,27 @@ else {
   if (guideLinks.length < 3) bad('drawer how-to links count', guideLinks.length);
   guideLinks.forEach(a => { linkOk(a, 'drawer-howto'); if (!a.parentElement.classList.contains('buy-foot')) bad('drawer how-to pill'); });
   if (/cabinetcal/i.test(guideHtml.split(tag).join('').replace(/cabinetcalculator/ig, ''))) bad('drawer how-to brand');
+}
+
+if (!fs.existsSync(path.join(root, 'dist/how-to/overlay-vs-inset-cabinet-doors/index.html'))) bad('overlay vs inset how-to missing');
+else {
+  const overlayHtml = read('dist/how-to/overlay-vs-inset-cabinet-doors/index.html');
+  const overlay = load('dist/how-to/overlay-vs-inset-cabinet-doors/index.html', 'https://cabinetcalculator.com/how-to/overlay-vs-inset-cabinet-doors/');
+  const od = overlay.window.document;
+  if (!overlayHtml.includes('Overlay vs. Inset Cabinet Doors: How to Measure and Size Them — Cabinet Calculator')) bad('overlay how-to title');
+  if (!overlayHtml.includes('By the Cabinet Calculator team')) bad('overlay how-to byline');
+  if (!overlayHtml.includes('"@type":"HowTo"') && !overlayHtml.includes('"@type": "HowTo"')) bad('overlay how-to HowTo schema');
+  if (!overlayHtml.includes('"@type":"Article"') && !overlayHtml.includes('"@type": "Article"')) bad('overlay how-to Article schema');
+  if (!overlayHtml.includes('BreadcrumbList')) bad('overlay how-to breadcrumb');
+  if (!overlayHtml.includes('"datePublished":"2026-12-25"') || !overlayHtml.includes('"dateModified":"2026-12-25"')) bad('overlay how-to dates');
+  if (!overlayHtml.includes('/cabinet-door-calculator/') || !overlayHtml.includes('/kitchen-cabinet-calculator/') || !overlayHtml.includes('/cabinet-filler-strip-calculator/') || !overlayHtml.includes('/drawer-box-calculator/') || !overlayHtml.includes('/how-to/build-a-plywood-drawer-box/') || !overlayHtml.includes('/how-to/')) bad('overlay how-to links');
+  if (!overlayHtml.includes('14-7/8') || !overlayHtml.includes('13-15/16') || !overlayHtml.includes('14-11/16') || !overlayHtml.includes('13-13/32')) bad('overlay how-to worked sizes');
+  const overlayBuy = od.querySelector('.buy');
+  if (!overlayBuy || !overlayBuy.previousElementSibling || overlayBuy.previousElementSibling.textContent !== DISC) bad('overlay how-to disclosure');
+  const overlayLinks = [...od.querySelectorAll('.buy a.paid')];
+  if (overlayLinks.length < 4) bad('overlay how-to links count', overlayLinks.length);
+  overlayLinks.forEach(a => { linkOk(a, 'overlay-howto'); if (!a.parentElement.classList.contains('buy-foot')) bad('overlay how-to pill'); });
+  if (/cabinetcal/i.test(overlayHtml.split(tag).join('').replace(/cabinetcalculator/ig, ''))) bad('overlay how-to brand');
 }
 
 const drawer = load('dist/drawer-box-calculator/index.html', 'https://cabinetcalculator.com/drawer-box-calculator/');

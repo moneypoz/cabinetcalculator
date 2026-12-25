@@ -1,0 +1,421 @@
+---
+import Base from '../../layouts/Base.astro';
+import Disclosure from '../../components/Disclosure.astro';
+import Paid from '../../components/Paid.astro';
+
+const pageUrl = 'https://cabinetcalculator.com/how-to/overlay-vs-inset-cabinet-doors/';
+const title = 'Overlay vs. Inset Cabinet Doors: How to Measure and Size Them';
+const description = 'Measure and size overlay and inset cabinet doors. Worked 30 in base pair and 18 in wall door, with the same formulas as the cabinet door calculator.';
+const steps = [
+  ['Identify frameless or face-frame construction', 'Look at the front of the cabinet. A frameless box shows the plywood edges of the sides, top, and bottom. A face-frame cabinet has a trim frame of vertical stiles and horizontal rails glued to that front. The construction tells you where to put the tape.'],
+  ['Measure the outside box or the inside face-frame opening', 'Frameless full overlay: measure the outside of the box, width and the height the doors must cover. On a standard 34-1/2 in base cabinet with a 4 in toe kick, that height is 30-1/2 in. Face-frame partial overlay, face-frame full overlay, and inset: measure the inside of the opening, stile to stile and top rail to bottom rail. Check width at the top, middle, and bottom, height at the left, middle, and right, and both diagonals for square.'],
+  ['Choose full overlay, partial overlay, or inset', 'Frameless cabinets use full overlay: the door covers the box with a small edge gap, default 1/16 in. Face-frame cabinets usually use 1/2 in partial overlay, which leaves some frame showing, or 1-1/4 in full overlay on 1-1/2 in stiles. Inset doors sit inside the opening, flush with the frame, with a gap all around. The calculator default inset gap is 1/16 in; 3/32 in and 1/8 in are the other options.'],
+  ['Buy the hinges and read the spec sheet', 'Buy hinges before you cut doors. Confirm overlay, cup depth, and boring distance on the hinge maker\'s sheet. The standard concealed hinge cup is 35 mm (1-3/8 in) across. Full overlay, 1/2 in face-frame overlay, and inset each need their own hinge type.'],
+  ['Size each door with the matching formula', 'Frameless full overlay, one door: W − 2r by H − 2r. A pair: (W − 4r) / 2 by H − 2r, with center gap 2r. Face-frame overlay, one door: W + 2×ov by H + 2×ov. A pair: (W + 2×ov − 1/8) / 2 by H + 2×ov. Inset, one door: W − 2g by H − 2g. A pair: (W − 3g) / 2 by H − 2g. Enter the same numbers on the cabinet door calculator and cut from that size.'],
+  ['Split wide openings and count the hinges', 'Openings or doors wider than 24 in get heavy and swing far into the room, so the calculator uses a pair. Hinge makers cap a single door around 25-1/2 in (650 mm). Blum hinge count by door height: 2 hinges up to 35-7/16 in (900 mm), 3 up to 63 in (1600 mm), 4 up to 78-3/4 in (2000 mm), 5 above, plus one more hinge if the door is wider than 23-5/8 in (600 mm) or heavy.'],
+  ['Leave wall clearance, test-fit, and cut', 'A full-overlay door next to a wall or appliance needs a filler strip so the door and handle can open cleanly. Size that strip on the cabinet filler strip calculator. Bore a test cup in scrap, hang one door, check the gaps, then cut the rest of the set. Match grain across a pair when the doors sit side by side.'],
+];
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: title,
+    description,
+    datePublished: '2026-12-25',
+    dateModified: '2026-12-25',
+    author: { '@type': 'Organization', name: 'Cabinet Calculator', url: 'https://cabinetcalculator.com/' },
+    publisher: { '@type': 'Organization', name: 'Cabinet Calculator', url: 'https://cabinetcalculator.com/' },
+    mainEntityOfPage: pageUrl,
+    url: pageUrl,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: title,
+    description,
+    datePublished: '2026-12-25',
+    dateModified: '2026-12-25',
+    author: { '@type': 'Organization', name: 'Cabinet Calculator', url: 'https://cabinetcalculator.com/' },
+    publisher: { '@type': 'Organization', name: 'Cabinet Calculator', url: 'https://cabinetcalculator.com/' },
+    step: steps.map(([name, text], i) => ({ '@type': 'HowToStep', position: i + 1, name, text })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Cabinet calculator', item: 'https://cabinetcalculator.com/' },
+      { '@type': 'ListItem', position: 2, name: 'How-To', item: 'https://cabinetcalculator.com/how-to/' },
+      { '@type': 'ListItem', position: 3, name: 'Overlay vs. Inset Cabinet Doors', item: pageUrl },
+    ],
+  },
+];
+---
+<Base title="Overlay vs. Inset Cabinet Doors: How to Measure and Size Them — Cabinet Calculator" description={description} path="/how-to/overlay-vs-inset-cabinet-doors/" schema={schema}>
+<style>
+.crumbs{font-size:14px;color:var(--mut);margin:0 0 12px}
+.crumbs a{color:var(--acc);text-decoration:none}
+.crumbs a:hover{text-decoration:underline}
+.article{max-width:70ch}
+.article h2{margin-top:28px}
+.article p,.article li{line-height:1.55}
+.article a{color:var(--acc)}
+.need{margin-top:18px}
+.need ul{margin:8px 0 0;padding-left:1.2em}
+.need a,.wide a{color:var(--acc)}
+.callout{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:16px 0}
+.callout p{margin:0 0 8px}
+.callout p:last-child{margin:0}
+.wide{max-width:none;margin-top:16px}
+.figbox{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0 0;max-width:40rem;overflow:visible}
+.figbox svg{width:100%;height:auto;display:block}
+.figbox figcaption{margin-top:8px;font-size:14px;color:var(--mut)}
+.steps{padding-left:1.3em}
+.steps li{margin:0 0 22px}
+.steps h3{margin:0 0 6px}
+.buywrap{margin-top:28px}
+.cmp td,.cmp th{vertical-align:top}
+</style>
+<main class="band"><div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Cabinet calculator</a> → <a href="/how-to/">How-To</a> → Overlay vs. Inset Cabinet Doors</nav>
+<h1>Overlay vs. Inset Cabinet Doors: How to Measure and Size Them</h1>
+<p class="byline">By the Cabinet Calculator team</p>
+<div class="article">
+<p class="lede">A cabinet door has to cover the opening, swing freely, and leave an even gap so the next door can open too. The first measurement is the one that spoils most first sets: frameless doors are sized from the outside of the box, and face-frame doors are sized from the hole inside the frame. This guide uses the same formulas as the <a href="/cabinet-door-calculator/">cabinet door calculator</a> on two real cabinets, a 30 in base pair and an 18 in wall door, so you can measure, size, and hang a first set with confidence.</p>
+</div>
+
+<section class="pan need" aria-labelledby="need-h">
+  <h2 id="need-h">What you'll need</h2>
+  <div class="cols">
+    <div>
+      <h3>Tools</h3>
+      <ul>
+        <li>Tape measure, combination square, and a pencil</li>
+        <li>The <a href="/cabinet-door-calculator/">cabinet door calculator</a>, or a notebook for the formulas below</li>
+        <li>Drill/driver and a 35 mm Forstner bit, or a concealed-hinge boring jig</li>
+        <li>Table saw, track saw, or a circular saw with a straight guide</li>
+        <li>Scrap plywood the same thickness as the doors, for a test cup</li>
+        <li>Safety glasses and hearing protection</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Hardware and supplies</h3>
+      <ul>
+        <li>Concealed cup hinges matched to the overlay or inset you chose</li>
+        <li>Door pulls or knobs</li>
+        <li>Door stock, usually 3/4 in plywood or a purchased door</li>
+        <li>A filler strip if a full-overlay door sits next to a wall or appliance</li>
+        <li>Finish for the doors, applied after the test-fit</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="wide">
+  <h2>Four ways a door can sit on a cabinet</h2>
+  <p class="lede">Stay with these four types. Each one changes where you measure and how large the door is. Overlay means how far the door laps over the cabinet edge or the face frame. Reveal, also called the gap, is the even space left around a door so it can swing without rubbing.</p>
+  <div class="scroll">
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th></th>
+          <th>Frameless full overlay</th>
+          <th>Face-frame partial overlay</th>
+          <th>Face-frame full overlay</th>
+          <th>Face-frame inset</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Cabinet type</td>
+          <td>Frameless box. The plywood edges of the sides show until the doors go on.</td>
+          <td>Face-frame cabinet. A trim frame of stiles and rails covers the box front.</td>
+          <td>Face-frame cabinet with 1-1/2 in stiles and rails.</td>
+          <td>Face-frame cabinet. The door sits inside the opening, flush with the frame.</td>
+        </tr>
+        <tr>
+          <td>Where you measure</td>
+          <td>Outside of the box, width and height to cover. Leave out the toe kick.</td>
+          <td>Inside of the face-frame opening: stile to stile, top rail to bottom rail.</td>
+          <td>Inside of the face-frame opening, same as partial overlay.</td>
+          <td>Inside of the face-frame opening. Check square with both diagonals.</td>
+        </tr>
+        <tr>
+          <td>Typical gap or overlay</td>
+          <td>1/16 in edge gap. A pair has a 1/8 in center gap.</td>
+          <td>1/2 in overlay on each side. 1/8 in gap between a pair.</td>
+          <td>1-1/4 in overlay on 1-1/2 in stiles. 1/8 in gap between a pair.</td>
+          <td>Calculator default 1/16 in gap all around. Options 3/32 in and 1/8 in.</td>
+        </tr>
+        <tr>
+          <td>Difficulty</td>
+          <td>Straightforward once the box is square.</td>
+          <td>Easiest face-frame fit. The overlay hides small measuring errors.</td>
+          <td>Same measuring as partial overlay. Needs full-overlay face-frame hinges.</td>
+          <td>Tightest fit. Even gaps show every twist in the opening.</td>
+        </tr>
+        <tr>
+          <td>Hinges needed</td>
+          <td>Full overlay concealed cup hinges.</td>
+          <td>Face-frame hinges sold by overlay, such as 1/2 in.</td>
+          <td>Full overlay face-frame hinges, often marked 1-1/4 in or full overlay.</td>
+          <td>Inset concealed hinges.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="article">
+<h2>Words you will hear at the bench</h2>
+<p>A <b>face frame</b> is the trim frame glued to the front of a traditional cabinet. The vertical boards of that frame are <b>stiles</b>. The horizontal boards are <b>rails</b>. On Cabinet Calculator the usual stile and rail width is 1-1/2 in, so a 30 in wide face-frame cabinet has a 27 in opening: 30 − 1-1/2 − 1-1/2.</p>
+<p>A <b>frameless</b> cabinet has no face frame. The doors cover the front edges of the box. That covering style is <b>full overlay</b>.</p>
+<p>On a face-frame cabinet, <b>partial overlay</b> means the door is larger than the opening and laps partway over the frame. The common overlay is 1/2 in on each side, so some frame still shows. <b>Full overlay</b> on a face frame uses a larger overlay, 1-1/4 in on 1-1/2 in stiles, so the doors cover almost the whole frame.</p>
+<p>An <b>inset</b> door sits inside the opening, flush with the face of the frame. A small gap, the reveal, runs all around the door and between a pair.</p>
+<p>A <b>concealed cup hinge</b> is the modern cabinet hinge. A round cup sits in a hole bored in the back of the door, and the hinge arm clips to a plate on the cabinet or the stile. Closed, you see the door and the pull. The standard cup is 35 mm (1-3/8 in) across.</p>
+<p>A <b>toe kick</b> is the recessed space at the bottom of a base cabinet, usually 4 in high, so your toes fit while you stand at the counter. Doors cover the box above the toe kick.</p>
+</div>
+
+<section class="wide">
+  <h2>Where to measure, and how the door sits</h2>
+  <p class="lede">Frameless full overlay starts at the outside of the box. Every face-frame door, overlay or inset, starts at the inside of the opening. The drawings below show both measuring spots and how each door sits on the cabinet.</p>
+  <figure class="figbox">
+    <svg viewBox="0 0 360 940" role="img" aria-labelledby="d1-title d1-desc">
+      <title id="d1-title">Where to measure for full overlay, partial overlay, and inset doors</title>
+      <desc id="d1-desc">Three stacked cabinet fronts. Frameless full overlay is measured on the outside of the box. Face-frame 1/2 inch partial overlay and inset are measured inside the opening, stile to stile and rail to rail. Small top sections show the door covering the box, lapping the frame, or sitting flush inside the opening.</desc>
+      <text x="180" y="24" text-anchor="middle" fill="var(--ink)" font-size="16" font-family="Barlow Semi Condensed, sans-serif">1. Frameless full overlay</text>
+      <text x="180" y="42" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Measure the outside of the box</text>
+      <text x="196" y="60" text-anchor="middle" fill="var(--acc)" font-size="13" font-family="Barlow, sans-serif">outside width</text>
+      <line x1="88" y1="70" x2="304" y2="70" stroke="var(--acc)" stroke-width="1.3"/>
+      <line x1="88" y1="64" x2="88" y2="76" stroke="var(--acc)" stroke-width="1.3"/>
+      <line x1="304" y1="64" x2="304" y2="76" stroke="var(--acc)" stroke-width="1.3"/>
+      <rect x="88" y="82" width="216" height="148" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 4"/>
+      <rect x="94" y="88" width="204" height="136" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.6"/>
+      <text x="196" y="160" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif">door covers the box</text>
+      <line x1="70" y1="82" x2="70" y2="230" stroke="var(--acc)" stroke-width="1.3"/>
+      <line x1="64" y1="82" x2="76" y2="82" stroke="var(--acc)" stroke-width="1.3"/>
+      <line x1="64" y1="230" x2="76" y2="230" stroke="var(--acc)" stroke-width="1.3"/>
+      <text x="28" y="162" text-anchor="middle" fill="var(--acc)" font-size="13" font-family="Barlow, sans-serif" transform="rotate(-90 28 162)">height to cover</text>
+      <text x="196" y="250" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">1/16 in gap at each edge</text>
+      <text x="180" y="270" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Barlow Semi Condensed, sans-serif">Top section: door sits in front of the box</text>
+      <rect x="72" y="282" width="18" height="32" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.3"/>
+      <rect x="270" y="282" width="18" height="32" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.3"/>
+      <rect x="90" y="282" width="180" height="32" fill="var(--sheet)" stroke="var(--ink)" stroke-width="1.2"/>
+      <rect x="80" y="274" width="200" height="10" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.3"/>
+      <text x="180" y="332" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">1/16 in gap at the left and right box edges</text>
+
+      <text x="180" y="364" text-anchor="middle" fill="var(--ink)" font-size="16" font-family="Barlow Semi Condensed, sans-serif">2. Face-frame 1/2 in partial overlay</text>
+      <text x="180" y="382" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Measure inside the opening</text>
+      <text x="180" y="400" text-anchor="middle" fill="var(--acc)" font-size="13" font-family="Barlow, sans-serif">opening width, stile to stile</text>
+      <line x1="96" y1="410" x2="264" y2="410" stroke="var(--acc)" stroke-width="1.3"/>
+      <line x1="96" y1="404" x2="96" y2="416" stroke="var(--acc)" stroke-width="1.3"/>
+      <line x1="264" y1="404" x2="264" y2="416" stroke="var(--acc)" stroke-width="1.3"/>
+      <rect x="64" y="422" width="232" height="156" fill="var(--bk)" stroke="var(--ink)" stroke-width="1.5"/>
+      <rect x="96" y="450" width="168" height="100" fill="var(--sheet)" stroke="var(--ink)" stroke-width="1.3"/>
+      <rect x="84" y="438" width="192" height="124" fill="var(--ply)" fill-opacity=".92" stroke="var(--plye)" stroke-width="1.6"/>
+      <text x="180" y="506" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Barlow, sans-serif">door laps 1/2 in over the frame</text>
+      <text x="48" y="504" text-anchor="middle" fill="var(--mut)" font-size="12" font-family="Barlow, sans-serif" transform="rotate(-90 48 504)">stile</text>
+      <text x="312" y="504" text-anchor="middle" fill="var(--mut)" font-size="12" font-family="Barlow, sans-serif" transform="rotate(90 312 504)">stile</text>
+      <text x="180" y="596" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Opening height: top rail to bottom rail</text>
+      <text x="180" y="616" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Barlow Semi Condensed, sans-serif">Top section: door laps the face frame</text>
+      <rect x="72" y="628" width="28" height="26" fill="var(--bk)" stroke="var(--ink)" stroke-width="1.2"/>
+      <rect x="260" y="628" width="28" height="26" fill="var(--bk)" stroke="var(--ink)" stroke-width="1.2"/>
+      <rect x="100" y="628" width="160" height="26" fill="var(--sheet)" stroke="var(--ink)" stroke-width="1.1"/>
+      <rect x="88" y="620" width="184" height="10" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.3"/>
+      <text x="180" y="672" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">1/2 in overlay on each stile</text>
+
+      <text x="180" y="704" text-anchor="middle" fill="var(--ink)" font-size="16" font-family="Barlow Semi Condensed, sans-serif">3. Face-frame inset</text>
+      <text x="180" y="722" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Measure inside. Check both diagonals.</text>
+      <rect x="64" y="736" width="232" height="112" fill="var(--bk)" stroke="var(--ink)" stroke-width="1.5"/>
+      <rect x="92" y="756" width="176" height="72" fill="var(--sheet)" stroke="var(--ink)" stroke-width="1.3"/>
+      <rect x="100" y="764" width="160" height="56" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.6"/>
+      <line x1="100" y1="764" x2="260" y2="820" stroke="var(--acc)" stroke-width="1.1" stroke-dasharray="4 3"/>
+      <line x1="260" y1="764" x2="100" y2="820" stroke="var(--acc)" stroke-width="1.1" stroke-dasharray="4 3"/>
+      <rect x="118" y="784" width="124" height="18" rx="3" fill="var(--ply)"/>
+      <text x="180" y="797" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Barlow, sans-serif">door sits inside, flush</text>
+      <text x="180" y="866" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Gap all around. Diagonals must match.</text>
+      <text x="180" y="886" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Barlow Semi Condensed, sans-serif">Top section: door flush in the opening</text>
+      <rect x="72" y="898" width="28" height="22" fill="var(--bk)" stroke="var(--ink)" stroke-width="1.2"/>
+      <rect x="260" y="898" width="28" height="22" fill="var(--bk)" stroke="var(--ink)" stroke-width="1.2"/>
+      <rect x="100" y="898" width="160" height="22" fill="var(--sheet)" stroke="var(--ink)" stroke-width="1.1"/>
+      <rect x="108" y="898" width="144" height="22" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.3"/>
+      <text x="180" y="936" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Even gap on each side of the door</text>
+    </svg>
+    <figcaption>Where you measure: frameless full overlay uses the outside of the box. Face-frame overlay and inset use the inside of the opening. Inset doors also need matching diagonals so the opening is square.</figcaption>
+  </figure>
+</section>
+
+<div class="article">
+<h2>The #1 beginner mistake: measuring the wrong place</h2>
+<p>Write the cabinet type on the tape before you write a number. Mixing the two measuring spots is how a door comes out a full 3 in too wide or too narrow.</p>
+<p><b>Frameless full overlay.</b> Measure the outside of the cabinet box: width from the left side to the right side, and the height the doors need to cover. A standard base cabinet is 34-1/2 in tall with a 4 in toe kick, so the box height to cover is 34-1/2 − 4 = <b>30-1/2 in</b>. Wall cabinets have no toe kick, so the height to cover is the full cabinet height.</p>
+<p><b>Face-frame partial overlay, face-frame full overlay, and inset.</b> Measure the inside of the face-frame opening: stile to stile for width, top rail to bottom rail for height. Check width at the top, middle, and bottom. Check height at the left, middle, and right. Then measure both diagonals, corner to corner. Matching diagonals mean the opening is square. That check matters most for inset doors, because the door sits in the opening and every twist shows as an uneven gap.</p>
+<div class="callout">
+  <p><b>Use the smallest width and the smallest height</b> if the opening is a hair tight at one spot. For inset work, also write both diagonals. If they differ by more than about 1/16 in, plane or sand the tight stile or rail, or size the door from the smaller opening and accept a slightly wider gap on the long side.</p>
+</div>
+</div>
+
+<div class="article">
+<h2>The formulas, same as the calculator</h2>
+<p>W is the width you measured. H is the height you measured. Sizes below match <a href="/cabinet-door-calculator/">cabinet-door-calculator</a> exactly. The calculator rounds displayed fractions to the nearest 1/32 in.</p>
+<p><b>Frameless full overlay.</b> Edge gap r, default 1/16 in. The center gap between a pair is 2r, which is 1/8 in at the default.</p>
+<ul>
+  <li>1 door: W − 2r × H − 2r</li>
+  <li>2 doors (a pair): (W − 4r) / 2 × H − 2r</li>
+</ul>
+<p><b>Face-frame overlay.</b> Overlay ov on each side. Standard partial overlay is 1/2 in. Full overlay on 1-1/2 in stiles is 1-1/4 in. Center gap between a pair is 1/8 in.</p>
+<ul>
+  <li>1 door: W + 2×ov × H + 2×ov</li>
+  <li>2 doors (a pair): (W + 2×ov − 1/8) / 2 × H + 2×ov</li>
+</ul>
+<p><b>Face-frame inset.</b> Gap g all around the door and between a pair. Calculator default 1/16 in. Other options: 3/32 in and 1/8 in.</p>
+<ul>
+  <li>1 door: W − 2g × H − 2g</li>
+  <li>2 doors (a pair): (W − 3g) / 2 × H − 2g</li>
+</ul>
+<p>Auto on the calculator picks two doors when one door would be wider than 24 in. For frameless cabinets, that is any box wider than 24 in.</p>
+</div>
+
+<section class="wide">
+  <h2>Worked example 1: a 30 in base cabinet pair</h2>
+  <p class="lede">Same cabinet, four door styles. The base cabinet is 30 in wide and 34-1/2 in tall, with a 4 in toe kick, so the box height to cover is 30-1/2 in. Face-frame stiles and rails are 1-1/2 in, which leaves a 27 × 27-1/2 in inside opening. Auto picks 2 doors because the opening is wider than 24 in.</p>
+  <figure class="figbox">
+    <svg viewBox="0 0 360 860" role="img" aria-labelledby="d2-title d2-desc">
+      <title id="d2-title">Thirty inch base cabinet door pairs in three styles</title>
+      <desc id="d2-desc">Three stacked door pairs. Frameless full overlay doors are 14-7/8 by 30-3/8 inches with a 1/8 inch center gap. Face-frame 1/2 inch overlay doors are 13-15/16 by 28-1/2 inches with a 1/8 inch center gap. Inset doors at a 1/16 inch gap are 13-13/32 by 27-3/8 inches with a 1/16 inch center gap.</desc>
+      <text x="180" y="26" text-anchor="middle" fill="var(--ink)" font-size="15" font-family="Barlow Semi Condensed, sans-serif">Frameless full overlay</text>
+      <text x="180" y="44" text-anchor="middle" fill="var(--mut)" font-size="12" font-family="Barlow, sans-serif">30 × 30-1/2 in box · 1/16 in edge gap</text>
+      <rect x="48" y="58" width="264" height="196" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 4"/>
+      <rect x="54" y="64" width="122" height="184" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.5"/>
+      <rect x="184" y="64" width="122" height="184" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.5"/>
+      <text x="115" y="150" text-anchor="middle" fill="var(--ink)" font-size="12" font-family="Barlow, sans-serif">14-7/8 in</text>
+      <text x="245" y="150" text-anchor="middle" fill="var(--ink)" font-size="12" font-family="Barlow, sans-serif">14-7/8 in</text>
+      <text x="115" y="168" text-anchor="middle" fill="var(--ink)" font-size="12" font-family="Barlow, sans-serif">× 30-3/8 in</text>
+      <text x="245" y="168" text-anchor="middle" fill="var(--ink)" font-size="12" font-family="Barlow, sans-serif">× 30-3/8 in</text>
+      <text x="180" y="272" text-anchor="middle" fill="var(--acc)" font-size="12" font-family="Barlow, sans-serif">1/8 in center gap</text>
+      <text x="180" y="290" text-anchor="middle" fill="var(--mut)" font-size="12" font-family="Barlow, sans-serif">378 × 772 mm each · 2 hinges per door</text>
+
+      <text x="180" y="328" text-anchor="middle" fill="var(--ink)" font-size="15" font-family="Barlow Semi Condensed, sans-serif">Face-frame 1/2 in overlay</text>
+      <text x="180" y="346" text-anchor="middle" fill="var(--mut)" font-size="12" font-family="Barlow, sans-serif">27 × 27-1/2 in opening · 1/2 in overlay</text>
+      <rect x="42" y="360" width="276" height="196" fill="var(--bk)" stroke="var(--ink)" stroke-width="1.4"/>
+      <rect x="70" y="388" width="220" height="140" fill="var(--sheet)" stroke="var(--ink)" stroke-width="1.2"/>
+      <rect x="58" y="376" width="118" height="164" fill="var(--ply)" fill-opacity=".94" stroke="var(--plye)" stroke-width="1.5"/>
+      <rect x="184" y="376" width="118" height="164" fill="var(--ply)" fill-opacity=".94" stroke="var(--plye)" stroke-width="1.5"/>
+      <text x="117" y="452" text-anchor="middle" fill="var(--ink)" font-size="12" font-family="Barlow, sans-serif">13-15/16 in</text>
+      <text x="243" y="452" text-anchor="middle" fill="var(--ink)" font-size="12" font-family="Barlow, sans-serif">13-15/16 in</text>
+      <text x="117" y="470" text-anchor="middle" fill="var(--ink)" font-size="12" font-family="Barlow, sans-serif">× 28-1/2 in</text>
+      <text x="243" y="470" text-anchor="middle" fill="var(--ink)" font-size="12" font-family="Barlow, sans-serif">× 28-1/2 in</text>
+      <text x="180" y="574" text-anchor="middle" fill="var(--acc)" font-size="12" font-family="Barlow, sans-serif">1/8 in center gap</text>
+      <text x="180" y="592" text-anchor="middle" fill="var(--mut)" font-size="12" font-family="Barlow, sans-serif">354 × 724 mm each · 2 hinges per door</text>
+
+      <text x="180" y="630" text-anchor="middle" fill="var(--ink)" font-size="15" font-family="Barlow Semi Condensed, sans-serif">Face-frame inset, 1/16 in gap</text>
+      <text x="180" y="648" text-anchor="middle" fill="var(--mut)" font-size="12" font-family="Barlow, sans-serif">27 × 27-1/2 in opening · calculator default</text>
+      <rect x="42" y="662" width="276" height="148" fill="var(--bk)" stroke="var(--ink)" stroke-width="1.4"/>
+      <rect x="70" y="686" width="220" height="100" fill="var(--sheet)" stroke="var(--ink)" stroke-width="1.2"/>
+      <rect x="76" y="692" width="100" height="88" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.5"/>
+      <rect x="184" y="692" width="100" height="88" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.5"/>
+      <text x="126" y="732" text-anchor="middle" fill="var(--ink)" font-size="11" font-family="Barlow, sans-serif">13-13/32 in</text>
+      <text x="234" y="732" text-anchor="middle" fill="var(--ink)" font-size="11" font-family="Barlow, sans-serif">13-13/32 in</text>
+      <text x="126" y="748" text-anchor="middle" fill="var(--ink)" font-size="11" font-family="Barlow, sans-serif">× 27-3/8 in</text>
+      <text x="234" y="748" text-anchor="middle" fill="var(--ink)" font-size="11" font-family="Barlow, sans-serif">× 27-3/8 in</text>
+      <text x="180" y="828" text-anchor="middle" fill="var(--acc)" font-size="12" font-family="Barlow, sans-serif">1/16 in center gap</text>
+      <text x="180" y="846" text-anchor="middle" fill="var(--mut)" font-size="12" font-family="Barlow, sans-serif">341 × 695 mm each</text>
+    </svg>
+    <figcaption>Same 30 in base cabinet, three door pairs: frameless full overlay 14-7/8 × 30-3/8 in, face-frame 1/2 in overlay 13-15/16 × 28-1/2 in, and inset at 1/16 in gap 13-13/32 × 27-3/8 in.</figcaption>
+  </figure>
+
+  <div class="scroll" style="margin-top:16px">
+    <table>
+      <thead><tr><th>Door style</th><th>Measured size</th><th>Each door</th><th>Center gap</th><th>Hinges</th></tr></thead>
+      <tbody>
+        <tr><td>Frameless full overlay, 1/16 in edge gap</td><td>30 × 30-1/2 in box</td><td>14-7/8 × 30-3/8 in (378 × 772 mm)</td><td>1/8 in</td><td>2 per door, 4 total</td></tr>
+        <tr><td>Face-frame 1/2 in partial overlay</td><td>27 × 27-1/2 in opening</td><td>13-15/16 × 28-1/2 in (354 × 724 mm)</td><td>1/8 in</td><td>2 per door, 4 total</td></tr>
+        <tr><td>Face-frame 1-1/4 in full overlay</td><td>27 × 27-1/2 in opening</td><td>14-11/16 × 30 in (373 × 762 mm)</td><td>1/8 in</td><td>2 per door, 4 total</td></tr>
+        <tr><td>Face-frame inset, 1/16 in gap</td><td>27 × 27-1/2 in opening</td><td>13-13/32 × 27-3/8 in (341 × 695 mm)</td><td>1/16 in</td><td>2 per door, 4 total</td></tr>
+        <tr><td>Face-frame inset, 1/8 in gap</td><td>27 × 27-1/2 in opening</td><td>13-5/16 × 27-1/4 in (338 × 692 mm)</td><td>1/8 in</td><td>2 per door, 4 total</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small" style="margin-top:8px">A 1/16 in inset gap is a tight custom fit and the calculator default. A 1/8 in gap is more forgiving for a first inset pair and for seasonal wood movement. At 3/32 in on this 27 in pair, each door works out to 13-23/64 in, which the calculator rounds to 13-3/8 in.</p>
+</section>
+
+<section class="wide">
+  <h2>Worked example 2: an 18 in wall cabinet, one door</h2>
+  <p class="lede">The wall cabinet is 18 in wide and 30 in tall. There is no toe kick. The face-frame opening is 15 × 27 in. Auto keeps a single door because 18 in is under 24 in.</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Door style</th><th>Measured size</th><th>Door size</th><th>Hinges</th></tr></thead>
+      <tbody>
+        <tr><td>Frameless full overlay, 1/16 in gap</td><td>18 × 30 in box</td><td>17-7/8 × 29-7/8 in (454 × 759 mm)</td><td>2</td></tr>
+        <tr><td>Face-frame 1/2 in overlay</td><td>15 × 27 in opening</td><td>16 × 28 in (406 × 711 mm)</td><td>2</td></tr>
+        <tr><td>Face-frame inset, 1/16 in gap</td><td>15 × 27 in opening</td><td>14-7/8 × 26-7/8 in (378 × 683 mm)</td><td>2</td></tr>
+        <tr><td>Face-frame inset, 3/32 in gap</td><td>15 × 27 in opening</td><td>14-13/16 × 26-13/16 in (376 × 681 mm)</td><td>2</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small" style="margin-top:8px">A drawer front is sized like a single door. Use 1 door on the calculator and enter the drawer opening, or the part of a frameless box the front covers. After the doors are sized, the drawer boxes themselves come from the <a href="/drawer-box-calculator/">drawer box calculator</a>, and the <a href="/how-to/build-a-plywood-drawer-box/">plywood drawer box guide</a> walks through one worked box.</p>
+</section>
+
+<div class="article">
+<h2>Hinges, width limits, and wall clearance</h2>
+<p>Buy the hinges before you cut the doors. Overlay, cup depth, and boring distance live on the hinge maker's spec sheet, and those numbers decide where the 35 mm cup sits. A cup bored too deep blows through a 3/4 in door. A cup bored too close to the edge leaves a weak lip.</p>
+<p>Doors wider than 24 in get heavy and swing a long way into the room, so the calculator splits them into a pair. Hinge makers cap a single-door width around 25-1/2 in (650 mm). If a pair still leaves each door wider than that, split the opening into two cabinets.</p>
+<p>Hinge count follows door height, matching Blum guidance and the calculator: 2 hinges up to 35-7/16 in (900 mm), 3 up to 63 in (1600 mm), 4 up to 78-3/4 in (2000 mm), and 5 above that. Add one more hinge if the door is wider than 23-5/8 in (600 mm) or heavy. An 18 × 42 in tall wall cabinet with a frameless full-overlay door at 17-7/8 × 41-7/8 in needs 3 hinges, because 41-7/8 in is taller than 35-7/16 in and still under 63 in.</p>
+<p>Full-overlay doors next to a wall or an appliance need a filler strip so the door and the handle can open cleanly. Size that strip on the <a href="/cabinet-filler-strip-calculator/">cabinet filler strip calculator</a>. A whole wall of cabinets, with door counts and fillers, comes from the <a href="/kitchen-cabinet-calculator/">kitchen cabinet calculator</a>.</p>
+</div>
+
+<div class="article">
+<h2>Measure and size the doors in seven steps</h2>
+<ol class="steps">
+  <li>
+    <h3>Identify frameless or face-frame construction</h3>
+    <p>Stand in front of the cabinet with the doors off, or look at a new box before the doors go on. If you see the plywood edges of the sides, top, and bottom, the cabinet is frameless. If a trim frame covers those edges, the cabinet has a face frame. Write that down. Every later measurement depends on it. If you are still building the boxes, the <a href="/">cabinet calculator</a> sizes frameless and face-frame cases from the same kitchen layout.</p>
+  </li>
+  <li>
+    <h3>Measure the outside box or the inside face-frame opening</h3>
+    <p>Frameless: measure outside width and the height to cover. On the 30 in base example that is 30 × 30-1/2 in, because 34-1/2 − 4 = 30-1/2. Face frame: measure the inside opening. On the same 30 in base cabinet with 1-1/2 in stiles and rails, that opening is 27 × 27-1/2 in. Check width at the top, middle, and bottom, height on the left, middle, and right, and both diagonals. On the 18 in wall cabinet the frameless box is 18 × 30 in, and the face-frame opening is 15 × 27 in.</p>
+  </li>
+  <li>
+    <h3>Choose full overlay, partial overlay, or inset</h3>
+    <p>Frameless cabinets take full overlay with a 1/16 in edge gap. Face-frame cabinets most often take 1/2 in partial overlay, which is the easiest first fit because the overlay covers small measuring differences. Face-frame full overlay uses 1-1/4 in on 1-1/2 in stiles. Inset is the flush, furniture look, and it asks for a square opening and a steady gap. Pick the hinge type at the same time, because the hinge sets the overlay.</p>
+  </li>
+  <li>
+    <h3>Buy the hinges and read the spec sheet</h3>
+    <p>Buy the hinges first. Confirm the overlay the hinge produces, the cup depth, and the boring distance from the door edge to the cup center. Bore one test cup in scrap the same thickness as the door. The cup should sit fully in the hole, and the remaining wood behind the cup should still feel solid. Then hang a scrap door on the real cabinet and see the gap the hinge actually gives. Adjust the door size only after that test if the maker's overlay differs from the calculator default.</p>
+  </li>
+  <li>
+    <h3>Size each door with the matching formula</h3>
+    <p>Use the formulas above, or enter the measured width and height on the <a href="/cabinet-door-calculator/">cabinet door calculator</a>. For the 30 in base pair you should see 14-7/8 × 30-3/8 in frameless, 13-15/16 × 28-1/2 in at 1/2 in overlay, 14-11/16 × 30 in at 1-1/4 in overlay, and 13-13/32 × 27-3/8 in inset at 1/16 in. For the 18 in wall door you should see 17-7/8 × 29-7/8 in frameless, 16 × 28 in at 1/2 in overlay, and 14-7/8 × 26-7/8 in inset at 1/16 in. Write width first, then height, on every door.</p>
+  </li>
+  <li>
+    <h3>Split wide openings and count the hinges</h3>
+    <p>The 30 in base opening is wider than 24 in, so it takes a pair. The 18 in wall opening takes one door. Count hinges from the finished door height. Both worked examples stay under 35-7/16 in, so each door takes 2 hinges. The 18 × 42 in tall wall door at 17-7/8 × 41-7/8 in takes 3 hinges. Add a hinge if a door is wider than 23-5/8 in or unusually heavy, such as a thick MDF door.</p>
+  </li>
+  <li>
+    <h3>Leave wall clearance, test-fit, and cut</h3>
+    <p>If a full-overlay door sits against a wall or a fridge, add a filler strip so the door and pull can swing open. Then cut one door, bore the cups, hang it, and check the gaps with a 1/16 in feeler or a stack of paper. For a pair, cut both doors from the same board when you can, and keep the grain running the same way so the pair reads as one front. More first-build notes live on the <a href="/how-to/">How-To</a> page.</p>
+  </li>
+</ol>
+
+<h2>Shop tips that save a recut</h2>
+<ul>
+  <li><b>Out-of-square inset openings.</b> Measure both diagonals. If they differ, the opening is a parallelogram and a rectangular door will show a wedge-shaped gap. Ease the tight corner of the frame, or fit the door to the opening and plane the long edge until the gap looks even. Overlay doors hide more of this error because they sit on top of the frame.</li>
+  <li><b>Grain matching.</b> A pair of doors looks calm when the grain runs the same direction and the figure lines up across the center gap. Mark the top edge and the hinge edge on every door before you leave the saw.</li>
+  <li><b>Test the hinge cup on scrap.</b> Bore one 35 mm cup in a scrap of the door stock. Check depth with the hinge in the hole. Then clip the hinge to the cabinet and measure the overlay you actually get. That ten-minute test is cheaper than a finished door with a blown-through cup.</li>
+  <li><b>Paint adds thickness.</b> For inset doors, 1/16 in works for stained wood. Painted doors often want 3/32 in, because the paint film uses up part of the gap.</li>
+</ul>
+<p>When the first door hangs with an even gap and a clean swing, size the rest of the kitchen from the same measuring rules. Measure the right place, buy the hinges, then cut.</p>
+</div>
+
+<section class="buywrap pan" aria-labelledby="buy-h">
+  <h2 id="buy-h">What to buy</h2>
+  <p class="lede">Match the hinge to the overlay or inset you chose. Bore a test cup with the jig before you cut a finished door.</p>
+  <Disclosure />
+  <ul class="buy">
+    <li><b>1</b><span>35 mm concealed hinge boring jig<span class="buy-foot"><small>Sets cup depth and boring distance on the door</small><Paid q="35mm concealed hinge boring jig" item="hinge jig" /></span></span></li>
+    <li><b>1</b><span>Full overlay concealed hinges<span class="buy-foot"><small>For frameless full overlay doors</small><Paid q="full overlay concealed cabinet hinges" item="full overlay hinges" /></span></span></li>
+    <li><b>1</b><span>1/2 in overlay face-frame hinges<span class="buy-foot"><small>Partial overlay on a face-frame cabinet</small><Paid q="1/2 inch overlay face frame cabinet hinges" item="face frame hinges" /></span></span></li>
+    <li><b>1</b><span>Inset concealed hinges<span class="buy-foot"><small>Doors that sit flush inside the face frame</small><Paid q="inset concealed cabinet hinges" item="inset hinges" /></span></span></li>
+  </ul>
+</section>
+</div></main>
+</Base>
