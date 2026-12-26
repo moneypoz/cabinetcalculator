@@ -2,8 +2,8 @@
 import { DISCLOSURE } from '../lib/affiliate.js';
 import { breadcrumbLd, organizationLd } from '../lib/schema.js';
 // Shared page shell: head tags, site styles and the top bar. Every page passes its own title, description and path.
-interface Props { title: string; description: string; path?: string; schema?: object; crumb?: string }
-const { title, description, path = '/', schema, crumb } = Astro.props;
+interface Props { title: string; description: string; path?: string; schema?: object; crumb?: string; signupTitle?: string }
+const { title, description, path = '/', schema, crumb, signupTitle = 'Get the printable cut list and new calculators by email' } = Astro.props;
 const url = new URL(path, Astro.site).href;
 // same tool menu on every page; the current page is marked
 const here = Astro.url.pathname;
@@ -263,7 +263,7 @@ tr.grp td{background:var(--sheet);font-weight:600;padding-top:9px}
 <slot />
 <section class="band" id="signup" style="padding-top:0"><div class="wrap">
 <form class="pan" id="signup-form" method="post" action="/api/subscribe">
-<h2>Get the printable cut list and new calculators by email</h2>
+<h2>{signupTitle}</h2>
 <p class="hint" style="margin-top:0">A few emails a year. No spam. Unsubscribe any time by writing to <a href="mailto:hello@cabinetcalculator.com">hello@cabinetcalculator.com</a>. See the <a href="/privacy/">privacy page</a>.</p>
 <div class="signup-row">
 <div class="grow"><label for="signup-email">Email</label><input type="email" id="signup-email" name="email" autocomplete="email" required maxlength="254" inputmode="email"></div>
@@ -310,6 +310,7 @@ document.getElementById('signup-form').addEventListener('submit', function (e) {
 <nav aria-labelledby="foot-info">
 <h2 class="fh" id="foot-info">Guides &amp; info</h2>
 <a href="/how-to/">How-To</a>
+<a href="/kitchen-cabinet-quote-checklist/">Kitchen cabinet quote checklist</a>
 <a href="/#diagrams">Cutting diagram</a>
 <a href="/#how">How the sizes are worked out</a>
 <a href="/#faq">Common questions</a>

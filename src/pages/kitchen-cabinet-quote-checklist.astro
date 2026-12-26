@@ -1,0 +1,288 @@
+---
+import Base from '../layouts/Base.astro';
+
+const pageUrl = 'https://cabinetcalculator.com/kitchen-cabinet-quote-checklist/';
+const title = 'Kitchen Cabinet Quote Checklist';
+const description = 'Print this kitchen cabinet quote checklist and compare two or three bids on boxes, drawers, install, warranty, and hidden add-ons.';
+const faq = [
+  ['How do I compare two kitchen cabinet quotes fairly?', 'Ask each seller to price the same kitchen: the same linear feet, the same box material, the same drawer slides, and a clear yes or no on tear-out, fillers, crown, and haul-away. Then fill the side-by-side sheet on this page. A lower total is only a better deal when those lines match.'],
+  ['What is usually missing from a cheap cabinet quote?', 'Tear-out and haul-away of the old cabinets, fillers, toe-kick skins, crown or light rail, trash pull-outs, plumbing and electrical reconnect, wall patching, and countertop removal often sit outside the first number. Ask for each one in writing before you compare totals.'],
+  ['Should I pay the full cabinet bill before installation?', 'A deposit is normal. Keep the final payment until a punch-list walkthrough, when doors close evenly, drawers slide fully, and any missing fillers or trim are on a written list. That last payment is your calm way to finish the job well.'],
+  ['What 10 × 10 kitchen costs should a quote sit near?', 'On the Cabinet Calculator cost tools, a 10 × 10 kitchen (20 linear feet) is $1,400 to $2,300 for DIY plywood boxes, $4,000 to $12,000 for stock cabinets installed, $6,500 to $19,000 for semi-custom installed, and $13,500 to $34,000 for custom installed. Pro painting is $2,500 to $6,000, and pro wood-veneer refacing is $5,600 to $10,600. Use those bands as a sanity check, then compare the written quotes line by line.'],
+];
+const howto = [
+  ['Gather two or three written quotes', 'Ask each seller for a written quote on the same kitchen, with linear feet, cabinet counts, materials, and a total. Keep the pages together so you can read them side by side.'],
+  ['Check box construction and materials', 'Confirm whether the boxes are 3/4 in plywood, 1/2 in plywood, or particleboard or MDF. Write down the back-panel thickness and whether the inside of the box is finished.'],
+  ['Check doors, drawer boxes, and hardware', 'Note solid wood, veneer, or thermofoil fronts. Ask whether drawers are dovetail or butt-joint, whether hinges are soft-close concealed hinges such as Blum, and whether slides are full-extension undermount or side-mount.'],
+  ['Confirm measurements and what is included', 'Match exact linear feet and the upper, base, and tall counts. Check fillers, toe kicks, crown or light rail, and extras such as a trash pull-out or lazy Susan.'],
+  ['List tear-out, installation, and hidden costs', 'Ask whether demo and haul-away, wall patching, plumbing and electrical disconnect and reconnect, countertop removal or reinstall, delivery, and lead time are in the price.'],
+  ['Read the warranty, payment schedule, and red flags', 'Look for a written warranty length on finish and hardware, a clear deposit percent, and a final payment that waits until a punch-list walkthrough.'],
+  ['Fill the side-by-side comparison sheet', 'Write Quote A, Quote B, and Quote C on the comparison sheet: box material, drawer slides, whether demo and install are included, lead time, total price, and notes. Then print or save the page as a PDF.'],
+];
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description,
+    url: pageUrl,
+    dateModified: '2026-12-26',
+    isPartOf: { '@type': 'WebSite', name: 'CabinetCalculator.com', url: 'https://cabinetcalculator.com/' },
+    publisher: { '@type': 'Organization', name: 'Cabinet Calculator', url: 'https://cabinetcalculator.com/' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: 'How to compare kitchen cabinet quotes',
+    description,
+    dateModified: '2026-12-26',
+    author: { '@type': 'Organization', name: 'Cabinet Calculator', url: 'https://cabinetcalculator.com/' },
+    publisher: { '@type': 'Organization', name: 'Cabinet Calculator', url: 'https://cabinetcalculator.com/' },
+    step: howto.map(([name, text], i) => ({ '@type': 'HowToStep', position: i + 1, name, text })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+  },
+];
+const checks = {
+  box: [
+    ['box-34', 'Box sides, tops, and bottoms are 3/4 in plywood, not 1/2 in'],
+    ['box-half', 'If the quote uses 1/2 in plywood, that thinner box is named in writing'],
+    ['box-pb', 'Particleboard or MDF boxes are named if that is what the quote uses'],
+    ['box-back', 'Back panel thickness is written down (1/4 in, 1/2 in, or full 3/4 in)'],
+    ['box-inside', 'The inside of the box is finished or sealed, not left raw'],
+    ['box-frame', 'Face-frame or frameless construction is stated'],
+    ['box-shelf', 'Shelf thickness is listed, and shelves are adjustable or fixed'],
+  ],
+  doors: [
+    ['door-front', 'Door and drawer fronts are solid wood, veneer, or thermofoil, and the quote says which'],
+    ['door-dovetail', 'Drawer boxes are dovetail or butt-joint, and the quote says which'],
+    ['door-dmat', 'Drawer box material and thickness are listed'],
+    ['door-hinge', 'Soft-close concealed hinges are included, with the brand named (such as Blum)'],
+    ['door-slide', 'Drawer slides are full-extension undermount or side-mount, and the quote says which'],
+    ['door-soft', 'Drawers themselves are soft-close'],
+    ['door-pull', 'Pulls and knobs are included, or listed as extra'],
+  ],
+  layout: [
+    ['lay-lf', 'Exact linear feet match on every quote'],
+    ['lay-count', 'Upper, base, and tall cabinet counts are listed'],
+    ['lay-fill', 'Fillers and end panels are included'],
+    ['lay-toe', 'Toe kicks or toe-kick skins are included'],
+    ['lay-crown', 'Crown molding and light rail are included, or clearly left out'],
+    ['lay-extra', 'Trash pull-outs, lazy Susans, or other interior extras are listed'],
+    ['lay-app', 'Fridge, range, sink, and dishwasher openings match your kitchen'],
+  ],
+  install: [
+    ['ins-demo', 'Demo and haul-away of the old cabinets are included, or priced as their own line'],
+    ['ins-wall', 'Wall patching after the old cabinets come down is included or excluded'],
+    ['ins-plumb', 'Plumbing disconnect and reconnect are included or excluded'],
+    ['ins-elec', 'Electrical disconnect and reconnect are included or excluded'],
+    ['ins-top', 'Countertop removal and reinstall are included or excluded'],
+    ['ins-del', 'Delivery is included, with the fee written down'],
+    ['ins-lead', 'Lead time is written down, from order to install'],
+  ],
+  pay: [
+    ['pay-fin', 'Written warranty length on the finish is stated'],
+    ['pay-hw', 'Written warranty length on hinges, slides, and other hardware is stated'],
+    ['pay-dep', 'Deposit percent is written down'],
+    ['pay-final', 'Final payment waits until a punch-list walkthrough'],
+    ['pay-change', 'Change orders need a written price before extra work starts'],
+    ['pay-who', 'The quote names who installs, and who to call if a door or drawer fails'],
+  ],
+};
+const cmpRows = [
+  ['Box Material', 'box'],
+  ['Drawer Slides', 'slides'],
+  ['Demo/Install Included?', 'demo'],
+  ['Lead Time', 'lead'],
+  ['Total Price', 'total'],
+  ['Notes', 'notes'],
+];
+---
+<Base title="Kitchen Cabinet Quote Checklist — Cabinet Calculator" description={description} path="/kitchen-cabinet-quote-checklist/" schema={schema} crumb="Kitchen cabinet quote checklist" signupTitle="Get free kitchen planning tips and future checklists">
+<style>
+.crumbs{font-size:14px;color:var(--mut);margin:0 0 12px}
+.crumbs a{color:var(--acc);text-decoration:none}
+.crumbs a:hover{text-decoration:underline}
+.article{max-width:100%}
+.article h2{margin-top:28px}
+.article p,.article li{line-height:1.55}
+.article a,.faq a,.next a{color:var(--acc)}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:16px 0 8px}
+.toolbar .btn{min-width:min(100%,220px)}
+.reset{background:none;border:0;padding:8px 0;color:var(--acc);font:600 15px Barlow,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+.callout{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:16px 0}
+.callout p{margin:0 0 8px}
+.callout p:last-child{margin:0}
+.chklist{list-style:none;padding:0;margin:10px 0 0}
+.chklist li{margin:0;border-bottom:1px solid var(--line)}
+.chklist li:last-child{border-bottom:0}
+.qitem{display:flex;align-items:flex-start;gap:10px;padding:10px 0;cursor:pointer;color:var(--ink);font-size:16px;line-height:1.4}
+.qitem input{appearance:none;-webkit-appearance:none;flex:0 0 20px;width:20px;height:20px;margin:2px 0 0;border:1.5px solid var(--ink);border-radius:3px;background:var(--pan);print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.qitem input:checked{background:var(--ink);box-shadow:inset 0 0 0 3px var(--pan)}
+.qitem input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cmp{width:100%;border-collapse:collapse}
+.cmp th,.cmp td{vertical-align:top;border:1px solid var(--line);padding:8px}
+.cmp th{background:var(--sheet);color:var(--ink);font-size:14px}
+.cmp td:first-child,.cmp th:first-child{font-weight:600;width:28%}
+.cmp input{width:100%;min-height:40px;margin:0;border:0;background:transparent;padding:4px 2px;font:16px Barlow,sans-serif;color:var(--ink)}
+.cmp input:focus{outline:2px solid var(--acc);outline-offset:1px}
+.faq h3{margin-top:16px}
+.faq p{margin:6px 0 0}
+.next{margin-top:28px}
+.print-credit{display:none}
+@media(max-width:700px){
+  .cmp thead{display:none}
+  .cmp,.cmp tbody,.cmp tr,.cmp td{display:block;width:100%}
+  .cmp tr{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;overflow:hidden}
+  .cmp td{border:0;border-bottom:1px solid var(--line);padding:8px 10px}
+  .cmp td:last-child{border-bottom:0}
+  .cmp td:first-child{background:var(--sheet);width:auto}
+  .cmp td[data-q]::before{content:attr(data-q);display:block;font-size:12px;color:var(--mut);font-weight:600;margin-bottom:2px}
+}
+@media print{
+  @page{margin:0.5in}
+  .crumbs,.toolbar,.byline,.next,.faq,.noprint{display:none!important}
+  .print-credit{display:block;margin-top:12px;font-size:10pt;color:#1d1a16}
+  h1{font-size:20pt}
+  h2{font-size:13pt;margin:10px 0 4px}
+  .lede,.article p,.callout p{font-size:10.5pt;margin:0 0 6px}
+  .callout{padding:8px 10px;margin:8px 0;break-inside:avoid}
+  .qitem{padding:3px 0;font-size:10.5pt}
+  .qitem input{width:12px;height:12px;flex-basis:12px;border-color:#1d1a16}
+  .chklist li{border:0}
+  .cmp{font-size:10pt}
+  .cmp th,.cmp td{padding:5px 6px}
+  .cmp input{min-height:18px;font-size:10pt}
+  .article h2{margin-top:12px}
+}
+</style>
+<main class="band"><div class="wrap guide">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Cabinet calculator</a> → Kitchen Cabinet Quote Checklist</nav>
+<h1>Kitchen Cabinet Quote Checklist</h1>
+<p class="byline">By the Cabinet Calculator team</p>
+<div class="article">
+<p class="lede">Two cabinet quotes can look almost the same on the first page, then drift apart once fillers, haul-away, or a thinner box show up. This checklist helps you compare two or three kitchen cabinet quotes apples-to-apples, so a surprise add-on does not land after you have already said yes.</p>
+<p class="lede">Before you start, take note that the lowest total is only useful when every seller priced the same kitchen. Walk the list with a pencil or on your phone, tick what each quote actually includes, then fill the side-by-side sheet at the bottom. You can print the page or save it as a PDF and take it to the showroom.</p>
+</div>
+
+<div class="toolbar noprint">
+  <button type="button" class="btn" id="print-btn">Print / Save as PDF</button>
+  <button type="button" class="reset" id="reset-btn">Reset checks</button>
+</div>
+
+<div class="callout">
+  <p><b>A calm 10 × 10 sanity check.</b> On the Cabinet Calculator cost tools, a 10 × 10 kitchen is 20 linear feet. DIY plywood boxes are $1,400 to $2,300. Stock installed is $4,000 to $12,000. Semi-custom installed is $6,500 to $19,000. Custom installed is $13,500 to $34,000. Pro painting is $2,500 to $6,000, and pro wood-veneer refacing is $5,600 to $10,600. If a quote sits far outside the path you chose, ask what was left out.</p>
+</div>
+
+<form id="quote-form">
+<section class="article" aria-labelledby="box-h">
+  <h2 id="box-h">1. Box construction &amp; materials</h2>
+  <p>The box is the part you live with after the doors close. A pretty front on a thin or unfinished box is a hard thing to fix later, so start here and ask each seller to say the material out loud.</p>
+  <ul class="chklist">
+    {checks.box.map(([id, label]) => (
+      <li><label class="qitem"><input type="checkbox" id={id} name={id}><span>{label}</span></label></li>
+    ))}
+  </ul>
+</section>
+
+<section class="article" aria-labelledby="door-h">
+  <h2 id="door-h">2. Doors, drawer boxes &amp; hardware</h2>
+  <p>Doors and drawers are what your hands meet every day. Two quotes can share a door style and still hide a big difference in the drawer box, the hinge, or the slide.</p>
+  <ul class="chklist">
+    {checks.doors.map(([id, label]) => (
+      <li><label class="qitem"><input type="checkbox" id={id} name={id}><span>{label}</span></label></li>
+    ))}
+  </ul>
+</section>
+
+<section class="article" aria-labelledby="lay-h">
+  <h2 id="lay-h">3. Measurements, layout &amp; what is actually included</h2>
+  <p>A quote is only comparable when the kitchen is the same size. Ask for the linear feet, the cabinet counts, and the trim pieces that make the run look finished.</p>
+  <ul class="chklist">
+    {checks.layout.map(([id, label]) => (
+      <li><label class="qitem"><input type="checkbox" id={id} name={id}><span>{label}</span></label></li>
+    ))}
+  </ul>
+</section>
+
+<section class="article" aria-labelledby="ins-h">
+  <h2 id="ins-h">4. Tear-out, installation &amp; hidden costs</h2>
+  <p>This is where a friendly first number often grows. Before you start comparing totals, take note of the jobs that happen before a new cabinet ever sits on the wall.</p>
+  <ul class="chklist">
+    {checks.install.map(([id, label]) => (
+      <li><label class="qitem"><input type="checkbox" id={id} name={id}><span>{label}</span></label></li>
+    ))}
+  </ul>
+</section>
+
+<section class="article" aria-labelledby="pay-h">
+  <h2 id="pay-h">5. Warranty, payment schedule &amp; red flags</h2>
+  <p>A clear warranty and a calm payment schedule protect you after the crew leaves. If a seller will not put these lines in writing, that is useful information too.</p>
+  <ul class="chklist">
+    {checks.pay.map(([id, label]) => (
+      <li><label class="qitem"><input type="checkbox" id={id} name={id}><span>{label}</span></label></li>
+    ))}
+  </ul>
+</section>
+
+<section class="article" aria-labelledby="cmp-h">
+  <h2 id="cmp-h">Side-by-Side Quote Comparison Sheet</h2>
+  <p>When the checks feel honest, write the three quotes in one place. Leave a column blank if you only have two bids. Print this sheet with the checklist, or save the page as a PDF.</p>
+  <div class="scroll">
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th></th>
+          <th>Quote A</th>
+          <th>Quote B</th>
+          <th>Quote C</th>
+        </tr>
+      </thead>
+      <tbody>
+        {cmpRows.map(([label, key]) => (
+          <tr>
+            <td>{label}</td>
+            <td data-q="Quote A"><input type="text" name={`a-${key}`} aria-label={`Quote A ${label}`} maxlength="80"></td>
+            <td data-q="Quote B"><input type="text" name={`b-${key}`} aria-label={`Quote B ${label}`} maxlength="80"></td>
+            <td data-q="Quote C"><input type="text" name={`c-${key}`} aria-label={`Quote C ${label}`} maxlength="80"></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>
+</form>
+
+<section class="article faq" id="faq" aria-labelledby="faq-h">
+  <h2 id="faq-h">Common questions</h2>
+  {faq.map(([q, a]) => (
+    <>
+      <h3>{q}</h3>
+      <p class="faq-a">{a}</p>
+    </>
+  ))}
+</section>
+
+<section class="next" id="related" aria-labelledby="next-h">
+  <h2 id="next-h">Price the same kitchen on the calculators</h2>
+  <p class="lede">If you want a number beside the quotes, open the <a href="/kitchen-cabinet-cost-calculator/">kitchen cabinet cost calculator</a> for a replacement range, or the <a href="/cabinet-refacing-cost-calculator/">cabinet refacing cost calculator</a> if the boxes can stay. Still choosing a path? The <a href="/how-to/paint-reface-or-replace-kitchen-cabinets/">paint, reface, or replace guide</a> walks through a 5-minute box check first.</p>
+</section>
+
+<p class="print-credit">CabinetCalculator.com</p>
+</div></main>
+<script is:inline>
+(function () {
+  var printBtn = document.getElementById('print-btn');
+  var resetBtn = document.getElementById('reset-btn');
+  var form = document.getElementById('quote-form');
+  if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
+  if (resetBtn && form) resetBtn.addEventListener('click', function () {
+    form.querySelectorAll('input[type="checkbox"]').forEach(function (el) { el.checked = false; });
+    form.querySelectorAll('input[type="text"]').forEach(function (el) { el.value = ''; });
+  });
+})();
+</script>
+</Base>

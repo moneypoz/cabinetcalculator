@@ -158,6 +158,7 @@ if (!cost.includes('/how-to/build-a-plywood-drawer-box/') || !cost.includes('/ho
 }
 if (!cost.includes('/cabinet-refacing-cost-calculator/')) bad('cost missing refacing cross-link');
 if (!cost.includes('/how-to/paint-reface-or-replace-kitchen-cabinets/')) bad('cost missing paint reface replace guide');
+if (!cost.includes('/kitchen-cabinet-quote-checklist/')) bad('cost missing quote checklist');
 
 const reface = read('dist/cabinet-refacing-cost-calculator/index.html');
 const refaceLd = [...reface.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1])).flat();
@@ -169,7 +170,7 @@ if (!reface.includes('Cabinet Refacing Cost Calculator (2026)')) bad('reface tit
 if (!reface.includes('data-preset="galley"') || !reface.includes('data-preset="lshape"') || !reface.includes('data-preset="ushape"') || !reface.includes('data-preset="island"')) bad('reface presets');
 if (!reface.includes('When refacing makes sense (and when to replace instead)')) bad('reface sense guide');
 if (!reface.includes('How to count your doors and linear feet in 2 minutes')) bad('reface count guide');
-if (!reface.includes('/kitchen-cabinet-cost-calculator/') || !reface.includes('/cabinet-door-calculator/') || !reface.includes('/drawer-box-calculator/') || !reface.includes('/how-to/overlay-vs-inset-cabinet-doors/') || !reface.includes('/how-to/build-a-plywood-drawer-box/') || !reface.includes('/how-to/paint-reface-or-replace-kitchen-cabinets/')) bad('reface guide links');
+if (!reface.includes('/kitchen-cabinet-cost-calculator/') || !reface.includes('/cabinet-door-calculator/') || !reface.includes('/drawer-box-calculator/') || !reface.includes('/how-to/overlay-vs-inset-cabinet-doors/') || !reface.includes('/how-to/build-a-plywood-drawer-box/') || !reface.includes('/how-to/paint-reface-or-replace-kitchen-cabinets/') || !reface.includes('/kitchen-cabinet-quote-checklist/')) bad('reface guide links');
 if (!reface.includes('$6,500 to $19,000') || !reface.includes('$5,600 to $10,600') || !reface.includes('$2,500 to $6,000')) bad('reface FAQ numbers');
 {
   const refaceDom = load('dist/cabinet-refacing-cost-calculator/index.html', 'https://cabinetcalculator.com/cabinet-refacing-cost-calculator/');
@@ -237,7 +238,7 @@ htmlFiles.forEach(file => {
   }
   if (!locs.includes(url)) bad('sitemap missing', url);
 });
-['https://cabinetcalculator.com/about/', 'https://cabinetcalculator.com/privacy/', 'https://cabinetcalculator.com/embed/', 'https://cabinetcalculator.com/plywood-sheet-calculator/', 'https://cabinetcalculator.com/shelf-spacing-calculator/', 'https://cabinetcalculator.com/how-to/', 'https://cabinetcalculator.com/how-to/build-a-plywood-drawer-box/', 'https://cabinetcalculator.com/how-to/overlay-vs-inset-cabinet-doors/', 'https://cabinetcalculator.com/how-to/paint-reface-or-replace-kitchen-cabinets/', 'https://cabinetcalculator.com/drawer-box-calculator/', 'https://cabinetcalculator.com/cabinet-filler-strip-calculator/', 'https://cabinetcalculator.com/cabinet-refacing-cost-calculator/', 'https://cabinetcalculator.com/kitchen-cabinet-cost-calculator/'].forEach(url => {
+['https://cabinetcalculator.com/about/', 'https://cabinetcalculator.com/privacy/', 'https://cabinetcalculator.com/embed/', 'https://cabinetcalculator.com/plywood-sheet-calculator/', 'https://cabinetcalculator.com/shelf-spacing-calculator/', 'https://cabinetcalculator.com/how-to/', 'https://cabinetcalculator.com/how-to/build-a-plywood-drawer-box/', 'https://cabinetcalculator.com/how-to/overlay-vs-inset-cabinet-doors/', 'https://cabinetcalculator.com/how-to/paint-reface-or-replace-kitchen-cabinets/', 'https://cabinetcalculator.com/drawer-box-calculator/', 'https://cabinetcalculator.com/cabinet-filler-strip-calculator/', 'https://cabinetcalculator.com/cabinet-refacing-cost-calculator/', 'https://cabinetcalculator.com/kitchen-cabinet-cost-calculator/', 'https://cabinetcalculator.com/kitchen-cabinet-quote-checklist/'].forEach(url => {
   if (!locs.includes(url)) bad('sitemap required', url);
 });
 if (locs.includes('https://cabinetcalculator.com/embed/kitchen-cabinet-cost/')) bad('embed widget in sitemap');
@@ -339,7 +340,7 @@ else {
   if (!chooseHtml.includes('"@type":"FAQPage"') && !chooseHtml.includes('"@type": "FAQPage"')) bad('paint reface replace FAQ schema');
   if (!chooseHtml.includes('BreadcrumbList')) bad('paint reface replace breadcrumb');
   if (!chooseHtml.includes('"datePublished":"2026-12-26"') || !chooseHtml.includes('"dateModified":"2026-12-26"')) bad('paint reface replace dates');
-  if (!chooseHtml.includes('/cabinet-refacing-cost-calculator/') || !chooseHtml.includes('/kitchen-cabinet-cost-calculator/') || !chooseHtml.includes('/cabinet-door-calculator/') || !chooseHtml.includes('/how-to/overlay-vs-inset-cabinet-doors/') || !chooseHtml.includes('/how-to/')) bad('paint reface replace links');
+  if (!chooseHtml.includes('/cabinet-refacing-cost-calculator/') || !chooseHtml.includes('/kitchen-cabinet-cost-calculator/') || !chooseHtml.includes('/cabinet-door-calculator/') || !chooseHtml.includes('/how-to/overlay-vs-inset-cabinet-doors/') || !chooseHtml.includes('/how-to/') || !chooseHtml.includes('/kitchen-cabinet-quote-checklist/')) bad('paint reface replace links');
   if (!chooseHtml.includes('$2,500 to $6,000') || !chooseHtml.includes('$2,000 to $4,300') || !chooseHtml.includes('$5,600 to $10,600') || !chooseHtml.includes('$6,500 to $19,000') || !chooseHtml.includes('$900 to $8,400')) bad('paint reface replace cost numbers');
   if (!chooseHtml.includes('$1,200 to $2,400') || !chooseHtml.includes('$5,000 to $8,500') || !chooseHtml.includes('$2,700 to $5,600') || !chooseHtml.includes('$6,700 to $11,400')) bad('paint reface replace material numbers');
   if (!chooseHtml.includes('5-Minute Cabinet Box Check') || !chooseHtml.includes('Paint vs. reface vs. replace')) bad('paint reface replace sections');
@@ -385,6 +386,42 @@ if (!read('dist/index.html').includes('href="/cabinet-refacing-cost-calculator/"
 if (!read('dist/index.html').includes('href="/embed/"')) bad('footer missing embed calculator');
 if (!read('dist/cabinet-refacing-cost-calculator/index.html').includes('Cabinet refacing cost calculator')) bad('reface footer label');
 if (!read('dist/kitchen-cabinet-cost-calculator/index.html').includes('href="/embed/"')) bad('cost page missing embed link');
+if (!read('dist/index.html').includes('href="/kitchen-cabinet-quote-checklist/"')) bad('footer missing quote checklist');
+
+if (!fs.existsSync(path.join(root, 'dist/kitchen-cabinet-quote-checklist/index.html'))) bad('quote checklist missing');
+else {
+  const quoteHtml = read('dist/kitchen-cabinet-quote-checklist/index.html');
+  const quote = load('dist/kitchen-cabinet-quote-checklist/index.html', 'https://cabinetcalculator.com/kitchen-cabinet-quote-checklist/');
+  const qd = quote.window.document;
+  const qTitle = (qd.querySelector('title') && qd.querySelector('title').textContent) || '';
+  const qDesc = (qd.querySelector('meta[name="description"]') && qd.querySelector('meta[name="description"]').getAttribute('content')) || '';
+  if (qTitle !== 'Kitchen Cabinet Quote Checklist — Cabinet Calculator') bad('quote checklist title', qTitle);
+  if (qTitle.length > 60) bad('quote checklist title length', qTitle.length);
+  if (!qDesc || qDesc.length > 155) bad('quote checklist description length', qDesc.length);
+  if (!qd.querySelector('.wrap.guide')) bad('quote checklist guide column');
+  if (!qd.querySelector('h1') || qd.querySelector('h1').textContent !== 'Kitchen Cabinet Quote Checklist') bad('quote checklist h1');
+  if (!quoteHtml.includes('By the Cabinet Calculator team')) bad('quote checklist byline');
+  if (!qd.querySelector('#print-btn') || !/Print \/ Save as PDF/.test(qd.querySelector('#print-btn').textContent)) bad('quote checklist print button');
+  if (!qd.querySelector('#reset-btn') || !/Reset checks/.test(qd.querySelector('#reset-btn').textContent)) bad('quote checklist reset');
+  const boxes = [...qd.querySelectorAll('#quote-form input[type="checkbox"]')];
+  if (boxes.length < 25) bad('quote checklist checkbox count', boxes.length);
+  if (!qd.querySelector('#box-34') || !qd.querySelector('#door-dovetail') || !qd.querySelector('#lay-lf') || !qd.querySelector('#ins-demo') || !qd.querySelector('#pay-final')) bad('quote checklist section checks');
+  if (!quoteHtml.includes('Side-by-Side Quote Comparison Sheet')) bad('quote checklist comparison sheet');
+  if (!quoteHtml.includes('Quote A') || !quoteHtml.includes('Quote B') || !quoteHtml.includes('Quote C')) bad('quote checklist quote columns');
+  if (!quoteHtml.includes('Box Material') || !quoteHtml.includes('Drawer Slides') || !quoteHtml.includes('Demo/Install Included?') || !quoteHtml.includes('Lead Time') || !quoteHtml.includes('Total Price')) bad('quote checklist comparison rows');
+  if (!quoteHtml.includes('$1,400 to $2,300') || !quoteHtml.includes('$4,000 to $12,000') || !quoteHtml.includes('$6,500 to $19,000') || !quoteHtml.includes('$13,500 to $34,000') || !quoteHtml.includes('$2,500 to $6,000') || !quoteHtml.includes('$5,600 to $10,600')) bad('quote checklist cost numbers');
+  if (!quoteHtml.includes('/kitchen-cabinet-cost-calculator/') || !quoteHtml.includes('/cabinet-refacing-cost-calculator/') || !quoteHtml.includes('/how-to/paint-reface-or-replace-kitchen-cabinets/')) bad('quote checklist calculator links');
+  if (!qd.querySelector('#signup-email')) bad('quote checklist signup');
+  if (qd.querySelector('#quote-form') && qd.querySelector('#quote-form').contains(qd.querySelector('#signup-email'))) bad('quote checklist email gate');
+  if (!quoteHtml.includes('Get free kitchen planning tips and future checklists')) bad('quote checklist signup title');
+  if (!quoteHtml.includes('"@type":"WebPage"') || !quoteHtml.includes('"@type":"HowTo"') || !quoteHtml.includes('"@type":"FAQPage"') || !quoteHtml.includes('BreadcrumbList')) bad('quote checklist schema');
+  if (!quoteHtml.includes('@media print') || !quoteHtml.includes('CabinetCalculator.com')) bad('quote checklist print credit');
+  if (!quoteHtml.includes('window.print()')) bad('quote checklist print script');
+  const faq = [...qd.querySelectorAll('.faq-a')].map(p => p.textContent).join(' ');
+  const ld = [...qd.querySelectorAll('script[type="application/ld+json"]')].map(s => JSON.parse(s.textContent)).flat().find(x => x['@type'] === 'FAQPage');
+  if (!ld || ld.mainEntity.map(q => q.acceptedAnswer.text).join(' ') !== faq) bad('quote checklist FAQ schema differs from the page');
+  if (/cabinetcal/i.test(quoteHtml.split(tag).join('').replace(/cabinetcalculator/ig, ''))) bad('quote checklist brand');
+}
 
 console.log(errs ? `site checks: ${errs} errors` : 'site checks: ok');
 process.exitCode = errs ? 1 : 0;
