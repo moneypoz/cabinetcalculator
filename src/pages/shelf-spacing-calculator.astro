@@ -34,8 +34,8 @@ const schema = [
 <Base title="Shelf Spacing Calculator: Bookcase & Cabinet Gaps (in & mm)" description="Free shelf spacing calculator. Instant equal gaps and shelf-pin marks from the bottom up, in inches or mm, for bookcases and cabinets. No signup." path="/shelf-spacing-calculator/" schema={schema} crumb="Shelf spacing calculator">
 <style>
 .big{font:700 clamp(30px,5vw,44px)/1.05 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums;margin:2px 0 4px}
-.guide p{margin:0 0 12px;max-width:70ch}
-.guide h2{margin-top:8px}
+.wrap.guide p{margin:0 0 12px}
+.wrap.guide h2{margin-top:8px}
 .ref td,.ref th{vertical-align:top}
 .ref td:first-child{font-weight:600}
 </style>
@@ -115,7 +115,7 @@ const schema = [
 </div>
 </div></main>
 
-<section class="band guide" id="spacing" style="padding-top:0"><div class="wrap">
+<section class="band" id="spacing" style="padding-top:0"><div class="wrap guide">
   <h2>Quick shelf spacing reference table</h2>
   <p>If you are staring at an empty box and wondering how tall each opening should be, start with the things that will live there. Measure the tallest item, then add about 1 in so you can slide it out. The ranges below are the clear openings most people land on, from the top of one shelf to the underside of the next.</p>
   <div class="scroll">
@@ -136,7 +136,7 @@ const schema = [
   <p class="small" style="margin-top:8px">These are starting points, not building rules. Once you know the opening you like, enter the interior height and shelf count in the calculator above. It splits the leftover space into equal gaps and lists the pin-hole marks from the bottom up.</p>
 </div></section>
 
-<section class="band guide" id="brackets" style="padding-top:0"><div class="wrap">
+<section class="band" id="brackets" style="padding-top:0"><div class="wrap guide">
   <h2>Shelf bracket and sagging rule of thumb</h2>
   <p>A long shelf can look fine on day one and still bow a year later. Span is the distance between supports: the cabinet sides, or the brackets under a wall shelf. Sag grows quickly as that span grows, so a few extra inches matter more than they look.</p>
   <p>The sag check on this page uses a limit of 0.02 in of sag per foot of span. The eye starts to notice about 0.03 in per foot, and a shelf keeps sagging under a steady load, so 0.02 leaves a little room. The numbers below use the same kitchen load as Simple mode: 20 lb on each foot, on an 11-1/4 in deep shelf.</p>
