@@ -7,7 +7,7 @@ export default defineConfig({
   trailingSlash: 'ignore',
   build: { inlineStylesheets: 'always' },
   integrations: [sitemap({
-    filter: (page) => !page.includes('/404'),
+    filter: (page) => !page.includes('/404') && !page.includes('/embed/kitchen-cabinet-cost'),
     lastmod: new Date(`${SITE_UPDATED}T00:00:00.000Z`),
     // Canonicals use a trailing slash. Keep the sitemap on the same URLs.
     serialize(item) {

@@ -1,0 +1,86 @@
+---
+import Base from '../../layouts/Base.astro';
+const snippet = `<iframe src="https://cabinetcalculator.com/embed/kitchen-cabinet-cost/" width="100%" height="780" style="border:0;max-width:900px;" title="Kitchen Cabinet Cost Calculator" loading="lazy"></iframe>
+<p style="font-size:13px;margin-top:6px;">Estimate your kitchen budget with the free <a href="https://cabinetcalculator.com/kitchen-cabinet-cost-calculator/" target="_blank" rel="noopener">Kitchen Cabinet Cost Calculator</a> by Cabinet Calculator.</p>`;
+---
+<Base title="Embed the Kitchen Cabinet Cost Calculator — Cabinet Calculator" description="Put the free Kitchen Cabinet Cost Calculator on your blog, contractor site or real-estate page. No account, no API key, no email gate. Copy the iframe and keep the attribution link." path="/embed/" crumb="Embed calculator">
+<style is:global>
+.embed-page{max-width:820px}
+.embed-page .lede{max-width:62ch}
+.preview{margin:18px 0 8px;background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:10px}
+.preview iframe{display:block;width:100%;max-width:900px;height:780px;border:0;border-radius:10px;background:var(--bg);margin:0 auto}
+.copybox{margin-top:18px}
+.copybox textarea{display:block;width:100%;min-height:132px;margin-top:8px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical}
+.copyrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.copyrow .btn{min-width:160px}
+#copy-msg{font-size:14px;color:var(--mut);min-height:1.2em}
+.faq h2{margin-top:28px}
+.faq p,.faq li{max-width:70ch}
+.faq a{color:var(--acc)}
+</style>
+<main class="band"><div class="wrap embed-page">
+<h1>Embed the Kitchen Cabinet Cost Calculator</h1>
+<p class="lede">If you write about kitchens, remodel homes, or help people budget a cabinet job, you can put this calculator on your own site. It is free. There is no account, no API key, and no email gate. Your readers pick a layout and see a cost range on the page.</p>
+<p class="byline">By the Cabinet Calculator team</p>
+
+<h2>Live preview</h2>
+<p>This is the same widget your readers would use. Try a layout, slide the length, or change the region. The numbers match the <a href="/kitchen-cabinet-cost-calculator/" style="color:var(--acc)">Kitchen Cabinet Cost Calculator</a>.</p>
+<div class="preview">
+  <iframe id="embed-preview" src="/embed/kitchen-cabinet-cost/" title="Kitchen Cabinet Cost Calculator preview" width="100%" height="780" loading="eager"></iframe>
+</div>
+
+<div class="copybox pan">
+  <h2>Copy embed code</h2>
+  <p class="hint" style="margin-top:0">Paste this into a blog post, a contractor page, or a real-estate article. The iframe works with no extra JavaScript. The short line under it is the attribution link.</p>
+  <label for="embed-snippet">Ready-to-paste HTML</label>
+  <textarea id="embed-snippet" readonly>{snippet}</textarea>
+  <div class="copyrow">
+    <button type="button" class="btn" id="copy-embed">Copy embed code</button>
+    <p id="copy-msg" aria-live="polite"></p>
+  </div>
+</div>
+
+<section class="faq prose">
+  <h2>Customization and FAQ</h2>
+  <h3>How wide should the iframe be?</h3>
+  <p>Use <code>width="100%"</code> and a max width around 900px. The widget is built to sit cleanly in a blog column. On a phone it stacks from 320px up, so a full-width iframe is enough.</p>
+  <h3>Does it work on mobile?</h3>
+  <p>Yes. Layout cards, the length slider, the region picker and the four cost ranges all fit a narrow screen. The default iframe height is 780px so a plain copy-paste works with no JavaScript. If you want the frame to grow with the widget, listen for <code>cabinetcalculator-embed-height</code> and set the iframe height from that message.</p>
+  <h3>Can I use it on a commercial or contractor site?</h3>
+  <p>Yes. Cabinet makers, remodelers, designers and real-estate writers can embed it for free, including on paid or commercial pages. Please leave the attribution link in place, either the line in the snippet or the “Powered by Cabinet Calculator” bar inside the widget.</p>
+  <h3>Do the numbers match the full calculator?</h3>
+  <p>Yes. A default 10 × 10 kitchen shows DIY plywood at $1,400 to $2,300, stock cabinets installed at $4,000 to $12,000, semi-custom installed at $6,500 to $19,000, and custom installed at $13,500 to $34,000. The full page has more options, sources and a shopping list if a reader wants to go deeper.</p>
+  <h3>Is there an email wall?</h3>
+  <p>No. The widget shows the ranges as soon as the page loads. Readers can open the full calculator from the attribution link if they want the longer guide.</p>
+</section>
+</div></main>
+<script is:inline>
+(function () {
+  var btn = document.getElementById('copy-embed');
+  var box = document.getElementById('embed-snippet');
+  var msg = document.getElementById('copy-msg');
+  btn.addEventListener('click', function () {
+    var text = box.value;
+    var done = function () { msg.textContent = 'Copied. Paste it into your page.'; };
+    var fail = function () { box.focus(); box.select(); msg.textContent = 'Select the code and copy it.'; };
+    box.focus();
+    box.select();
+    try { box.setSelectionRange(0, text.length); } catch (e) {}
+    var copied = false;
+    try { copied = document.execCommand('copy'); } catch (e) {}
+    if (copied) { done(); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fail);
+    } else fail();
+  });
+  window.addEventListener('message', function (e) {
+    var data = e.data;
+    if (!data || data.type !== 'cabinetcalculator-embed-height') return;
+    var frame = document.getElementById('embed-preview');
+    if (!frame || e.source !== frame.contentWindow) return;
+    var h = Number(data.height);
+    if (isFinite(h) && h > 200) frame.style.height = Math.max(780, Math.ceil(h)) + 'px';
+  });
+})();
+</script>
+</Base>
