@@ -1,0 +1,331 @@
+---
+import Base from '../layouts/Base.astro';
+import Related from '../components/Related.astro';
+import UnitsToggle from '../components/UnitsToggle.astro';
+import Disclosure from '../components/Disclosure.astro';
+import Paid from '../components/Paid.astro';
+import units from '../lib/units.js?raw';
+import core from '../lib/cabinet-core.js?raw';
+import refacecore from '../lib/refacing-cost-core.js?raw';
+import { CHECKED, TIERS } from '../lib/prices.js';
+import { webApp } from '../lib/schema.js';
+const url = 'https://cabinetcalculator.com/cabinet-refacing-cost-calculator/';
+// FAQ answers: the numbers are the calculator's own results for the examples, checked by tests/site.cjs
+const faq = [
+  ['How much does cabinet refacing cost?', 'For a 10 × 10 ft kitchen (20 linear feet, about 20 doors and 7 drawer fronts), professional cabinet refacing with real wood veneer costs about $5,500 to $10,700. Rigid thermofoil is about $5,000 to $8,500, and solid wood Shaker doors with veneer boxes about $6,600 to $11,400. That is about $250 to $570 per linear foot, depending on material.'],
+  ['Is it cheaper to reface or replace kitchen cabinets?', 'Usually yes, if the boxes are solid. For that same 10 × 10 kitchen, full semi-custom replacement is $6,500 to $19,000, the same installed band as the kitchen cabinet cost calculator. Pro veneer refacing is $5,500 to $10,700, so you keep about $970 to $8,400. Painting is $2,500 to $6,000 if the doors are still in good shape.'],
+  ['How much does it cost to paint kitchen cabinets?', 'Professional painting for a 10 × 10 kitchen is about $2,500 to $6,000, or $120 to $300 per linear foot. Painting keeps the doors and boxes you already have. It is the cheapest refresh when those doors are sound.'],
+  ['How much does DIY cabinet refacing cost?', 'Ordering replacement doors, peel-and-stick or contact-cement veneer, and hinges, then installing them yourself, costs about $2,000 to $4,300 for a 10 × 10 kitchen with wood veneer. Rigid thermofoil is about $1,200 to $2,400. Your labor is $0. Tools are extra.'],
+  ['What is a linear foot of cabinets?', 'One foot along the wall where cabinets go, measured once, even where there are base and wall cabinets. Appliance spaces are counted. Cabinet sellers count a 10 × 10 ft L-shaped kitchen as 20 linear feet.'],
+  ['When should I replace cabinets instead of refacing?', 'Replace when the boxes are water-damaged particleboard, falling apart, or you want a new layout. Reface when the boxes are solid plywood or hardwood and you already like where everything sits. Painting is enough when the doors themselves are still square and smooth.'],
+];
+const schema = [
+  webApp({ name: 'Cabinet Refacing Cost Calculator', url, description: 'Compare cabinet painting, DIY refacing, pro refacing and full semi-custom replacement for your kitchen, with 2026 prices and no email gate.', dateModified: '2026-12-26' }),
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+const data = `const PR=${JSON.stringify({ TIERS })};`;
+const plans = {
+  galley: `<svg viewBox="0 0 140 88" aria-hidden="true"><rect x="8" y="8" width="124" height="72" rx="4" fill="var(--sheet)" stroke="var(--line)"/><rect x="18" y="16" width="104" height="16" rx="2" fill="var(--ply)" stroke="var(--plye)"/><rect x="18" y="56" width="78" height="16" rx="2" fill="var(--ply)" stroke="var(--plye)"/><rect x="100" y="56" width="22" height="16" rx="2" fill="var(--bk)" stroke="var(--plye)"/></svg>`,
+  lshape: `<svg viewBox="0 0 140 88" aria-hidden="true"><rect x="8" y="8" width="124" height="72" rx="4" fill="var(--sheet)" stroke="var(--line)"/><rect x="18" y="16" width="16" height="56" rx="2" fill="var(--ply)" stroke="var(--plye)"/><rect x="18" y="56" width="104" height="16" rx="2" fill="var(--ply)" stroke="var(--plye)"/><rect x="96" y="56" width="26" height="16" rx="2" fill="var(--bk)" stroke="var(--plye)"/></svg>`,
+  ushape: `<svg viewBox="0 0 140 88" aria-hidden="true"><rect x="8" y="8" width="124" height="72" rx="4" fill="var(--sheet)" stroke="var(--line)"/><rect x="18" y="16" width="16" height="56" rx="2" fill="var(--ply)" stroke="var(--plye)"/><rect x="106" y="16" width="16" height="56" rx="2" fill="var(--ply)" stroke="var(--plye)"/><rect x="18" y="56" width="104" height="16" rx="2" fill="var(--ply)" stroke="var(--plye)"/><rect x="58" y="56" width="24" height="16" rx="2" fill="var(--bk)" stroke="var(--plye)"/></svg>`,
+  island: `<svg viewBox="0 0 140 88" aria-hidden="true"><rect x="8" y="8" width="124" height="72" rx="4" fill="var(--sheet)" stroke="var(--line)"/><rect x="18" y="16" width="16" height="56" rx="2" fill="var(--ply)" stroke="var(--plye)"/><rect x="18" y="56" width="104" height="16" rx="2" fill="var(--ply)" stroke="var(--plye)"/><rect x="96" y="56" width="26" height="16" rx="2" fill="var(--bk)" stroke="var(--plye)"/><rect x="52" y="28" width="48" height="18" rx="2" fill="var(--ply)" stroke="var(--acc)"/></svg>`,
+};
+---
+<Base title="Cabinet Refacing Cost Calculator (2026) — Cabinet Calculator" description="Free cabinet refacing cost calculator. Compare painting, DIY refacing, pro refacing and full replacement for your kitchen. 2026 cabinet refacing cost, with a clear reface vs replace kitchen cabinets comparison. No email gate." path="/cabinet-refacing-cost-calculator/" schema={schema} crumb="Cabinet refacing cost calculator">
+<style is:global>
+.fld{margin-top:12px}
+.g4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.big{font:700 clamp(28px,4vw,38px)/1.05 "Barlow Semi Condensed",sans-serif;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.presets{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 18px}
+@media(min-width:900px){.presets{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.preset{display:grid;gap:8px;text-align:left;border:1px solid var(--line);background:var(--pan);border-radius:10px;padding:10px;cursor:pointer;color:inherit;min-height:44px}
+.preset[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.preset svg{width:100%;height:72px;display:block}
+.preset b{font:700 16px/1.15 "Barlow Semi Condensed",sans-serif}
+.preset small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
+.preset .sz{font-size:12px;color:var(--acc);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+#ftslide{width:100%;margin-top:8px;accent-color:var(--acc)}
+.tiers{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:720px){.tiers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1100px){.tiers{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tier{display:grid;gap:6px;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:12px;cursor:pointer;color:inherit;min-height:44px}
+.tier[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--pan))}
+.tier b{font:700 22px/1.05 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.tier small{color:var(--mut);font-size:13px;line-height:1.35}
+.break{display:grid;gap:8px;margin-top:12px}
+.break div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:6px 0;font-variant-numeric:tabular-nums}
+.break span{color:var(--mut)}
+.cmp td,.cmp th{vertical-align:top}
+.guide p{margin:0 0 12px;max-width:70ch}
+.guide h2{margin-top:8px}
+.guide a{color:var(--acc)}
+#buyband .buy li{grid-template-columns:minmax(0,1fr)}
+.src li{margin-bottom:8px}
+.src a{color:var(--acc)}
+.check{margin:8px 0 0;padding-left:1.2em}
+.check li{margin-bottom:8px}
+</style>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+<h1>Cabinet Refacing Cost Calculator</h1>
+<p class="lede">See what it costs to paint, reface or replace your kitchen cabinets. Prices checked {CHECKED}. Every number updates on this page, with no email gate.</p>
+<p class="byline">By the Cabinet Calculator team</p>
+</div></header>
+
+<main class="band" id="calc"><div class="wrap">
+<div class="presets" id="presets" role="group" aria-label="Kitchen layout presets">
+  <button type="button" class="preset" data-preset="galley" aria-pressed="false"><span class="sz">Small</span><Fragment set:html={plans.galley} /><b>Galley (Small)</b><small>~14 linear ft · ~14 doors · ~5 drawer fronts</small></button>
+  <button type="button" class="preset" data-preset="lshape" aria-pressed="true"><span class="sz">Standard</span><Fragment set:html={plans.lshape} /><b>10×10 L-Shape (Standard)</b><small>~20 linear ft · ~20 doors · ~7 drawer fronts</small></button>
+  <button type="button" class="preset" data-preset="ushape" aria-pressed="false"><span class="sz">Medium</span><Fragment set:html={plans.ushape} /><b>U-Shape (Medium)</b><small>~28 linear ft · ~28 doors · ~10 drawer fronts</small></button>
+  <button type="button" class="preset" data-preset="island" aria-pressed="false"><span class="sz">Large</span><Fragment set:html={plans.island} /><b>L-Shape + Island (Large)</b><small>~34 linear ft · ~34 doors · ~12 drawer fronts</small></button>
+</div>
+<p class="hint" id="layoutnote" style="margin:-8px 0 16px">The 10 × 10 L-shape is selected. Change a number and this stays as your layout, with custom dimensions.</p>
+
+<div class="tool">
+<aside class="pan" aria-label="Your kitchen">
+  <div class="mode">
+    <div class="seg" role="group" aria-label="Mode">
+      <button type="button" id="m-s" aria-pressed="true">Simple</button>
+      <button type="button" id="m-a" aria-pressed="false">Advanced</button>
+    </div>
+    <UnitsToggle />
+    <p id="mtxt">Pick a layout, or type the linear feet you already know.</p>
+  </div>
+  <label for="ft" id="ftlab">Linear feet of cabinets</label>
+  <input type="number" id="ft" value="20" min="1" max="200" step="any" inputmode="decimal">
+  <input type="range" id="ftslide" min="6" max="48" step="1" value="20" aria-label="Linear feet slider">
+  <p class="hint" id="fthint">Add up each wall that gets cabinets. Include the fridge, range and dishwasher spaces. A 10 × 10 ft L-shaped kitchen is 20 ft.</p>
+  <p class="hint" id="counthint">About 20 doors and 7 drawer fronts for this kitchen.</p>
+  <div class="fld"><label for="material">Door &amp; Veneer Material</label>
+    <select id="material">
+      <option value="rtf">Rigid Thermofoil (RTF) / Laminate · most budget-friendly</option>
+      <option value="veneer" selected>Real Wood Veneer (maple, oak, cherry) · mid-range standard</option>
+      <option value="solid">Solid Wood Shaker Doors + Veneer Boxes · premium</option>
+    </select>
+    <p class="hint" id="mathint">Wood veneer is the usual mid-range reface. Painting keeps the doors you already have, so material mainly changes the refacing paths.</p>
+  </div>
+  <div class="fld"><label for="region">US Region / Labor Cost Tier</label>
+    <select id="region">
+      <option value="avg" selected>National Average · 1.00×</option>
+      <option value="low">South / Midwest · 0.88×</option>
+      <option value="high">Northeast / West Coast · 1.18×</option>
+      <option value="metro">Major Metro · 1.30×</option>
+    </select>
+    <p class="hint" id="regionhint">National Average labor, 1.00×. This multiplies installation labor and labor-heavy add-ons. Materials stay at the national 2026 averages.</p>
+  </div>
+  <div class="fld">
+    <span class="lab">Optional project add-ons</span>
+    <label class="chk"><input type="checkbox" id="add-drawers"> New dovetail drawer boxes</label>
+    <label class="chk"><input type="checkbox" id="add-hardware"> Soft-close concealed hinges &amp; new pulls/knobs</label>
+    <label class="chk"><input type="checkbox" id="add-trim"> Matching crown molding, light rail &amp; toe-kick veneer</label>
+  </div>
+  <div class="fld" id="adv" hidden>
+    <span class="lab">Exact door and drawer counts</span>
+    <div class="g4">
+      <div><label for="doors">Door count</label><input type="number" id="doors" min="0" max="200" step="1" inputmode="numeric" placeholder="20"></div>
+      <div><label for="drawers">Drawer front count</label><input type="number" id="drawers" min="0" max="120" step="1" inputmode="numeric" placeholder="7"></div>
+    </div>
+    <p class="hint">Leave these blank to use the estimate from your layout. Type the counts if you have already walked the kitchen and counted.</p>
+  </div>
+</aside>
+
+<section class="right" aria-label="Results">
+  <div id="warn" hidden></div>
+  <div class="pan">
+    <h2>Compare four ways to refresh this kitchen</h2>
+    <p class="hint" style="margin-top:0">Tap a path to see the breakdown. Pro cabinet refacing starts selected, because that is the usual middle quote when the boxes are still good.</p>
+    <div class="tiers" id="tiers">
+      <button type="button" class="tier" data-tier="paint" aria-pressed="false"><small>Pro Cabinet Painting</small><b id="t-paint"></b><small>Keep the doors if they are still sound</small></button>
+      <button type="button" class="tier" data-tier="diy" aria-pressed="false"><small>DIY Cabinet Refacing</small><b id="t-diy"></b><small>Doors, veneer and hinges. You install.</small></button>
+      <button type="button" class="tier" data-tier="pro" aria-pressed="true"><small>Pro Cabinet Refacing</small><b id="t-pro"></b><small>New doors, fronts, veneer and pro install</small></button>
+      <button type="button" class="tier" data-tier="replace" aria-pressed="false"><small>Full Semi-Custom Replacement</small><b id="t-replace"></b><small>Same installed band as the kitchen cost calculator</small></button>
+    </div>
+    <div class="break" id="breakdown" aria-live="polite"></div>
+  </div>
+  <p class="hint fld">Need a full new-cabinet quote instead? Use the <a href="/kitchen-cabinet-cost-calculator/" style="color:var(--acc)">kitchen cabinet cost calculator</a>. Sizing new fronts? Use the <a href="/cabinet-door-calculator/" style="color:var(--acc)">cabinet door calculator</a>.</p>
+</section>
+</div>
+</div></main>
+
+<section class="band guide" id="how" style="padding-top:0"><div class="wrap">
+  <h2>How these numbers are worked out</h2>
+  <p>Start with a layout, or type the linear feet you already have. Linear feet here means one foot of wall with cabinets, counted once, even when that wall has both base and wall cabinets. Appliance spaces count. That is why a 10 × 10 L-shaped kitchen is 20 linear feet, not 40.</p>
+  <p>Painting, DIY refacing and pro refacing count doors, drawer fronts and the box faces you will cover. Replacement pulls the same semi-custom installed prices as the <a href="/kitchen-cabinet-cost-calculator/">kitchen cabinet cost calculator</a>, so a 10 × 10 kitchen stays $6,500 to $19,000 on both pages. The region picker multiplies labor: 0.88×, 1.00×, 1.18× or 1.30×. Totals round to the nearest $100, so you get a range instead of false precision.</p>
+  <p>Add-ons stay optional. Drawer boxes are priced per drawer. Hardware is a materials upgrade, with fitting labor on the pro paths. Trim covers crown, light rail and toe-kick skins. Countertops, sink, appliances and tax stay out of every total.</p>
+
+  <h2>When refacing makes sense (and when to replace instead)</h2>
+  <p>You do not need a perfect drawing to get a useful number. Walk the kitchen, tap a box or two, and be honest about the layout. Then use this short list.</p>
+  <ul class="check">
+    <li><b>Reface</b> if the boxes are solid plywood or hardwood, the doors still close, and you already like where the sink, range and fridge sit.</li>
+    <li><b>Paint</b> if those same doors are square and smooth. You keep the fronts, and the kitchen looks fresh for a lot less money.</li>
+    <li><b>Replace</b> if the boxes are water-damaged particleboard, shelves are sagging, or you want to move the sink or add an island. New doors cannot fix a tired box or a layout that no longer works.</li>
+    <li><b>Replace</b> if you are already tearing out the countertops and changing the footprint. At that point the extra cost of new cabinets is easier to justify.</li>
+  </ul>
+  <p>If you are on the fence, compare the four cards above. The replacement card uses the same 2026 semi-custom band as the kitchen cabinet cost calculator, so the two pages stay in step.</p>
+
+  <h2>Thermofoil vs. wood veneer vs. solid wood</h2>
+  <p>Material is the biggest swing after kitchen size. Here is how the three refacing choices compare on a 10 × 10 kitchen, with national-average labor and no add-ons.</p>
+  <div class="scroll"><table class="cmp" id="matcmp"><thead><tr><th>Material</th><th>DIY refacing</th><th>Pro refacing</th><th>Typical lifespan</th><th>Best when</th></tr></thead><tbody>
+    <tr><td>Rigid thermofoil / laminate</td><td>$1,200 to $2,400</td><td>$5,000 to $8,500</td><td>10 to 15 years</td><td>You want a smooth, wipeable finish on a tighter budget.</td></tr>
+    <tr><td>Real wood veneer</td><td>$2,000 to $4,300</td><td>$5,500 to $10,700</td><td>15 to 20 years</td><td>You want real wood grain without solid-wood prices. This is the default.</td></tr>
+    <tr><td>Solid wood Shaker + veneer boxes</td><td>$2,700 to $5,600</td><td>$6,600 to $11,400</td><td>20 to 30 years</td><td>You want doors you can sand and refinish later.</td></tr>
+  </tbody></table></div>
+  <p>Thermofoil can peel near a hot oven if the edges were poorly bonded. Veneer looks like wood and stays flatter. Solid wood costs more up front and lasts longer if you keep water off the sink doors.</p>
+
+  <h2>How to count your doors and linear feet in 2 minutes</h2>
+  <p>Grab a tape and walk the walls that have cabinets. Write down each wall, including the fridge, range and dishwasher gaps. Add those walls together. That total is your linear feet. Skip the uppers when you add, if a wall already has bases. Count the wall once.</p>
+  <p>Then open every door and drawer and tally them. A 10 × 10 L-shape usually lands near 20 doors and 7 drawer fronts. If your count is different, switch to Advanced and type the real numbers. The estimate follows the fronts you actually have.</p>
+  <p>When the count feels right, size new fronts on the <a href="/cabinet-door-calculator/">cabinet door calculator</a>, check overlay or inset on the <a href="/how-to/overlay-vs-inset-cabinet-doors/">overlay vs inset doors guide</a>, and plan new boxes on the <a href="/drawer-box-calculator/">drawer box calculator</a>. If you are building those boxes yourself, the <a href="/how-to/build-a-plywood-drawer-box/">plywood drawer box guide</a> walks through the cuts. For a full replacement quote, keep the <a href="/kitchen-cabinet-cost-calculator/">kitchen cabinet cost calculator</a> open beside this page.</p>
+
+  <h2>A calm way to read the four paths</h2>
+  <div class="scroll"><table class="cmp"><thead><tr><th>Path</th><th>What you pay for</th><th>Best when</th></tr></thead><tbody>
+    <tr><td>Pro cabinet painting</td><td>Prep, primer and paint on the doors and boxes you already have.</td><td>The doors are still in good shape and you mainly want a new color.</td></tr>
+    <tr><td>DIY cabinet refacing</td><td>Replacement doors, veneer, hinges and pulls. Your weekends.</td><td>You can hang doors carefully and want the lowest materials cost.</td></tr>
+    <tr><td>Pro cabinet refacing</td><td>New doors, drawer fronts, box veneer, hinges and a crew to fit them.</td><td>The boxes are sound and you want a finished kitchen without a full tear-out.</td></tr>
+    <tr><td>Full semi-custom replacement</td><td>New boxes, doors and installation, on the same prices as the kitchen cost calculator.</td><td>The layout is changing, or the boxes are too far gone to save.</td></tr>
+  </tbody></table></div>
+</div></section>
+
+<section class="band" id="buyband" style="padding-top:0"><div class="wrap">
+  <div class="pan">
+    <h2>What to buy (for DIY refacing)</h2>
+    <Disclosure />
+    <ul class="buy">
+      <li><span>Replacement cabinet doors<div class="buy-foot"><small>Match overlay or inset before you order.</small><Paid q="replacement kitchen cabinet doors" item="cabinet doors" /></div></span></li>
+      <li><span>Peel-and-stick wood veneer<div class="buy-foot"><small>Covers the box faces you still see after the doors come off.</small><Paid q="peel and stick wood veneer cabinet" item="wood veneer" /></div></span></li>
+      <li><span>Contact cement<div class="buy-foot"><small>For veneer that is not peel-and-stick.</small><Paid q="contact cement adhesive" item="contact cement" /></div></span></li>
+      <li><span>Soft-close concealed hinges<div class="buy-foot"><small>Buy the overlay that matches your boxes.</small><Paid q="full overlay concealed cabinet hinges" item="cabinet hinges" /></div></span></li>
+      <li><span>Cabinet pulls and knobs<div class="buy-foot"><small>Count one pull or knob per door and drawer.</small><Paid q="cabinet pulls" item="cabinet pulls" /></div></span></li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band" id="sources" style="padding-top:0"><div class="wrap prose">
+  <h2>Sources</h2>
+  <p>Prices change by region and month. We check these sources and update the page. Last checked: {CHECKED}.</p>
+  <ol class="src">
+    <li><a href="https://www.fixr.com/costs/custom-cabinet-refacing" rel="nofollow noopener" target="_blank">Fixr, How Much Does Cabinet Refacing Cost?</a>, January 26, 2026. Average about $275 per linear foot, most jobs $100 to $450 per foot, typical kitchen $3,000 to $13,500.</li>
+    <li><a href="https://www.homeadvisor.com/cost/cabinets-and-countertops/reface-cabinets/" rel="nofollow noopener" target="_blank">HomeAdvisor, How Much Does Cabinet Refacing Cost?</a>, updated June 20, 2026. Most homeowners $4,234 to $10,226. Laminate, veneer and solid wood sit in different bands.</li>
+    <li><a href="https://www.fixr.com/costs/cabinets-installation" rel="nofollow noopener" target="_blank">Fixr, Kitchen Cabinet Installation Cost</a>, January 22, 2026. Installing new cabinets about $4,000 to $14,000 for a typical kitchen. Removal is extra.</li>
+    <li><a href="/kitchen-cabinet-cost-calculator/">Kitchen cabinet cost calculator</a>, checked {CHECKED}. Semi-custom installed for a 10 × 10 kitchen is $6,500 to $19,000. This page uses that same replacement band.</li>
+  </ol>
+</div></section>
+
+<section class="band" id="faq" style="padding-top:0"><div class="wrap">
+  <h2>Common questions</h2>
+  <div class="cols">
+    <div>{faq.slice(0, 3).map(([q, a]) => <><h3>{q}</h3><p class="faq-a">{a}</p></>)}</div>
+    <div>{faq.slice(3).map(([q, a]) => <><h3>{q}</h3><p class="faq-a">{a}</p></>)}</div>
+  </div>
+</div></section>
+
+<Related />
+
+<script is:inline set:html={units + '\n' + core + '\n' + refacecore + '\n' + data}></script>
+<script is:inline>
+{
+const $=s=>document.querySelector(s);
+const usd=x=>'$'+Math.round(x).toLocaleString('en-US');
+const rnd=x=>{const s=x<1000?10:100;return Math.round(x/s)*s};
+const rng=([a,b])=>{const x=rnd(a),y=rnd(b);return x===y?usd(x):usd(x)+' to '+usd(y)};
+const saveTxt=pair=>{
+  if(pair[1]<0)return 'Costs more than replacement';
+  if(pair[0]<0)return 'About the same, up to '+usd(rnd(pair[1]))+' less';
+  return rng(pair)+' less';
+};
+
+let ftIn=20, mode='s', layoutId='lshape', lastLayout='lshape', pathId=REFACE_DEFAULT_PATH, doorsOver=null, drawersOver=null, syncing=false;
+try{if(localStorage.getItem('cc-reface-mode')==='a')mode='a'}catch(e){}
+const FT_M=0.3048;
+const perM=v=>v/FT_M;
+const lenLab=ft=>ccIsMm()?((ft*FT_M).toFixed(3).replace(/0+$/,'').replace(/\.$/,'')+' m'):(ft+' ft');
+const showLen=ft=>ccIsMm()?+(ft*FT_M).toFixed(3):ft;
+function writeLens(){
+  $('#ft').value=showLen(ftIn);
+  $('#ftslide').value=Math.min(48,Math.max(6,Math.round(ftIn)));
+}
+function selectedAddons(){return ['drawers','hardware','trim'].filter(id=>$('#add-'+id).checked)}
+function setMode(m){
+  mode=m;$('#m-s').setAttribute('aria-pressed',m==='s');$('#m-a').setAttribute('aria-pressed',m==='a');
+  $('#adv').hidden=m==='s';
+  $('#mtxt').textContent=m==='s'?'Pick a layout, or type the linear feet you already know.':'Type exact door and drawer counts if you have already counted them.';
+  try{localStorage.setItem('cc-reface-mode',m)}catch(e){}
+  if(m==='s'){doorsOver=null;drawersOver=null;$('#doors').value='';$('#drawers').value=''}
+  calc();
+}
+function markPreset(){
+  document.querySelectorAll('.preset').forEach(b=>b.setAttribute('aria-pressed',b.dataset.preset===layoutId?'true':'false'));
+  const p=refacePresetById(lastLayout);
+  $('#layoutnote').textContent=layoutId==='custom'&&p?`Custom dimensions, still using the ${p.name} layout.`:(p?`${p.name} is selected. Change a number and this stays as your layout, with custom dimensions.`:'Custom kitchen.');
+}
+function applyPreset(id){
+  const p=refacePresetById(id);if(!p)return;
+  layoutId=id;lastLayout=id;ftIn=p.lf;doorsOver=null;drawersOver=null;
+  $('#doors').value='';$('#drawers').value='';
+  writeLens();markPreset();calc();
+}
+function read(){
+  const n=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:d};
+  const raw=n('#ft',ccIsMm()?ftIn*FT_M:ftIn);
+  ftIn=ccIsMm()?Math.min(raw/FT_M,200):Math.min(raw,200);
+  if(mode==='a'){
+    const d=parseFloat($('#doors').value), r=parseFloat($('#drawers').value);
+    doorsOver=isFinite(d)&&d>=0?d:null;
+    drawersOver=isFinite(r)&&r>=0?r:null;
+  }
+}
+function calc(){
+  read();
+  const match=refaceMatchPreset(ftIn);
+  layoutId=match?match.id:'custom';
+  if(match)lastLayout=match.id;
+  markPreset();
+  const E=estimateRefacingCost({
+    lf:ftIn, region:$('#region').value, material:$('#material').value, addons:selectedAddons(),
+    doors:doorsOver, drawers:drawersOver
+  }, PR);
+  const showPer=v=>usd(ccIsMm()?perM(v):v);
+  const perLab=ccIsMm()?'a m':'a ft';
+  $('#counthint').textContent=`About ${E.doors} door${E.doors===1?'':'s'} and ${E.drawers} drawer front${E.drawers===1?'':'s'} for this kitchen.`;
+  $('#t-paint').textContent=rng(E.paths.paint.total);
+  $('#t-diy').textContent=rng(E.paths.diy.total);
+  $('#t-pro').textContent=rng(E.paths.pro.total);
+  $('#t-replace').textContent=rng(E.paths.replace.total);
+  document.querySelectorAll('.tier').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tier===pathId?'true':'false'));
+  const T=E.paths[pathId]||E.paths.pro;
+  const laborLab=pathId==='diy'?'Installation labor (you)':'Installation labor';
+  const matLab=pathId==='replace'?'Cabinets & materials':pathId==='paint'?'Paint & materials':'Doors, veneer & materials';
+  $('#breakdown').innerHTML=`<div><span>${matLab}</span><b>${rng(T.materials)}</b></div>
+    <div><span>${laborLab}</span><b>${rng(T.labor)}</b></div>
+    <div><span>Selected add-ons</span><b>${E.addons.length?rng(T.addons):'$0'}</b></div>
+    <div><span>Estimated total range</span><b>${rng(T.total)}</b></div>
+    <div><span>Cost per linear foot</span><b>${showPer(T.perLf[0])+' to '+showPer(T.perLf[1])} ${perLab}</b></div>
+    <div><span>Estimated doors &amp; drawer fronts</span><b>${E.doors} doors, ${E.drawers} drawer fronts</b></div>
+    <div><span>Estimated savings vs. full replacement</span><b>${saveTxt(E.savings[pathId])}</b></div>
+    <p class="hint">${esc(E.region.name)} multiplies labor at ${E.laborMult.toFixed(2)}×. ${pathId==='replace'?'Replacement uses the same semi-custom installed prices as the kitchen cabinet cost calculator.':'Materials stay at national averages.'}</p>`;
+  const regionNames={avg:'National Average',low:'South / Midwest',high:'Northeast / West Coast',metro:'Major Metro'};
+  const laborMult=refaceRegionById($('#region').value).mult;
+  $('#regionhint').textContent=`${regionNames[$('#region').value]||'National Average'} labor, ${laborMult.toFixed(2)}×. This multiplies installation labor and labor-heavy add-ons. Materials stay at the national 2026 averages.`;
+  const mat=refaceMaterialById($('#material').value);
+  $('#mathint').textContent=mat.note+' Painting keeps the doors you already have, so material mainly changes the refacing paths.';
+  return E;
+}
+$('#m-s').addEventListener('click',()=>setMode('s'));
+$('#m-a').addEventListener('click',()=>setMode('a'));
+document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click',()=>applyPreset(b.dataset.preset)));
+document.querySelectorAll('.tier').forEach(b=>b.addEventListener('click',()=>{pathId=b.dataset.tier;calc()}));
+$('#ft').addEventListener('input',()=>{if(syncing)return;syncing=true;read();writeLens();syncing=false;calc()});
+$('#ftslide').addEventListener('input',()=>{ftIn=+($('#ftslide').value);writeLens();calc()});
+['#material','#region','#add-drawers','#add-hardware','#add-trim','#doors','#drawers'].forEach(s=>$(s).addEventListener('input',calc));
+ccMountUnits(()=>{
+  const mm=ccIsMm();
+  $('#ftlab').textContent=mm?'Linear meters of cabinets':'Linear feet of cabinets';
+  $('#fthint').textContent=mm?'Add up each wall that gets cabinets. Include the fridge, range and dishwasher spaces. A 10 × 10 ft L-shaped kitchen is about 6.1 m.':'Add up each wall that gets cabinets. Include the fridge, range and dishwasher spaces. A 10 × 10 ft L-shaped kitchen is 20 ft.';
+  writeLens();
+  calc();
+});
+setMode(mode);
+applyPreset(REFACE_DEFAULT_PRESET);
+/*hook*/calc();
+}
+</script>
+</Base>
