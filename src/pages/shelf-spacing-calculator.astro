@@ -12,10 +12,12 @@ const buyScript = `const AMZ_TAG=${JSON.stringify(AMAZON_TAG)};\n${buyLinks}`;
 const url = 'https://cabinetcalculator.com/shelf-spacing-calculator/';
 const checked = 'December 15, 2026';
 const faq = [
-  ['How do you space shelves evenly?', 'The clear openings are equal: above the top shelf, between shelves, and under the lowest shelf. Subtract the shelves’ thickness from the interior height, then divide by one more than the number of shelves. Two 3/4 in shelves in a 30 in opening, if the shelves were a full 3/4, would leave 9-1/2 in. Real 3/4 plywood is 23/32, so the opening is a hair larger.'],
-  ['Where do the shelf-pin holes go?', 'The shelf sits on the pin, so the center of the hole is at the bottom of the shelf, measured from the inside bottom (the top face of the bottom). Use four pins, two in each side. In Simple mode the holes are 2 in from the front and back edges. The 32 mm option, under Advanced, puts them on a 32 mm grid, 37 mm from the front and from the back.'],
-  ['What is the 32 mm system?', 'A row of 5 mm holes, 32 mm apart, center to center. The front row is 37 mm from the front edge and the rear row is 37 mm from the back edge. That is the layout used with Blum and other European cabinet hardware, and with the Festool LR 32 guide. This page starts the column 32 mm up from the inside bottom and snaps each shelf to the nearest hole.'],
-  ['How long can a shelf be before it sags?', 'Sag grows with the fourth power of the span. The limit used here is 0.02 in per foot of span, so the sag stays hard to see and there is room for it to grow over the years. A 36 in shelf of 3/4 plywood, 11-1/4 in deep, with 20 lb on each foot, is past that limit. Over 32 in, this site also tells you to glue a 3/4 × 1-1/2 hardwood strip on the front. Over 36 in, add a divider.'],
+  ['Should shelves be spaced equally or graduated?', 'Equal spacing means every clear opening is the same: above the top shelf, between shelves, and under the lowest shelf. That is what this calculator does, and it is the easy choice for dishes, jars, and mixed storage. Graduated spacing uses taller openings down low for platters or binders, and shorter openings up high for glasses or paperbacks. If you want graduated gaps, measure the tallest item on each shelf, add about 1 in of finger room, and set those openings yourself. The pin-hole marks still start from the inside bottom, so a later change of mind does not throw the whole column off.'],
+  ['How much space should I leave between kitchen cabinet shelves?', 'Most upper kitchen cabinets work well with 10 to 12 in (254 to 305 mm) of clear opening for plates and glasses. Base cabinets often use 12 to 15 in (305 to 381 mm), because pots and small appliances are taller. Leave about an extra inch above the tallest stack so you can lift it out. Then enter the interior height and shelf count above, and the calculator will split the leftover space evenly.'],
+  ['How far apart should shelf brackets be?', 'Keep the span short enough that the shelf stays straight. For a 3/4 plywood shelf, 11-1/4 in deep, with a kitchen load of 20 lb on each foot, this page’s sag check is happy to about 30 in (762 mm). Past 32 in, glue a 3/4 × 1-1/2 hardwood strip on the front edge. Past 36 in, add a center bracket, a cleat, or a divider. MDF and particleboard need closer supports, around 23 to 25 in. Books are heavier, so a loaded plywood shelf wants a span closer to 24 in. Enter your own length, material, and load, and the warning will tell you if this shelf is past the limit.'],
+  ['Does 3/4 plywood really measure 3/4 inch?', 'Usually no. Most 3/4 plywood measures 23/32 in (about 18.3 mm), and 1/2 plywood measures 15/32 in. This calculator uses those actual thicknesses, so the clear openings come out a hair larger than a plan that assumes a full 3/4. Two full 3/4 in shelves in a 30 in opening would leave 9-1/2 in. Real 23/32 plywood leaves a hair more. Measure a scrap if you want to be sure, and keep that number in mind when you mark the holes.'],
+  ['How do I measure shelf-pin holes from the bottom up?', 'Start at the inside bottom of the cabinet, the top face of the bottom panel. Mark every hole from that same starting line. Do not measure from one hole to the next, because a 1/16 in slip on each gap stacks into a crooked shelf by the time you reach the top. The table above lists each pin-hole height from the inside bottom. The shelf sits on the pin, so the hole center is at the bottom of the shelf. Use four pins, two in each side.'],
+  ['What is the 32 mm shelf-pin system?', 'A row of 5 mm holes, 32 mm apart, center to center. That pitch is about 1-1/4 in. The front row is 37 mm from the front edge and the rear row is 37 mm from the back edge. That is the layout used with Blum and other European cabinet hardware, and with the Festool LR 32 guide. This page starts the column 32 mm up from the inside bottom and snaps each shelf to the nearest hole. Turn it on under Advanced when your hardware expects that grid.'],
 ];
 const steps = [
   ['Measure the opening', 'Interior height is from the inside of the top to the inside of the bottom, not the outside of the box. Measure the shelf length between the supports, and the depth front to back.'],
@@ -24,14 +26,18 @@ const steps = [
   ['Drill, or use the 32 mm grid', 'Under Advanced, turn on the 32 mm system to move each hole to the nearest 32 mm step and set the rows 37 mm from the front and back.'],
 ];
 const schema = [
-  webApp({ name: 'Shelf Spacing Calculator', url, description: 'Even shelf spacing, shelf-pin hole positions with a 32 mm system option, and a sag warning from the shelf span and material.', dateModified: '2026-12-15' }),
+  webApp({ name: 'Shelf Spacing Calculator', url, description: 'Equal shelf spacing for bookcases and cabinets, with shelf-pin hole marks from the bottom up, inches or mm, a 32 mm system option, and a sag warning.', dateModified: '2026-12-26' }),
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   { '@context': 'https://schema.org', '@type': 'HowTo', name: 'How to space shelves and drill shelf-pin holes', step: steps.map(([name, text], i) => ({ '@type': 'HowToStep', position: i + 1, name, text })) },
 ];
 ---
-<Base title="Shelf Spacing Calculator: Even Gaps and Pin Holes" description="Free shelf spacing calculator. Enter the interior height, number of shelves and thickness for even gaps and shelf-pin hole positions, with a 32 mm system option and a sag warning." path="/shelf-spacing-calculator/" schema={schema} crumb="Shelf spacing calculator">
+<Base title="Shelf Spacing Calculator: Bookcase & Cabinet Gaps (in & mm)" description="Free shelf spacing calculator. Instant equal gaps and shelf-pin marks from the bottom up, in inches or mm, for bookcases and cabinets. No signup." path="/shelf-spacing-calculator/" schema={schema} crumb="Shelf spacing calculator">
 <style>
 .big{font:700 clamp(30px,5vw,44px)/1.05 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums;margin:2px 0 4px}
+.guide p{margin:0 0 12px;max-width:70ch}
+.guide h2{margin-top:8px}
+.ref td,.ref th{vertical-align:top}
+.ref td:first-child{font-weight:600}
 </style>
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1>Shelf Spacing Calculator</h1>
@@ -109,6 +115,48 @@ const schema = [
 </div>
 </div></main>
 
+<section class="band guide" id="spacing" style="padding-top:0"><div class="wrap">
+  <h2>Quick shelf spacing reference table</h2>
+  <p>If you are staring at an empty box and wondering how tall each opening should be, start with the things that will live there. Measure the tallest item, then add about 1 in so you can slide it out. The ranges below are the clear openings most people land on, from the top of one shelf to the underside of the next.</p>
+  <div class="scroll">
+    <table class="ref">
+      <thead>
+        <tr><th>What goes on the shelf</th><th>Clear opening</th><th>A friendly starting point</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Upper kitchen cabinets</td><td>10–12 in (254–305 mm)</td><td>Plates, glasses, and everyday dishes. Mugs can sit a little closer, around 8–10 in (203–254 mm).</td></tr>
+        <tr><td>Base cabinets</td><td>12–15 in (305–381 mm)</td><td>Pots, mixing bowls, and small appliances. One shelf is often enough in a standard base.</td></tr>
+        <tr><td>Pantry cabinets</td><td>12–15 in (305–381 mm)</td><td>Cans can sit at 7–8 in (178–203 mm). Cereal boxes want 13–16 in (330–406 mm). Mix the openings if the food heights vary.</td></tr>
+        <tr><td>Standard paperbacks</td><td>8–10 in (203–254 mm)</td><td>Mass-market paperbacks are about 7 in tall. Trade paperbacks like a little more room, closer to 10 in.</td></tr>
+        <tr><td>Standard hardcovers</td><td>10–12 in (254–305 mm)</td><td>Most novels and general hardcovers. A mixed bookcase is happiest in this band.</td></tr>
+        <tr><td>Large binders and cookbooks</td><td>12–14 in (305–356 mm)</td><td>Cookbooks, textbooks, and 3-ring binders. Give them a lower shelf so the weight sits down low.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small" style="margin-top:8px">These are starting points, not building rules. Once you know the opening you like, enter the interior height and shelf count in the calculator above. It splits the leftover space into equal gaps and lists the pin-hole marks from the bottom up.</p>
+</div></section>
+
+<section class="band guide" id="brackets" style="padding-top:0"><div class="wrap">
+  <h2>Shelf bracket and sagging rule of thumb</h2>
+  <p>A long shelf can look fine on day one and still bow a year later. Span is the distance between supports: the cabinet sides, or the brackets under a wall shelf. Sag grows quickly as that span grows, so a few extra inches matter more than they look.</p>
+  <p>The sag check on this page uses a limit of 0.02 in of sag per foot of span. The eye starts to notice about 0.03 in per foot, and a shelf keeps sagging under a steady load, so 0.02 leaves a little room. The numbers below use the same kitchen load as Simple mode: 20 lb on each foot, on an 11-1/4 in deep shelf.</p>
+  <div class="scroll">
+    <table class="ref">
+      <thead>
+        <tr><th>Shelf material, 3/4 in</th><th>Typical max span before a center support</th><th>What to do past that</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>3/4 plywood (23/32 actual)</td><td>About 30 in (762 mm) at a kitchen load</td><td>Over 32 in, glue a 3/4 × 1-1/2 hardwood strip on the front. Over 36 in, add a divider, cleat, or center bracket.</td></tr>
+        <tr><td>Solid pine</td><td>About 32 in (813 mm) for eastern white pine at the same kitchen load</td><td>Pine is a little stiffer than plywood in the clear-wood tables, but knots and a heavy book load shorten the safe span. Add a center support once the shelf starts to look tired.</td></tr>
+        <tr><td>3/4 MDF</td><td>About 25 in (635 mm)</td><td>MDF sags sooner than plywood. Shorten the span, or add a center bracket or a cleat under the middle.</td></tr>
+        <tr><td>3/4 particleboard or melamine</td><td>About 23 in (584 mm)</td><td>This is the first to bow. Keep the span short, and give a long run a support in the middle.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Books are heavier than dishes. At 40 lb on each foot, 3/4 plywood wants a span closer to 24 in (610 mm). Enter your own length, depth, material, and load under Advanced, and the warning will tell you if this shelf is past the limit. That is the practical shelf bracket spacing check: if the calculator flags sag, bring the supports closer together.</p>
+  <p>Adjustable shelves usually sit on pins rather than fixed brackets. The 32 mm system is a row of 5 mm holes, 32 mm apart, which is about 1-1/4 in. The front row sits 37 mm from the front edge and the rear row sits 37 mm from the back. Turn that option on under Advanced and each shelf snaps to the nearest hole, so you can move a shelf later without drilling a new column.</p>
+</div></section>
+
 <section class="band" id="how" style="padding-top:0"><div class="wrap cols">
 <div>
   <h2>How the spacing is worked out</h2>
@@ -131,8 +179,8 @@ const schema = [
 <section class="band" id="faq" style="padding-top:0"><div class="wrap">
   <h2>Common questions</h2>
   <div class="cols">
-    <div>{faq.slice(0, 2).map(([q, a]) => <><h3>{q}</h3><p>{a}</p></>)}</div>
-    <div>{faq.slice(2).map(([q, a]) => <><h3>{q}</h3><p>{a}</p></>)}</div>
+    <div>{faq.slice(0, 3).map(([q, a]) => <><h3>{q}</h3><p class="faq-a">{a}</p></>)}</div>
+    <div>{faq.slice(3).map(([q, a]) => <><h3>{q}</h3><p class="faq-a">{a}</p></>)}</div>
   </div>
 </div></section>
 
