@@ -169,7 +169,7 @@ if (!reface.includes('data-preset="galley"') || !reface.includes('data-preset="l
 if (!reface.includes('When refacing makes sense (and when to replace instead)')) bad('reface sense guide');
 if (!reface.includes('How to count your doors and linear feet in 2 minutes')) bad('reface count guide');
 if (!reface.includes('/kitchen-cabinet-cost-calculator/') || !reface.includes('/cabinet-door-calculator/') || !reface.includes('/drawer-box-calculator/') || !reface.includes('/how-to/overlay-vs-inset-cabinet-doors/') || !reface.includes('/how-to/build-a-plywood-drawer-box/')) bad('reface guide links');
-if (!reface.includes('$6,500 to $19,000') || !reface.includes('$5,500 to $10,700') || !reface.includes('$2,500 to $6,000')) bad('reface FAQ numbers');
+if (!reface.includes('$6,500 to $19,000') || !reface.includes('$5,600 to $10,600') || !reface.includes('$2,500 to $6,000')) bad('reface FAQ numbers');
 {
   const refaceDom = load('dist/cabinet-refacing-cost-calculator/index.html', 'https://cabinetcalculator.com/cabinet-refacing-cost-calculator/');
   const refaceDoc = refaceDom.window.document;
@@ -185,7 +185,12 @@ if (!reface.includes('$6,500 to $19,000') || !reface.includes('$5,500 to $10,700
   if (!refaceDoc.querySelector('.preset[data-preset="lshape"][aria-pressed="true"]')) bad('reface default L-shape preset');
   if (!refaceDoc.querySelector('.tier[data-tier="pro"][aria-pressed="true"]')) bad('reface default pro tier');
   if (!refaceDoc.querySelector('#t-replace') || refaceDoc.querySelector('#t-replace').textContent !== '$6,500 to $19,000') bad('reface default replacement', refaceDoc.querySelector('#t-replace') && refaceDoc.querySelector('#t-replace').textContent);
-  if (!refaceDoc.querySelector('#t-pro') || refaceDoc.querySelector('#t-pro').textContent !== '$5,500 to $10,700') bad('reface default pro', refaceDoc.querySelector('#t-pro') && refaceDoc.querySelector('#t-pro').textContent);
+  if (!refaceDoc.querySelector('#t-pro') || refaceDoc.querySelector('#t-pro').textContent !== '$5,600 to $10,600') bad('reface default pro', refaceDoc.querySelector('#t-pro') && refaceDoc.querySelector('#t-pro').textContent);
+  const breakRows = [...refaceDoc.querySelectorAll('#breakdown div')].map(d => d.textContent.replace(/\s+/g, ' ').trim());
+  if (!breakRows.some(t => t.includes('Doors, veneer') && t.includes('$3,300 to $6,300'))) bad('reface materials row', breakRows);
+  if (!breakRows.some(t => t.includes('Installation labor') && t.includes('$2,300 to $4,300'))) bad('reface labor row', breakRows);
+  if (!breakRows.some(t => t.includes('Estimated total range') && t.includes('$5,600 to $10,600'))) bad('reface total row', breakRows);
+  if (!breakRows.some(t => t.includes('Estimated savings') && t.includes('$900 to $8,400'))) bad('reface savings row', breakRows);
 }
 
 ['dist/index.html', 'dist/kitchen-cabinet-calculator/index.html', 'dist/cabinet-door-calculator/index.html', 'dist/kitchen-cabinet-cost-calculator/index.html', 'dist/cabinet-refacing-cost-calculator/index.html'].forEach(f => {

@@ -12,9 +12,9 @@ import { webApp } from '../lib/schema.js';
 const url = 'https://cabinetcalculator.com/cabinet-refacing-cost-calculator/';
 // FAQ answers: the numbers are the calculator's own results for the examples, checked by tests/site.cjs
 const faq = [
-  ['How much does cabinet refacing cost?', 'For a 10 × 10 ft kitchen (20 linear feet, about 20 doors and 7 drawer fronts), professional cabinet refacing with real wood veneer costs about $5,500 to $10,700. Rigid thermofoil is about $5,000 to $8,500, and solid wood Shaker doors with veneer boxes about $6,600 to $11,400. That is about $250 to $570 per linear foot, depending on material.'],
-  ['Is it cheaper to reface or replace kitchen cabinets?', 'Usually yes, if the boxes are solid. For that same 10 × 10 kitchen, full semi-custom replacement is $6,500 to $19,000, the same installed band as the kitchen cabinet cost calculator. Pro veneer refacing is $5,500 to $10,700, so you keep about $970 to $8,400. Painting is $2,500 to $6,000 if the doors are still in good shape.'],
-  ['How much does it cost to paint kitchen cabinets?', 'Professional painting for a 10 × 10 kitchen is about $2,500 to $6,000, or $120 to $300 per linear foot. Painting keeps the doors and boxes you already have. It is the cheapest refresh when those doors are sound.'],
+  ['How much does cabinet refacing cost?', 'For a 10 × 10 ft kitchen (20 linear feet, about 20 doors and 7 drawer fronts), professional cabinet refacing with real wood veneer costs about $5,600 to $10,600. Rigid thermofoil is about $5,000 to $8,500, and solid wood Shaker doors with veneer boxes about $6,700 to $11,400. That is about $250 to $570 per linear foot, depending on material.'],
+  ['Is it cheaper to reface or replace kitchen cabinets?', 'Usually yes, if the boxes are solid. For that same 10 × 10 kitchen, full semi-custom replacement is $6,500 to $19,000, the same installed band as the kitchen cabinet cost calculator. Pro veneer refacing is $5,600 to $10,600, so you keep about $900 to $8,400. Painting is $2,500 to $6,000 if the doors are still in good shape.'],
+  ['How much does it cost to paint kitchen cabinets?', 'Professional painting for a 10 × 10 kitchen is about $2,500 to $6,000, or $125 to $300 per linear foot. Painting keeps the doors and boxes you already have. It is the cheapest refresh when those doors are sound.'],
   ['How much does DIY cabinet refacing cost?', 'Ordering replacement doors, peel-and-stick or contact-cement veneer, and hinges, then installing them yourself, costs about $2,000 to $4,300 for a 10 × 10 kitchen with wood veneer. Rigid thermofoil is about $1,200 to $2,400. Your labor is $0. Tools are extra.'],
   ['What is a linear foot of cabinets?', 'One foot along the wall where cabinets go, measured once, even where there are base and wall cabinets. Appliance spaces are counted. Cabinet sellers count a 10 × 10 ft L-shaped kitchen as 20 linear feet.'],
   ['When should I replace cabinets instead of refacing?', 'Replace when the boxes are water-damaged particleboard, falling apart, or you want a new layout. Reface when the boxes are solid plywood or hardwood and you already like where everything sits. Painting is enough when the doors themselves are still square and smooth.'],
@@ -166,8 +166,8 @@ const plans = {
   <p>Material is the biggest swing after kitchen size. Here is how the three refacing choices compare on a 10 × 10 kitchen, with national-average labor and no add-ons.</p>
   <div class="scroll"><table class="cmp" id="matcmp"><thead><tr><th>Material</th><th>DIY refacing</th><th>Pro refacing</th><th>Typical lifespan</th><th>Best when</th></tr></thead><tbody>
     <tr><td>Rigid thermofoil / laminate</td><td>$1,200 to $2,400</td><td>$5,000 to $8,500</td><td>10 to 15 years</td><td>You want a smooth, wipeable finish on a tighter budget.</td></tr>
-    <tr><td>Real wood veneer</td><td>$2,000 to $4,300</td><td>$5,500 to $10,700</td><td>15 to 20 years</td><td>You want real wood grain without solid-wood prices. This is the default.</td></tr>
-    <tr><td>Solid wood Shaker + veneer boxes</td><td>$2,700 to $5,600</td><td>$6,600 to $11,400</td><td>20 to 30 years</td><td>You want doors you can sand and refinish later.</td></tr>
+    <tr><td>Real wood veneer</td><td>$2,000 to $4,300</td><td>$5,600 to $10,600</td><td>15 to 20 years</td><td>You want real wood grain without solid-wood prices. This is the default.</td></tr>
+    <tr><td>Solid wood Shaker + veneer boxes</td><td>$2,700 to $5,600</td><td>$6,700 to $11,400</td><td>20 to 30 years</td><td>You want doors you can sand and refinish later.</td></tr>
   </tbody></table></div>
   <p>Thermofoil can peel near a hot oven if the edges were poorly bonded. Veneer looks like wood and stays flatter. Solid wood costs more up front and lasts longer if you keep water off the sink doors.</p>
 
@@ -225,12 +225,11 @@ const plans = {
 {
 const $=s=>document.querySelector(s);
 const usd=x=>'$'+Math.round(x).toLocaleString('en-US');
-const rnd=x=>{const s=x<1000?10:100;return Math.round(x/s)*s};
+const rnd=x=>Math.round(x/100)*100;
 const rng=([a,b])=>{const x=rnd(a),y=rnd(b);return x===y?usd(x):usd(x)+' to '+usd(y)};
 const saveTxt=pair=>{
-  if(pair[1]<0)return 'Costs more than replacement';
-  if(pair[0]<0)return 'About the same, up to '+usd(rnd(pair[1]))+' less';
-  return rng(pair)+' less';
+  if(pair[1]<=0&&pair[0]<=0)return '$0';
+  return rng([Math.max(0,pair[0]),Math.max(0,pair[1])])+' less';
 };
 
 let ftIn=20, mode='s', layoutId='lshape', lastLayout='lshape', pathId=REFACE_DEFAULT_PATH, doorsOver=null, drawersOver=null, syncing=false;

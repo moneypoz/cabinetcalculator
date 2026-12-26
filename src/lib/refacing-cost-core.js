@@ -132,9 +132,25 @@ function refaceAddonsTotal(doors, drawers, lf, selected, laborMult, pathId) {
   return ids.reduce((sum, id) => refaceAdd(sum, refaceAddonRange(id, doors, drawers, lf, laborMult, pathId)), refaceZero());
 }
 
+function refaceRound(x) {
+  return Math.round(x / 100) * 100;
+}
+function refaceRoundPair(pair) {
+  return [refaceRound(pair[0]), refaceRound(pair[1])];
+}
+function refaceRangeText(pair) {
+  const a = refaceRound(pair[0]), b = refaceRound(pair[1]);
+  const usd = n => '$' + Math.round(n).toLocaleString('en-US');
+  return a === b ? usd(a) : usd(a) + ' to ' + usd(b);
+}
+
 function refacePath(id, name, materials, labor, addons, lf, doors, drawers, install) {
-  const total = refaceAdd(refaceAdd(materials, labor), addons);
-  return { id, name, materials, labor, addons, total, perLf: refaceMul(total, 1 / lf), doors, drawers, install };
+  // Round each displayed row first, then add those rows so the breakdown never drifts by $100.
+  const mat = refaceRoundPair(materials);
+  const lab = refaceRoundPair(labor);
+  const extra = refaceRoundPair(addons);
+  const total = refaceAdd(refaceAdd(mat, lab), extra);
+  return { id, name, materials: mat, labor: lab, addons: extra, total, perLf: refaceMul(total, 1 / lf), doors, drawers, install };
 }
 
 // o: lf, region, material, addons, doors, drawers (optional exact counts)
@@ -185,18 +201,8 @@ function estimateRefacingCost(o, prices) {
   const savings = {};
   ['paint', 'diy', 'pro', 'replace'].forEach(id => {
     const p = paths[id].total, r = paths.replace.total;
-    savings[id] = id === 'replace' ? [0, 0] : [r[0] - p[0], r[1] - p[1]];
+    savings[id] = id === 'replace' ? [0, 0] : [Math.max(0, r[0] - p[0]), Math.max(0, r[1] - p[1])];
   });
 
   return { lf, doors, drawers, guessed, region, laborMult, material, addons, preset, paths, savings };
-}
-
-function refaceRound(x) {
-  const s = x < 1000 ? 10 : 100;
-  return Math.round(x / s) * s;
-}
-function refaceRangeText(pair) {
-  const a = refaceRound(pair[0]), b = refaceRound(pair[1]);
-  const usd = n => '$' + Math.round(n).toLocaleString('en-US');
-  return a === b ? usd(a) : usd(a) + ' to ' + usd(b);
 }

@@ -11,7 +11,7 @@ const ctx = {};
 vm.createContext(ctx);
 vm.runInContext(
   pricesSrc + '\n' + kitchenSrc + '\n' + coreSrc +
-  '\nthis.API={TIERS,COST_REGIONS,estimateKitchenCost,REFACE_PRESETS,REFACE_REGIONS,REFACE_MATERIALS,REFACE_ADDONS,REFACE_DEFAULT_PRESET,REFACE_DEFAULT_MATERIAL,REFACE_DEFAULT_PATH,refacePresetById,refaceRegionById,refaceMaterialById,refaceMatchPreset,refaceCountsFromLf,refaceAddonRange,refaceAddonsTotal,estimateRefacingCost,refaceClampLf,refaceRangeText,refaceRound};',
+  '\nthis.API={TIERS,COST_REGIONS,estimateKitchenCost,REFACE_PRESETS,REFACE_REGIONS,REFACE_MATERIALS,REFACE_ADDONS,REFACE_DEFAULT_PRESET,REFACE_DEFAULT_MATERIAL,REFACE_DEFAULT_PATH,refacePresetById,refaceRegionById,refaceMaterialById,refaceMatchPreset,refaceCountsFromLf,refaceAddonRange,refaceAddonsTotal,estimateRefacingCost,refaceClampLf,refaceRangeText,refaceRound,refaceRoundPair};',
   ctx
 );
 const A = ctx.API;
@@ -63,6 +63,9 @@ const kitchen = A.estimateKitchenCost({ lf: 20, region: 'avg', addons: [], shape
 check('10x10 replacement matches kitchen semi-custom', pairNear(base.paths.replace.total, kitchen.tiers.semi.total));
 check('10x10 replacement is 6500 to 19000', pairNear(base.paths.replace.total, [6500, 19000]));
 check('10x10 replacement display', A.refaceRangeText(base.paths.replace.total) === '$6,500 to $19,000');
+check('10x10 replacement rows add up', pairNear(base.paths.replace.materials, [5000, 15000]) && pairNear(base.paths.replace.labor, [1500, 4000]));
+check('10x10 pro rows add up', pairNear(base.paths.pro.materials, [3300, 6300]) && pairNear(base.paths.pro.labor, [2300, 4300]) && pairNear(base.paths.pro.total, [5600, 10600]));
+check('10x10 pro savings from displayed totals', pairNear(base.savings.pro, [900, 8400]));
 
 const paintBand = A.refaceRangeText(base.paths.paint.total);
 const diyBand = A.refaceRangeText(base.paths.diy.total);
@@ -78,8 +81,14 @@ A.REFACE_PRESETS.forEach(p => {
   check(p.id + ' doors', e.doors === p.doors);
   check(p.id + ' drawers', e.drawers === p.drawers);
   check(p.id + ' preset match', e.preset && e.preset.id === p.id);
-  check(p.id + ' replacement matches kitchen', pairNear(e.paths.replace.total, k.tiers.semi.total));
+  check(p.id + ' replacement display matches kitchen', A.refaceRangeText(e.paths.replace.total) === A.refaceRangeText(k.tiers.semi.total));
   check(p.id + ' four totals ordered', e.paths.diy.total[0] < e.paths.pro.total[0] && e.paths.pro.total[1] < e.paths.replace.total[1]);
+  ['paint', 'diy', 'pro', 'replace'].forEach(id => {
+    const t = e.paths[id];
+    check(p.id + ' ' + id + ' rows add up', pairNear(t.total, [t.materials[0] + t.labor[0] + t.addons[0], t.materials[1] + t.labor[1] + t.addons[1]]));
+    const save = id === 'replace' ? [0, 0] : [Math.max(0, e.paths.replace.total[0] - t.total[0]), Math.max(0, e.paths.replace.total[1] - t.total[1])];
+    check(p.id + ' ' + id + ' savings match displayed totals', pairNear(e.savings[id], save));
+  });
 });
 
 A.REFACE_MATERIALS.forEach(m => {
@@ -100,10 +109,14 @@ check('RTF pro low near 5000', rtf.paths.pro.total[0] >= 4500 && rtf.paths.pro.t
 A.REFACE_REGIONS.forEach(r => {
   const e = A.estimateRefacingCost({ lf: 20, region: r.id, material: 'veneer', addons: [] }, prices);
   const k = A.estimateKitchenCost({ lf: 20, region: r.id, addons: [], shape: 1 }, prices);
-  check(r.id + ' replacement matches kitchen', pairNear(e.paths.replace.total, k.tiers.semi.total));
+  check(r.id + ' replacement display matches kitchen', A.refaceRangeText(e.paths.replace.total) === A.refaceRangeText(k.tiers.semi.total));
   check(r.id + ' materials ignore region', pairNear(e.paths.pro.materials, base.paths.pro.materials));
   check(r.id + ' DIY materials ignore region', pairNear(e.paths.diy.materials, base.paths.diy.materials));
-  check(r.id + ' labor scales', pairNear(e.paths.pro.labor, [base.paths.pro.labor[0] * r.mult, base.paths.pro.labor[1] * r.mult]));
+  check(r.id + ' labor follows region', r.mult === 1 ? pairNear(e.paths.pro.labor, base.paths.pro.labor) : (r.mult < 1 ? e.paths.pro.labor[0] < base.paths.pro.labor[0] : e.paths.pro.labor[1] > base.paths.pro.labor[1]));
+  ['paint', 'diy', 'pro', 'replace'].forEach(id => {
+    const t = e.paths[id];
+    check(r.id + ' ' + id + ' rows add up', pairNear(t.total, [t.materials[0] + t.labor[0] + t.addons[0], t.materials[1] + t.labor[1] + t.addons[1]]));
+  });
 });
 const low = A.estimateRefacingCost({ lf: 20, region: 'low', material: 'veneer', addons: [] }, prices);
 const metro = A.estimateRefacingCost({ lf: 20, region: 'metro', material: 'veneer', addons: [] }, prices);
@@ -127,7 +140,13 @@ check('replacement still takes trim', pairNear(A.refaceAddonRange('trim', 20, 7,
 const withAdds = A.estimateRefacingCost({ lf: 20, region: 'avg', material: 'veneer', addons: ['drawers', 'hardware', 'trim'] }, prices);
 check('addons raise pro total', withAdds.paths.pro.total[0] > base.paths.pro.total[0]);
 check('addons raise DIY total', withAdds.paths.diy.total[0] > base.paths.diy.total[0]);
-check('replacement with only trim-capable addons: drawers/hardware skipped', pairNear(withAdds.paths.replace.addons, A.refaceAddonRange('trim', 20, 7, 20, 1, 'replace')));
+check('replacement with only trim-capable addons: drawers/hardware skipped', pairNear(withAdds.paths.replace.addons, [200, 800]));
+['paint', 'diy', 'pro', 'replace'].forEach(id => {
+  const t = withAdds.paths[id];
+  check('addons ' + id + ' rows add up', pairNear(t.total, [t.materials[0] + t.labor[0] + t.addons[0], t.materials[1] + t.labor[1] + t.addons[1]]));
+  const save = id === 'replace' ? [0, 0] : [Math.max(0, withAdds.paths.replace.total[0] - t.total[0]), Math.max(0, withAdds.paths.replace.total[1] - t.total[1])];
+  check('addons ' + id + ' savings match displayed totals', pairNear(withAdds.savings[id], save));
+});
 check('unknown addon ignored', pairNear(A.estimateRefacingCost({ lf: 20, addons: ['nope'] }, prices).paths.pro.addons, [0, 0]));
 check('no addons keeps replacement band', pairNear(base.paths.replace.total, [6500, 19000]));
 
@@ -135,7 +154,7 @@ const override = A.estimateRefacingCost({ lf: 20, region: 'avg', material: 'vene
 check('override doors', override.doors === 24 && override.drawers === 9);
 check('override raises pro materials', override.paths.pro.materials[0] > base.paths.pro.materials[0]);
 check('override does not change replacement materials', pairNear(override.paths.replace.materials, base.paths.replace.materials));
-check('override still matches kitchen replacement', pairNear(override.paths.replace.total, kitchen.tiers.semi.total));
+check('override still matches kitchen replacement', A.refaceRangeText(override.paths.replace.total) === A.refaceRangeText(kitchen.tiers.semi.total));
 const fewer = A.estimateRefacingCost({ lf: 20, doors: 12, drawers: 4, material: 'veneer' }, prices);
 check('fewer fronts lower paint total', fewer.paths.paint.total[0] < base.paths.paint.total[0]);
 
@@ -143,13 +162,19 @@ const customLf = A.estimateRefacingCost({ lf: 16, region: 'avg', material: 'vene
 const kitchen16 = A.estimateKitchenCost({ lf: 16, region: 'avg', addons: [], shape: 1 }, prices);
 check('custom 16 lf', customLf.lf === 16 && customLf.preset == null);
 check('custom 16 doors', customLf.doors === 16 && customLf.drawers === 6);
-check('custom 16 replacement matches kitchen', pairNear(customLf.paths.replace.total, kitchen16.tiers.semi.total));
+check('custom 16 replacement display matches kitchen', A.refaceRangeText(customLf.paths.replace.total) === A.refaceRangeText(kitchen16.tiers.semi.total));
 
 check('clamp low', A.refaceClampLf(0) === 20);
 check('clamp high', A.refaceClampLf(500) === 200);
 check('clamp keeps 14', A.refaceClampLf(14) === 14);
 check('per lf pro', pairNear(base.paths.pro.perLf, [base.paths.pro.total[0] / 20, base.paths.pro.total[1] / 20]));
-check('pro total = materials + labor', pairNear(base.paths.pro.total, [base.paths.pro.materials[0] + base.paths.pro.labor[0], base.paths.pro.materials[1] + base.paths.pro.labor[1]]));
+check('pro total = materials + labor + addons', pairNear(base.paths.pro.total, [base.paths.pro.materials[0] + base.paths.pro.labor[0] + base.paths.pro.addons[0], base.paths.pro.materials[1] + base.paths.pro.labor[1] + base.paths.pro.addons[1]]));
+['paint', 'diy', 'pro', 'replace'].forEach(id => {
+  const t = base.paths[id];
+  check('default ' + id + ' rows add up', pairNear(t.total, [t.materials[0] + t.labor[0] + t.addons[0], t.materials[1] + t.labor[1] + t.addons[1]]));
+  check('default ' + id + ' totals are display-rounded', t.total[0] === A.refaceRound(t.total[0]) && t.total[1] === A.refaceRound(t.total[1]));
+});
+check('solid pro savings clamped at zero', solid.savings.pro[0] === 0 && solid.savings.pro[1] > 0);
 
 console.log('10x10 national veneer:', {
   paint: A.refaceRangeText(base.paths.paint.total),
