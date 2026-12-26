@@ -144,19 +144,21 @@ const cmpRows = [
 }
 @media print{
   @page{margin:0.5in}
-  .crumbs,.toolbar,.byline,.next,.faq,.noprint{display:none!important}
-  .print-credit{display:block;margin-top:12px;font-size:10pt;color:#1d1a16}
-  h1{font-size:20pt}
-  h2{font-size:13pt;margin:10px 0 4px}
-  .lede,.article p,.callout p{font-size:10.5pt;margin:0 0 6px}
-  .callout{padding:8px 10px;margin:8px 0;break-inside:avoid}
-  .qitem{padding:3px 0;font-size:10.5pt}
-  .qitem input{width:12px;height:12px;flex-basis:12px;border-color:#1d1a16}
+  .crumbs,.toolbar,.byline,.next,.faq,.noprint,#print-btn,#reset-btn{display:none!important}
+  .print-credit{display:block;margin-top:8px;font-size:9pt;color:#1d1a16}
+  h1{font-size:18pt;margin:0 0 4px}
+  h2{font-size:12pt;margin:8px 0 2px}
+  .lede,.article p,.callout p{font-size:9.5pt;margin:0 0 4px;line-height:1.3}
+  .callout{padding:6px 8px;margin:6px 0;break-inside:avoid}
+  .qitem{padding:1px 0;font-size:9.5pt;line-height:1.25;gap:6px}
+  .qitem input{width:11px;height:11px;flex-basis:11px;border-color:#1d1a16;margin-top:1px}
+  .chklist{margin:2px 0 0}
   .chklist li{border:0}
-  .cmp{font-size:10pt}
-  .cmp th,.cmp td{padding:5px 6px}
-  .cmp input{min-height:18px;font-size:10pt}
-  .article h2{margin-top:12px}
+  .cmp{font-size:9pt}
+  .cmp th,.cmp td{padding:3px 5px}
+  .cmp input{min-height:16px;font-size:9pt;padding:0}
+  .article h2{margin-top:8px}
+  .band{padding-top:0;padding-bottom:0}
 }
 </style>
 <main class="band"><div class="wrap guide">
@@ -165,7 +167,7 @@ const cmpRows = [
 <p class="byline">By the Cabinet Calculator team</p>
 <div class="article">
 <p class="lede">Two cabinet quotes can look almost the same on the first page, then drift apart once fillers, haul-away, or a thinner box show up. This checklist helps you compare two or three kitchen cabinet quotes apples-to-apples, so a surprise add-on does not land after you have already said yes.</p>
-<p class="lede">Before you start, take note that the lowest total is only useful when every seller priced the same kitchen. Walk the list with a pencil or on your phone, tick what each quote actually includes, then fill the side-by-side sheet at the bottom. You can print the page or save it as a PDF and take it to the showroom.</p>
+<p class="lede noprint">Before you start, take note that the lowest total is only useful when every seller priced the same kitchen. Walk the list with a pencil or on your phone, tick what each quote actually includes, then fill the side-by-side sheet at the bottom. You can print the page or save it as a PDF and take it to the showroom.</p>
 </div>
 
 <div class="toolbar noprint">
@@ -180,7 +182,7 @@ const cmpRows = [
 <form id="quote-form">
 <section class="article" aria-labelledby="box-h">
   <h2 id="box-h">1. Box construction &amp; materials</h2>
-  <p>The box is the part you live with after the doors close. A pretty front on a thin or unfinished box is a hard thing to fix later, so start here and ask each seller to say the material out loud.</p>
+  <p class="noprint">The box is the part you live with after the doors close. A pretty front on a thin or unfinished box is a hard thing to fix later, so start here and ask each seller to say the material out loud.</p>
   <ul class="chklist">
     {checks.box.map(([id, label]) => (
       <li><label class="qitem"><input type="checkbox" id={id} name={id}><span>{label}</span></label></li>
@@ -190,7 +192,7 @@ const cmpRows = [
 
 <section class="article" aria-labelledby="door-h">
   <h2 id="door-h">2. Doors, drawer boxes &amp; hardware</h2>
-  <p>Doors and drawers are what your hands meet every day. Two quotes can share a door style and still hide a big difference in the drawer box, the hinge, or the slide.</p>
+  <p class="noprint">Doors and drawers are what your hands meet every day. Two quotes can share a door style and still hide a big difference in the drawer box, the hinge, or the slide.</p>
   <ul class="chklist">
     {checks.doors.map(([id, label]) => (
       <li><label class="qitem"><input type="checkbox" id={id} name={id}><span>{label}</span></label></li>
@@ -200,7 +202,7 @@ const cmpRows = [
 
 <section class="article" aria-labelledby="lay-h">
   <h2 id="lay-h">3. Measurements, layout &amp; what is actually included</h2>
-  <p>A quote is only comparable when the kitchen is the same size. Ask for the linear feet, the cabinet counts, and the trim pieces that make the run look finished.</p>
+  <p class="noprint">A quote is only comparable when the kitchen is the same size. Ask for the linear feet, the cabinet counts, and the trim pieces that make the run look finished.</p>
   <ul class="chklist">
     {checks.layout.map(([id, label]) => (
       <li><label class="qitem"><input type="checkbox" id={id} name={id}><span>{label}</span></label></li>
@@ -210,7 +212,7 @@ const cmpRows = [
 
 <section class="article" aria-labelledby="ins-h">
   <h2 id="ins-h">4. Tear-out, installation &amp; hidden costs</h2>
-  <p>This is where a friendly first number often grows. Before you start comparing totals, take note of the jobs that happen before a new cabinet ever sits on the wall.</p>
+  <p class="noprint">This is where a friendly first number often grows. Before you start comparing totals, take note of the jobs that happen before a new cabinet ever sits on the wall.</p>
   <ul class="chklist">
     {checks.install.map(([id, label]) => (
       <li><label class="qitem"><input type="checkbox" id={id} name={id}><span>{label}</span></label></li>
@@ -220,7 +222,7 @@ const cmpRows = [
 
 <section class="article" aria-labelledby="pay-h">
   <h2 id="pay-h">5. Warranty, payment schedule &amp; red flags</h2>
-  <p>A clear warranty and a calm payment schedule protect you after the crew leaves. If a seller will not put these lines in writing, that is useful information too.</p>
+  <p class="noprint">A clear warranty and a calm payment schedule protect you after the crew leaves. If a seller will not put these lines in writing, that is useful information too.</p>
   <ul class="chklist">
     {checks.pay.map(([id, label]) => (
       <li><label class="qitem"><input type="checkbox" id={id} name={id}><span>{label}</span></label></li>
@@ -230,7 +232,7 @@ const cmpRows = [
 
 <section class="article" aria-labelledby="cmp-h">
   <h2 id="cmp-h">Side-by-Side Quote Comparison Sheet</h2>
-  <p>When the checks feel honest, write the three quotes in one place. Leave a column blank if you only have two bids. Print this sheet with the checklist, or save the page as a PDF.</p>
+  <p class="noprint">When the checks feel honest, write the three quotes in one place. Leave a column blank if you only have two bids. Print this sheet with the checklist, or save the page as a PDF.</p>
   <div class="scroll">
     <table class="cmp">
       <thead>
