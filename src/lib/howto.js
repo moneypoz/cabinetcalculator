@@ -5,7 +5,7 @@ export const YT_CHANNEL = 'https://www.youtube.com/@cabinetcalculator';
 export const WALKTHROUGH = {
   id: 'YxK3lx-Bidw',
   title: 'How to Use Cabinet Calculator: Free Cut List & Kitchen Walkthrough',
-  description: 'A full walkthrough of the cut list calculator and a kitchen layout. Start on the home page if you want to try the same sizes.',
+  description: 'A full walkthrough of the cut list calculator and a kitchen layout. If you want to try the same sizes, start on the home page and follow along.',
   href: '/',
   hrefLabel: 'Open the cabinet calculator',
 };
@@ -27,8 +27,8 @@ export const DEMOS = [
 
 // { slug, title, summary } — slug becomes /how-to/<slug>/
 export const GUIDES = [
-  { slug: 'build-a-plywood-drawer-box', title: 'How to Build a Simple Plywood Drawer Box Step by Step', summary: 'Exact clearances, a worked 21 × 6 × 22 in cut list, and step-by-step assembly for side-mount or undermount slides.' },
-  { slug: 'overlay-vs-inset-cabinet-doors', title: 'Overlay vs. Inset Cabinet Doors: How to Measure and Size Them', summary: 'Where to measure, overlay and inset formulas, and worked 30 in base and 18 in wall door sizes.' },
+  { slug: 'build-a-plywood-drawer-box', title: 'How to Build a Simple Plywood Drawer Box Step by Step', summary: 'Clearances you can trust, a worked 21 × 6 × 22 in cut list, and step-by-step assembly for side-mount or undermount slides.' },
+  { slug: 'overlay-vs-inset-cabinet-doors', title: 'Overlay vs. Inset Cabinet Doors: How to Measure and Size Them', summary: 'Where to measure, the overlay and inset formulas, and worked sizes for a 30 in base pair and an 18 in wall door.' },
 ];
 
 export function embedUrl(id) {

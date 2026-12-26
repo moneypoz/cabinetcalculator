@@ -17,7 +17,7 @@ import { WALKTHROUGH, DEMOS, GUIDES, YT_CHANNEL, embedUrl, guideHref } from '../
 </style>
 <main class="band"><div class="wrap">
 <h1>How-To Videos & Guides</h1>
-<p class="lede">Short videos for a first build. Watch the walkthrough, then try the same sizes on the calculator.</p>
+<p class="lede">These are short videos for a first build. Watch the walkthrough, then try the same sizes on the calculator. Take it one cabinet at a time.</p>
 <p class="byline">By the Cabinet Calculator team</p>
 
 <section class="pan" style="margin-top:18px">
@@ -30,7 +30,7 @@ import { WALKTHROUGH, DEMOS, GUIDES, YT_CHANNEL, embedUrl, guideHref } from '../
 
 <section style="margin-top:28px">
   <h2>Quick Calculator Demos</h2>
-  <p class="lede">Live-demo Shorts. Each one pairs with the calculator it shows.</p>
+  <p class="lede">These live-demo Shorts are quick. Each one pairs with the calculator it shows, so you can watch a size, then try it yourself.</p>
   {DEMOS.map(v => (
     <article class="pan short" style="margin-top:14px">
       <div class="vid">
@@ -47,6 +47,7 @@ import { WALKTHROUGH, DEMOS, GUIDES, YT_CHANNEL, embedUrl, guideHref } from '../
 {GUIDES.length > 0 && (
   <section style="margin-top:28px">
     <h2>Step-by-Step Guides</h2>
+    <p class="lede">When you are ready to cut, these guides walk you through one real opening at a time.</p>
     <ul class="guides">
       {GUIDES.map(g => (
         <li>
