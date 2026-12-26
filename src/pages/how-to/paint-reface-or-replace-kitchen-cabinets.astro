@@ -1,0 +1,297 @@
+---
+import Base from '../../layouts/Base.astro';
+import Disclosure from '../../components/Disclosure.astro';
+import Paid from '../../components/Paid.astro';
+
+const pageUrl = 'https://cabinetcalculator.com/how-to/paint-reface-or-replace-kitchen-cabinets/';
+const title = 'Paint, Reface, or Replace Kitchen Cabinets: How to Choose';
+const description = 'Decide whether to paint, reface, or replace kitchen cabinets. A 5-minute box check, a side-by-side comparison, and 10 × 10 costs that match the Cabinet Calculator tools.';
+const faq = [
+  ['Should I paint, reface, or replace my kitchen cabinets?', 'Paint when the doors are still square and smooth and you mainly want a new color. Reface when the boxes are solid and you like the layout, but the doors look tired. Replace when the boxes are water-damaged, the shelves sag, or you want to move the sink, range, or fridge.'],
+  ['How much does it cost to paint kitchen cabinets?', 'Professional painting for a 10 × 10 kitchen (20 linear feet, about 20 doors and 7 drawer fronts) is $2,500 to $6,000. Painting keeps the doors and boxes you already have, so it is the lightest refresh when those fronts are still sound.'],
+  ['How much does cabinet refacing cost?', 'For that same 10 × 10 kitchen, DIY refacing with real wood veneer is $2,000 to $4,300, and professional refacing with wood veneer is $5,600 to $10,600. Rigid thermofoil is $1,200 to $2,400 DIY and $5,000 to $8,500 pro. Solid wood Shaker doors with veneer boxes are $2,700 to $5,600 DIY and $6,700 to $11,400 pro.'],
+  ['Is it cheaper to reface or replace kitchen cabinets?', 'Usually yes, if the boxes are solid. Full semi-custom replacement for a 10 × 10 kitchen is $6,500 to $19,000 installed. Pro wood-veneer refacing is $5,600 to $10,600, so you keep about $900 to $8,400 compared with that replacement band.'],
+  ['When should I replace cabinets instead of refacing?', 'Replace when the boxes are swollen particleboard, the sink base is soft, shelves sag, or you want a new layout. New doors cannot fix a tired box or a kitchen plan that no longer works. If you already like where everything sits and the boxes feel solid, painting or refacing is usually the kinder spend.'],
+  ['Can I reface kitchen cabinets myself?', 'Yes, if you can hang doors carefully and you are happy spending a few weekends on it. DIY wood-veneer refacing for a 10 × 10 kitchen is $2,000 to $4,300 in materials. Size the new fronts on the cabinet door calculator, and match overlay or inset before you order.'],
+];
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: title,
+    description,
+    datePublished: '2026-12-26',
+    dateModified: '2026-12-26',
+    author: { '@type': 'Organization', name: 'Cabinet Calculator', url: 'https://cabinetcalculator.com/' },
+    publisher: { '@type': 'Organization', name: 'Cabinet Calculator', url: 'https://cabinetcalculator.com/' },
+    mainEntityOfPage: pageUrl,
+    url: pageUrl,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Cabinet calculator', item: 'https://cabinetcalculator.com/' },
+      { '@type': 'ListItem', position: 2, name: 'How-To', item: 'https://cabinetcalculator.com/how-to/' },
+      { '@type': 'ListItem', position: 3, name: 'Paint, Reface, or Replace Kitchen Cabinets', item: pageUrl },
+    ],
+  },
+];
+---
+<Base title="Paint, Reface, or Replace Kitchen Cabinets: How to Choose — Cabinet Calculator" description={description} path="/how-to/paint-reface-or-replace-kitchen-cabinets/" schema={schema}>
+<style>
+.crumbs{font-size:14px;color:var(--mut);margin:0 0 12px}
+.crumbs a{color:var(--acc);text-decoration:none}
+.crumbs a:hover{text-decoration:underline}
+.article{max-width:100%}
+.article h2{margin-top:28px}
+.article p,.article li{line-height:1.55}
+.article a{color:var(--acc)}
+.need{margin-top:18px}
+.need ul{margin:8px 0 0;padding-left:1.2em}
+.need a,.wide a{color:var(--acc)}
+.callout{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:16px 0}
+.callout p{margin:0 0 8px}
+.callout p:last-child{margin:0}
+.wide{max-width:none;margin-top:16px}
+.figbox{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0 0;max-width:100%;overflow:visible}
+.figbox svg{width:100%;height:auto;display:block}
+.figbox figcaption{margin-top:8px;font-size:14px;color:var(--mut)}
+.steps{padding-left:1.3em}
+.steps li{margin:0 0 18px}
+.steps h3{margin:0 0 6px}
+.buywrap{margin-top:28px}
+.cmp td,.cmp th{vertical-align:top}
+.faq h3{margin-top:16px}
+.faq p{margin:6px 0 0}
+</style>
+<main class="band"><div class="wrap guide">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Cabinet calculator</a> → <a href="/how-to/">How-To</a> → Paint, Reface, or Replace Kitchen Cabinets</nav>
+<h1>Paint, Reface, or Replace Kitchen Cabinets: How to Choose</h1>
+<p class="byline">By the Cabinet Calculator team</p>
+<div class="article">
+<p class="lede">Your kitchen can look tired long before the cabinets are actually worn out. The good news is that you often have three honest paths: paint what you have, reface the fronts, or start over with new boxes.</p>
+<p class="lede">Before you start, take note that the boxes decide more than the doors do. If the cabinets are solid and you already like the layout, a refresh can save a lot of money. If the sink base is soft or you want to move the fridge, replacement is the path that actually fixes the kitchen.</p>
+<p class="lede">This guide uses the same 10 × 10 kitchen as the <a href="/cabinet-refacing-cost-calculator/">cabinet refacing cost calculator</a> and the <a href="/kitchen-cabinet-cost-calculator/">kitchen cabinet cost calculator</a>: 20 linear feet, about 20 doors, and 7 drawer fronts. You can walk the kitchen, check the boxes, and pick a path with numbers that match those tools.</p>
+</div>
+
+<section class="pan need" aria-labelledby="need-h">
+  <h2 id="need-h">A quick way to choose</h2>
+  <ul>
+    <li><b>Paint</b> if the doors are still square and smooth, and you mainly want a new color. Pro painting for this kitchen is <b>$2,500 to $6,000</b>.</li>
+    <li><b>Reface</b> if the boxes are solid and the layout still works, but the doors look dated. DIY wood veneer is <b>$2,000 to $4,300</b>. Pro wood veneer is <b>$5,600 to $10,600</b>.</li>
+    <li><b>Replace</b> if the boxes are failing or you want a new plan. Semi-custom replacement, installed, is <b>$6,500 to $19,000</b>.</li>
+  </ul>
+  <p class="lede" style="margin-top:12px">If you are still unsure after the 5-minute box check below, open both calculators and compare the four refacing paths with a full new-cabinet quote. The replacement band is the same on both pages, so the numbers stay in step.</p>
+</section>
+
+<section class="wide">
+  <h2>What stays, and what gets replaced</h2>
+  <p class="lede">Here is the picture in one glance. Painting keeps the doors and the boxes. Refacing keeps the boxes and gives you new doors, drawer fronts, and a fresh skin on the faces you still see. Replacement starts over with new boxes.</p>
+  <figure class="figbox">
+    <svg viewBox="0 0 360 900" role="img" aria-labelledby="pr-title pr-desc">
+      <title id="pr-title">What stays and what gets replaced when you paint, reface, or replace kitchen cabinets</title>
+      <desc id="pr-desc">Three stacked cabinet fronts. Painting keeps the existing boxes and doors and adds a new finish. Refacing keeps the boxes, covers the visible faces with veneer, and hangs new doors and drawer fronts. Replacement installs new boxes, doors, and drawer fronts.</desc>
+      <rect x="18" y="12" width="14" height="14" rx="2" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.2"/>
+      <text x="38" y="23" fill="var(--ink)" font-size="12" font-family="Barlow, sans-serif">Stays</text>
+      <rect x="92" y="12" width="14" height="14" rx="2" fill="var(--sheet)" stroke="var(--acc)" stroke-width="1.8"/>
+      <text x="112" y="23" fill="var(--ink)" font-size="12" font-family="Barlow, sans-serif">New or freshly painted</text>
+      <rect x="248" y="12" width="14" height="14" rx="2" fill="var(--ply)" stroke="var(--acc)" stroke-width="1.8"/>
+      <text x="268" y="23" fill="var(--ink)" font-size="12" font-family="Barlow, sans-serif">Kept, new skin</text>
+
+      <text x="180" y="56" text-anchor="middle" fill="var(--ink)" font-size="16" font-family="Barlow Semi Condensed, sans-serif">1. Paint</text>
+      <text x="180" y="74" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Doors and boxes stay. The finish is new.</text>
+      <rect x="78" y="88" width="204" height="78" fill="var(--ply)" stroke="var(--acc)" stroke-width="1.8"/>
+      <rect x="86" y="96" width="90" height="62" fill="var(--ply)" stroke="var(--acc)" stroke-width="1.6"/>
+      <rect x="184" y="96" width="90" height="62" fill="var(--ply)" stroke="var(--acc)" stroke-width="1.6"/>
+      <circle cx="166" cy="127" r="2.4" fill="var(--ink)"/>
+      <circle cx="194" cy="127" r="2.4" fill="var(--ink)"/>
+      <rect x="78" y="174" width="204" height="92" fill="var(--ply)" stroke="var(--acc)" stroke-width="1.8"/>
+      <rect x="86" y="182" width="188" height="22" fill="var(--ply)" stroke="var(--acc)" stroke-width="1.6"/>
+      <rect x="86" y="210" width="90" height="48" fill="var(--ply)" stroke="var(--acc)" stroke-width="1.6"/>
+      <rect x="184" y="210" width="90" height="48" fill="var(--ply)" stroke="var(--acc)" stroke-width="1.6"/>
+      <circle cx="166" cy="234" r="2.4" fill="var(--ink)"/>
+      <circle cx="194" cy="234" r="2.4" fill="var(--ink)"/>
+      <rect x="92" y="266" width="176" height="10" fill="var(--bk)" stroke="var(--plye)" stroke-width="1"/>
+      <text x="180" y="296" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Barlow, sans-serif">Keep the doors, drawer fronts, and boxes</text>
+      <text x="180" y="314" text-anchor="middle" fill="var(--mut)" font-size="12" font-family="Barlow, sans-serif">Best when the fronts are still square and smooth</text>
+
+      <text x="180" y="348" text-anchor="middle" fill="var(--ink)" font-size="16" font-family="Barlow Semi Condensed, sans-serif">2. Reface</text>
+      <text x="180" y="366" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Boxes stay. Doors and fronts are new.</text>
+      <rect x="78" y="380" width="204" height="78" fill="var(--ply)" stroke="var(--acc)" stroke-width="1.8"/>
+      <rect x="86" y="388" width="90" height="62" fill="var(--sheet)" stroke="var(--acc)" stroke-width="1.8"/>
+      <rect x="184" y="388" width="90" height="62" fill="var(--sheet)" stroke="var(--acc)" stroke-width="1.8"/>
+      <circle cx="166" cy="419" r="2.4" fill="var(--acc)"/>
+      <circle cx="194" cy="419" r="2.4" fill="var(--acc)"/>
+      <rect x="78" y="466" width="204" height="92" fill="var(--ply)" stroke="var(--acc)" stroke-width="1.8"/>
+      <rect x="86" y="474" width="188" height="22" fill="var(--sheet)" stroke="var(--acc)" stroke-width="1.8"/>
+      <rect x="86" y="502" width="90" height="48" fill="var(--sheet)" stroke="var(--acc)" stroke-width="1.8"/>
+      <rect x="184" y="502" width="90" height="48" fill="var(--sheet)" stroke="var(--acc)" stroke-width="1.8"/>
+      <circle cx="166" cy="526" r="2.4" fill="var(--acc)"/>
+      <circle cx="194" cy="526" r="2.4" fill="var(--acc)"/>
+      <rect x="92" y="558" width="176" height="10" fill="var(--ply)" stroke="var(--acc)" stroke-width="1.4"/>
+      <text x="180" y="588" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Barlow, sans-serif">Keep the boxes. Hang new doors and fronts</text>
+      <text x="180" y="606" text-anchor="middle" fill="var(--mut)" font-size="12" font-family="Barlow, sans-serif">Veneer covers the box faces you still see</text>
+
+      <text x="180" y="640" text-anchor="middle" fill="var(--ink)" font-size="16" font-family="Barlow Semi Condensed, sans-serif">3. Replace</text>
+      <text x="180" y="658" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">New boxes, doors, and fronts.</text>
+      <rect x="78" y="672" width="204" height="78" fill="var(--sheet)" stroke="var(--acc)" stroke-width="1.8"/>
+      <rect x="86" y="680" width="90" height="62" fill="var(--sheet)" stroke="var(--acc)" stroke-width="1.8"/>
+      <rect x="184" y="680" width="90" height="62" fill="var(--sheet)" stroke="var(--acc)" stroke-width="1.8"/>
+      <circle cx="166" cy="711" r="2.4" fill="var(--acc)"/>
+      <circle cx="194" cy="711" r="2.4" fill="var(--acc)"/>
+      <rect x="78" y="758" width="204" height="92" fill="var(--sheet)" stroke="var(--acc)" stroke-width="1.8"/>
+      <rect x="86" y="766" width="188" height="22" fill="var(--sheet)" stroke="var(--acc)" stroke-width="1.8"/>
+      <rect x="86" y="794" width="90" height="48" fill="var(--sheet)" stroke="var(--acc)" stroke-width="1.8"/>
+      <rect x="184" y="794" width="90" height="48" fill="var(--sheet)" stroke="var(--acc)" stroke-width="1.8"/>
+      <circle cx="166" cy="818" r="2.4" fill="var(--acc)"/>
+      <circle cx="194" cy="818" r="2.4" fill="var(--acc)"/>
+      <rect x="92" y="850" width="176" height="10" fill="var(--sheet)" stroke="var(--acc)" stroke-width="1.4"/>
+      <text x="180" y="880" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Barlow, sans-serif">Start over, and change the layout if you want</text>
+      <text x="180" y="896" text-anchor="middle" fill="var(--mut)" font-size="12" font-family="Barlow, sans-serif">The right path when the boxes or the plan fail</text>
+    </svg>
+    <figcaption>Paint keeps the doors and boxes. Reface keeps the boxes and replaces the doors, drawer fronts, and visible skins. Replace starts over with new boxes, which is what you need when the layout is changing.</figcaption>
+  </figure>
+</section>
+
+<div class="article">
+<h2>The 5-Minute Cabinet Box Check</h2>
+<p>Before you price paint or new doors, spend five quiet minutes with the cabinets themselves. Open the doors, pull a drawer, and look at the parts you usually ignore. This little walk-through tells you whether a refresh can last.</p>
+<ol class="steps">
+  <li>
+    <h3>Look under the sink</h3>
+    <p>Open the sink base and shine a light on the floor, the back, and the pipe holes. Soft spots, swelling, dark stains, or a musty smell mean water has been sitting there.</p>
+    <p>A sound sink base feels firm when you press the floor with a thumb. If the floor flakes or the sides feel spongy, plan on replacement for that cabinet, and often for the run around it.</p>
+  </li>
+  <li>
+    <h3>Check the shelves</h3>
+    <p>Slide a plate stack onto a wall-cabinet shelf and look along the front edge. A shelf that bows in the middle is telling you the span is too long or the shelf is tired.</p>
+    <p>You can add a support or a thicker shelf later. Widespread sag across several cabinets is a sign the boxes themselves are ready for a bigger change.</p>
+  </li>
+  <li>
+    <h3>Test the joints and the back</h3>
+    <p>Open a door and look at the corners inside the box. The sides should meet the top and bottom cleanly, and the back should sit tight in its groove or on its nails.</p>
+    <p>Wiggle a cabinet gently from the front. A box that racks, or a face frame that has pulled away, will keep fighting new doors. Solid plywood or hardwood boxes that stay square are good candidates for paint or reface.</p>
+  </li>
+  <li>
+    <h3>Look at the doors and drawer fronts</h3>
+    <p>Close each door and see whether the gaps look even. Check for warp, peeling thermofoil, deep chips, or hinge holes that have gone oval.</p>
+    <p>Smooth, square doors can take paint. Tired doors with a sound box are a classic reface. Doors that no longer close, on boxes that also fail the checks above, point toward replacement.</p>
+  </li>
+  <li>
+    <h3>Ask whether the layout still fits your life</h3>
+    <p>Stand where you cook and notice the sink, range, fridge, and the landing spots beside them. If you already like that plan, keeping the boxes is a gift.</p>
+    <p>If you want an island, a wider sink, or a fridge on the other wall, replacement is the honest path. New doors cannot move a cabinet that is in the wrong place.</p>
+  </li>
+</ol>
+<div class="callout">
+  <p><b>A simple rule after the walk-through:</b> sound boxes and sound doors lean toward paint. Sound boxes and tired doors lean toward reface. Soft boxes or a layout you want to change lean toward replace. You can mix paths, too, such as replacing a damaged sink base and painting the rest.</p>
+</div>
+</div>
+
+<section class="wide">
+  <h2>Paint vs. reface vs. replace, side by side</h2>
+  <p class="lede">These costs are the live 10 × 10 numbers from the Cabinet Calculator tools, with national-average labor and no add-ons. Your kitchen may be smaller or larger. The comparison still holds: paint is the lightest refresh, reface sits in the middle, and replacement costs more because the boxes are new.</p>
+  <div class="scroll">
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th></th>
+          <th>Paint</th>
+          <th>Reface</th>
+          <th>Replace</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>10 × 10 cost</td>
+          <td>Pro painting: $2,500 to $6,000</td>
+          <td>DIY wood veneer: $2,000 to $4,300. Pro wood veneer: $5,600 to $10,600</td>
+          <td>Semi-custom, installed: $6,500 to $19,000</td>
+        </tr>
+        <tr>
+          <td>Timeline and downtime</td>
+          <td>Often 3 to 7 days. The kitchen stays mostly usable, with doors off for part of the job.</td>
+          <td>DIY: a few weekends. Pro: often 3 to 5 days, with a short stretch of open boxes.</td>
+          <td>Often 1 to 3 weeks, including tear-out. Plan on a temporary kitchen.</td>
+        </tr>
+        <tr>
+          <td>What changes</td>
+          <td>Color and finish. Doors, drawer fronts, and boxes stay.</td>
+          <td>New doors and drawer fronts, plus veneer on the box faces you still see.</td>
+          <td>New boxes, doors, and fronts. The layout can change.</td>
+        </tr>
+        <tr>
+          <td>Typical lifespan</td>
+          <td>Often 8 to 15 years with careful prep and a durable cabinet enamel.</td>
+          <td>Wood veneer: 15 to 20 years. Thermofoil: 10 to 15 years. Solid wood doors: 20 to 30 years.</td>
+          <td>Often 20 to 30 years or more, depending on the boxes and how you treat the sink run.</td>
+        </tr>
+        <tr>
+          <td>Best fit</td>
+          <td>Sound doors, sound boxes, and a layout you already like.</td>
+          <td>Sound boxes, tired doors, and a layout you want to keep.</td>
+          <td>Damaged boxes, a new layout, or a remodel that already includes new counters.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small" style="margin-top:8px">Pro wood-veneer refacing saves about $900 to $8,400 compared with full semi-custom replacement on this same kitchen. If you want stock cabinets instead, installed stock for a 10 × 10 is $4,000 to $12,000. DIY plywood boxes are $1,400 to $2,300 in materials. Full custom, installed, is $13,500 to $34,000.</p>
+</section>
+
+<div class="article">
+<h2>When painting wins</h2>
+<p>Painting wins when the kitchen already works and the doors still close with even gaps. You keep the fronts you know, and the room feels new because the color changed.</p>
+<p>Pro painting for a 10 × 10 kitchen is $2,500 to $6,000. That price covers prep, primer, and paint on the doors and boxes you already have. It is the lightest spend of the three paths, and it makes sense when a fresh coat is truly enough.</p>
+<p>Prep is the part that decides how long the paint lasts. Kitchen doors collect a thin film of cooking oil, especially near the range. A clean, dull, primed surface holds enamel. A glossy, greasy door lets paint chip at the first busy weeknight.</p>
+<p>Painting is a happy choice for oak or maple doors with a shape you still like, including older raised-panel fronts that are still square. If the doors are peeling thermofoil or badly warped, paint will not hide that. Those fronts are ready for a reface.</p>
+<p>Give yourself a realistic weekend plan if you paint by hand, or a few days if a crew does it. Take the doors down, label each one, and keep the hardware in a bag taped to the matching door. The kitchen can stay in use if you work in batches and put a few doors back each evening.</p>
+
+<h2>When refacing wins</h2>
+<p>Refacing wins when the boxes pass the 5-minute check and the doors are the part you are tired of. You keep the layout, skip a full tear-out, and get a new face on the kitchen.</p>
+<p>For a 10 × 10 kitchen, DIY wood-veneer refacing is $2,000 to $4,300. Pro wood-veneer refacing is $5,600 to $10,600. Compared with semi-custom replacement at $6,500 to $19,000, pro veneer refacing keeps about $900 to $8,400 in your pocket.</p>
+<p>Material changes both the look and the price. Rigid thermofoil is the budget path: $1,200 to $2,400 DIY and $5,000 to $8,500 pro, with a typical life of 10 to 15 years. Wood veneer is the usual mid-range choice, 15 to 20 years. Solid wood Shaker doors with veneer boxes are $2,700 to $5,600 DIY and $6,700 to $11,400 pro, and they can last 20 to 30 years if you keep water off the sink doors.</p>
+<p>DIY refacing is a good fit if you can measure carefully, hang doors, and give the job a few weekends. Your labor is $0, and tools are extra. Order doors only after you know whether the cabinets are overlay or inset, because that choice changes the door size and the hinge.</p>
+<p>Measure each opening, then size the new fronts on the <a href="/cabinet-door-calculator/">cabinet door calculator</a>. The <a href="/how-to/overlay-vs-inset-cabinet-doors/">overlay vs. inset doors guide</a> shows where to put the tape on frameless and face-frame cabinets. A first door that hangs with an even gap is worth more than a rushed full set.</p>
+<p>Pro refacing is the calmer path if you want the kitchen finished without living in a workshop. A crew skins the boxes, hangs the new doors, and fits the drawer fronts. You still keep the boxes, which is why the downtime stays short.</p>
+<p>Refacing asks the boxes to be worth keeping. If the 5-minute check found a solid sink base, square joints, and a layout you like, this is often the sweet spot between a paint job and a full remodel.</p>
+
+<h2>When replacing is worth it</h2>
+<p>Replacement is worth it when the boxes or the layout are the real problem. New doors on a swollen sink base only hide the damage for a little while.</p>
+<p>Full semi-custom replacement for a 10 × 10 kitchen is $6,500 to $19,000 installed, the same band on both cost calculators. That price is cabinets and installation. Countertops, sink, appliances, and tax stay extra, and tear-out is its own line if you add it.</p>
+<p>If you want a lower replacement spend, stock cabinets installed are $4,000 to $12,000 for this kitchen. Building the boxes yourself in plywood is $1,400 to $2,300 in materials, plus your weekends. Full custom, installed, is $13,500 to $34,000 when the walls are odd or the finish is special.</p>
+<p>Replace when you are already changing the counters and the footprint. At that point the extra cost of new cabinets is easier to justify, because the kitchen is open anyway. Replacement is also the kind choice if several boxes fail the sink, shelf, or joint checks.</p>
+<p>If you do replace, lay out the walls on the <a href="/kitchen-cabinet-calculator/">kitchen cabinet calculator</a> before you order. A plan that fits the fridge, range, sink, and dishwasher saves a second round of fillers and returns. Then price the job on the <a href="/kitchen-cabinet-cost-calculator/">kitchen cabinet cost calculator</a> so the quote matches the layout you actually want.</p>
+<p>You can still keep a few sound pieces, such as a pantry cabinet that sits outside the wet zone. Most full replacements go more smoothly when the whole run is new, level, and planned together.</p>
+</div>
+
+<section class="wide faq" aria-labelledby="faq-h">
+  <h2 id="faq-h">Common questions</h2>
+  {faq.map(([q, a]) => (
+    <>
+      <h3>{q}</h3>
+      <p class="faq-a">{a}</p>
+    </>
+  ))}
+  <p class="lede" style="margin-top:16px">When you are ready to put a number on your own kitchen, start with the <a href="/cabinet-refacing-cost-calculator/">cabinet refacing cost calculator</a>. If the boxes need to go, use the <a href="/kitchen-cabinet-cost-calculator/">kitchen cabinet cost calculator</a> for the replacement quote. More first-project guides live on the <a href="/how-to/">How-To</a> page.</p>
+</section>
+
+<section class="buywrap pan" aria-labelledby="buy-h">
+  <h2 id="buy-h">Helpful tools and supplies</h2>
+  <p class="lede">A few simple tools make the 5-minute check and the first prep day easier. You can inspect, clean, and refresh without filling a whole shop.</p>
+  <Disclosure />
+  <ul class="buy">
+    <li><b>1</b><span>Pinless moisture meter<span class="buy-foot"><small>Check the sink base and cabinet floors before you spend</small><Paid q="pinless moisture meter wood" item="moisture meter" /></span></span></li>
+    <li><b>1</b><span>Kitchen cabinet degreaser<span class="buy-foot"><small>Lift cooking film before paint, primer, or veneer</small><Paid q="cabinet degreaser cleaner" item="degreaser" /></span></span></li>
+    <li><b>1</b><span>Sanding sponges<span class="buy-foot"><small>Dull the old finish so primer can grip</small><Paid q="sanding sponges assorted grit" item="sanding sponges" /></span></span></li>
+    <li><b>1</b><span>Angled sash paint brush<span class="buy-foot"><small>Cut a clean line on door edges and frames</small><Paid q="angled sash paint brush" item="paint brush" /></span></span></li>
+    <li><b>1</b><span>Cabinet pulls and knobs<span class="buy-foot"><small>A small hardware swap finishes a paint or reface</small><Paid q="cabinet pulls" item="cabinet pulls" /></span></span></li>
+  </ul>
+</section>
+</div></main>
+</Base>
