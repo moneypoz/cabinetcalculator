@@ -157,6 +157,7 @@ if (!cost.includes('/how-to/build-a-plywood-drawer-box/') || !cost.includes('/ho
   costLinks.forEach(a => { linkOk(a, 'cost'); if (!a.parentElement.classList.contains('buy-foot')) bad('cost pill'); });
 }
 if (!cost.includes('/cabinet-refacing-cost-calculator/')) bad('cost missing refacing cross-link');
+if (!cost.includes('/how-to/paint-reface-or-replace-kitchen-cabinets/')) bad('cost missing paint reface replace guide');
 
 const reface = read('dist/cabinet-refacing-cost-calculator/index.html');
 const refaceLd = [...reface.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1])).flat();
@@ -168,7 +169,7 @@ if (!reface.includes('Cabinet Refacing Cost Calculator (2026)')) bad('reface tit
 if (!reface.includes('data-preset="galley"') || !reface.includes('data-preset="lshape"') || !reface.includes('data-preset="ushape"') || !reface.includes('data-preset="island"')) bad('reface presets');
 if (!reface.includes('When refacing makes sense (and when to replace instead)')) bad('reface sense guide');
 if (!reface.includes('How to count your doors and linear feet in 2 minutes')) bad('reface count guide');
-if (!reface.includes('/kitchen-cabinet-cost-calculator/') || !reface.includes('/cabinet-door-calculator/') || !reface.includes('/drawer-box-calculator/') || !reface.includes('/how-to/overlay-vs-inset-cabinet-doors/') || !reface.includes('/how-to/build-a-plywood-drawer-box/')) bad('reface guide links');
+if (!reface.includes('/kitchen-cabinet-cost-calculator/') || !reface.includes('/cabinet-door-calculator/') || !reface.includes('/drawer-box-calculator/') || !reface.includes('/how-to/overlay-vs-inset-cabinet-doors/') || !reface.includes('/how-to/build-a-plywood-drawer-box/') || !reface.includes('/how-to/paint-reface-or-replace-kitchen-cabinets/')) bad('reface guide links');
 if (!reface.includes('$6,500 to $19,000') || !reface.includes('$5,600 to $10,600') || !reface.includes('$2,500 to $6,000')) bad('reface FAQ numbers');
 {
   const refaceDom = load('dist/cabinet-refacing-cost-calculator/index.html', 'https://cabinetcalculator.com/cabinet-refacing-cost-calculator/');
@@ -231,7 +232,7 @@ htmlFiles.forEach(file => {
   const url = pageUrl(file);
   if (!locs.includes(url)) bad('sitemap missing', url);
 });
-['https://cabinetcalculator.com/about/', 'https://cabinetcalculator.com/privacy/', 'https://cabinetcalculator.com/plywood-sheet-calculator/', 'https://cabinetcalculator.com/shelf-spacing-calculator/', 'https://cabinetcalculator.com/how-to/', 'https://cabinetcalculator.com/how-to/build-a-plywood-drawer-box/', 'https://cabinetcalculator.com/how-to/overlay-vs-inset-cabinet-doors/', 'https://cabinetcalculator.com/drawer-box-calculator/', 'https://cabinetcalculator.com/cabinet-filler-strip-calculator/', 'https://cabinetcalculator.com/cabinet-refacing-cost-calculator/', 'https://cabinetcalculator.com/kitchen-cabinet-cost-calculator/'].forEach(url => {
+['https://cabinetcalculator.com/about/', 'https://cabinetcalculator.com/privacy/', 'https://cabinetcalculator.com/plywood-sheet-calculator/', 'https://cabinetcalculator.com/shelf-spacing-calculator/', 'https://cabinetcalculator.com/how-to/', 'https://cabinetcalculator.com/how-to/build-a-plywood-drawer-box/', 'https://cabinetcalculator.com/how-to/overlay-vs-inset-cabinet-doors/', 'https://cabinetcalculator.com/how-to/paint-reface-or-replace-kitchen-cabinets/', 'https://cabinetcalculator.com/drawer-box-calculator/', 'https://cabinetcalculator.com/cabinet-filler-strip-calculator/', 'https://cabinetcalculator.com/cabinet-refacing-cost-calculator/', 'https://cabinetcalculator.com/kitchen-cabinet-cost-calculator/'].forEach(url => {
   if (!locs.includes(url)) bad('sitemap required', url);
 });
 
@@ -274,6 +275,8 @@ if (!howto.includes('/how-to/build-a-plywood-drawer-box/')) bad('how-to index mi
 if (!howto.includes('How to Build a Simple Plywood Drawer Box Step by Step')) bad('how-to guide title');
 if (!howto.includes('/how-to/overlay-vs-inset-cabinet-doors/')) bad('how-to index missing overlay vs inset guide');
 if (!howto.includes('Overlay vs. Inset Cabinet Doors: How to Measure and Size Them')) bad('how-to overlay guide title');
+if (!howto.includes('/how-to/paint-reface-or-replace-kitchen-cabinets/')) bad('how-to index missing paint reface replace guide');
+if (!howto.includes('Paint, Reface, or Replace Kitchen Cabinets: How to Choose')) bad('how-to paint reface replace guide title');
 if (/cabinetcal/i.test(howto.split(tag).join('').replace(/cabinetcalculator/ig, ''))) bad('how-to brand');
 if (locs.includes('https://cabinetcalculator.com/videos/')) bad('videos in sitemap');
 
@@ -317,6 +320,34 @@ else {
   if (overlayLinks.length < 4) bad('overlay how-to links count', overlayLinks.length);
   overlayLinks.forEach(a => { linkOk(a, 'overlay-howto'); if (!a.parentElement.classList.contains('buy-foot')) bad('overlay how-to pill'); });
   if (/cabinetcal/i.test(overlayHtml.split(tag).join('').replace(/cabinetcalculator/ig, ''))) bad('overlay how-to brand');
+}
+
+if (!fs.existsSync(path.join(root, 'dist/how-to/paint-reface-or-replace-kitchen-cabinets/index.html'))) bad('paint reface replace how-to missing');
+else {
+  const chooseHtml = read('dist/how-to/paint-reface-or-replace-kitchen-cabinets/index.html');
+  const choose = load('dist/how-to/paint-reface-or-replace-kitchen-cabinets/index.html', 'https://cabinetcalculator.com/how-to/paint-reface-or-replace-kitchen-cabinets/');
+  const cd = choose.window.document;
+  if (!chooseHtml.includes('Paint, Reface, or Replace Kitchen Cabinets: How to Choose — Cabinet Calculator')) bad('paint reface replace how-to title');
+  if (!chooseHtml.includes('By the Cabinet Calculator team')) bad('paint reface replace how-to byline');
+  if (!chooseHtml.includes('"@type":"Article"') && !chooseHtml.includes('"@type": "Article"')) bad('paint reface replace Article schema');
+  if (!chooseHtml.includes('"@type":"FAQPage"') && !chooseHtml.includes('"@type": "FAQPage"')) bad('paint reface replace FAQ schema');
+  if (!chooseHtml.includes('BreadcrumbList')) bad('paint reface replace breadcrumb');
+  if (!chooseHtml.includes('"datePublished":"2026-12-26"') || !chooseHtml.includes('"dateModified":"2026-12-26"')) bad('paint reface replace dates');
+  if (!chooseHtml.includes('/cabinet-refacing-cost-calculator/') || !chooseHtml.includes('/kitchen-cabinet-cost-calculator/') || !chooseHtml.includes('/cabinet-door-calculator/') || !chooseHtml.includes('/how-to/overlay-vs-inset-cabinet-doors/') || !chooseHtml.includes('/how-to/')) bad('paint reface replace links');
+  if (!chooseHtml.includes('$2,500 to $6,000') || !chooseHtml.includes('$2,000 to $4,300') || !chooseHtml.includes('$5,600 to $10,600') || !chooseHtml.includes('$6,500 to $19,000') || !chooseHtml.includes('$900 to $8,400')) bad('paint reface replace cost numbers');
+  if (!chooseHtml.includes('$1,200 to $2,400') || !chooseHtml.includes('$5,000 to $8,500') || !chooseHtml.includes('$2,700 to $5,600') || !chooseHtml.includes('$6,700 to $11,400')) bad('paint reface replace material numbers');
+  if (!chooseHtml.includes('5-Minute Cabinet Box Check') || !chooseHtml.includes('Paint vs. reface vs. replace')) bad('paint reface replace sections');
+  if (!cd.querySelector('.wrap.guide')) bad('paint reface replace guide column');
+  if (!cd.querySelector('svg[role="img"]')) bad('paint reface replace svg');
+  const chooseBuy = cd.querySelector('.buy');
+  if (!chooseBuy || !chooseBuy.previousElementSibling || chooseBuy.previousElementSibling.textContent !== DISC) bad('paint reface replace disclosure');
+  const chooseLinks = [...cd.querySelectorAll('.buy a.paid')];
+  if (chooseLinks.length < 4) bad('paint reface replace links count', chooseLinks.length);
+  chooseLinks.forEach(a => { linkOk(a, 'choose-howto'); if (!a.parentElement.classList.contains('buy-foot')) bad('paint reface replace pill'); });
+  const faq = [...cd.querySelectorAll('.faq-a')].map(p => p.textContent).join(' ');
+  const ld = [...cd.querySelectorAll('script[type="application/ld+json"]')].map(s => JSON.parse(s.textContent)).flat().find(x => x['@type'] === 'FAQPage');
+  if (!ld || ld.mainEntity.map(q => q.acceptedAnswer.text).join(' ') !== faq) bad('paint reface replace FAQ schema differs from the page');
+  if (/cabinetcal/i.test(chooseHtml.split(tag).join('').replace(/cabinetcalculator/ig, ''))) bad('paint reface replace brand');
 }
 
 const drawer = load('dist/drawer-box-calculator/index.html', 'https://cabinetcalculator.com/drawer-box-calculator/');
