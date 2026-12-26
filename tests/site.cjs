@@ -144,6 +144,18 @@ if (!costLd.some(x => x['@type'] === 'WebApplication' && x.dateModified === '202
 if (!costLd.some(x => x['@type'] === 'FAQPage')) bad('cost faq schema');
 if (!costLd.some(x => x['@type'] === 'BreadcrumbList')) bad('cost breadcrumb');
 if (!cost.includes('Related tools')) bad('cost related');
+if (!cost.includes('data-preset="galley"') || !cost.includes('data-preset="lshape"') || !cost.includes('data-preset="ushape"') || !cost.includes('data-preset="island"')) bad('cost presets');
+if (!cost.includes('How to measure linear feet in 2 minutes')) bad('cost measure guide');
+if (!cost.includes('/how-to/build-a-plywood-drawer-box/') || !cost.includes('/how-to/overlay-vs-inset-cabinet-doors/') || !cost.includes('/cabinet-door-calculator/') || !cost.includes('/plywood-sheet-calculator/')) bad('cost guide links');
+{
+  const costDom = load('dist/kitchen-cabinet-cost-calculator/index.html', 'https://cabinetcalculator.com/kitchen-cabinet-cost-calculator/');
+  const costDoc = costDom.window.document;
+  const costBuy = costDoc.querySelector('#buyband .buy');
+  if (!costBuy || !costBuy.previousElementSibling || costBuy.previousElementSibling.textContent !== DISC) bad('cost disclosure');
+  const costLinks = [...costDoc.querySelectorAll('#buyband a.paid')];
+  if (costLinks.length < 4) bad('cost links', costLinks.length);
+  costLinks.forEach(a => { linkOk(a, 'cost'); if (!a.parentElement.classList.contains('buy-foot')) bad('cost pill'); });
+}
 
 ['dist/index.html', 'dist/kitchen-cabinet-calculator/index.html', 'dist/cabinet-door-calculator/index.html', 'dist/kitchen-cabinet-cost-calculator/index.html'].forEach(f => {
   if (!read(f).includes('By the Cabinet Calculator team')) bad('byline', f);
@@ -156,7 +168,7 @@ if (!privacy.includes(DISC) || !privacy.includes('Amazon') || privacy.includes('
 if (!privacy.includes('affiliate_click') && !privacy.toLowerCase().includes('record that click')) bad('privacy click note');
 const smFiles = fs.readdirSync(path.join(root, 'dist')).filter(f => /^sitemap-\d+\.xml$/.test(f));
 const sm = smFiles.map(f => read('dist/' + f)).join('\n');
-if (!sm.includes('<lastmod>') || !sm.includes('2026-12-25')) bad('sitemap lastmod');
+if (!sm.includes('<lastmod>') || !sm.includes('2026-12-26')) bad('sitemap lastmod');
 if (read('dist/sitemap-index.xml').includes('/404') || sm.includes('/404')) bad('404 in sitemap');
 function pageUrl(file) {
   let rel = path.relative(path.join(root, 'dist'), file).split(path.sep).join('/');

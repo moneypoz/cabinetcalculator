@@ -2,9 +2,12 @@
 import Base from '../layouts/Base.astro';
 import Related from '../components/Related.astro';
 import UnitsToggle from '../components/UnitsToggle.astro';
+import Disclosure from '../components/Disclosure.astro';
+import Paid from '../components/Paid.astro';
 import units from '../lib/units.js?raw';
 import core from '../lib/cabinet-core.js?raw';
 import kcore from '../lib/kitchen-core.js?raw';
+import costcore from '../lib/kitchen-cost-core.js?raw';
 import { CHECKED, CHECKED_ISO, TIERS, DIY, SOURCES, EXTRAS } from '../lib/prices.js';
 import { webApp } from '../lib/schema.js';
 const url = 'https://cabinetcalculator.com/kitchen-cabinet-cost-calculator/';
@@ -22,6 +25,12 @@ const schema = [
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
 ];
 const data = `const PR=${JSON.stringify({ TIERS, DIY, EXTRAS })};`;
+const plans = {
+  galley: `<svg viewBox="0 0 140 88" aria-hidden="true"><rect x="8" y="8" width="124" height="72" rx="4" fill="var(--sheet)" stroke="var(--line)"/><rect x="18" y="16" width="104" height="16" rx="2" fill="var(--ply)" stroke="var(--plye)"/><rect x="18" y="56" width="78" height="16" rx="2" fill="var(--ply)" stroke="var(--plye)"/><rect x="100" y="56" width="22" height="16" rx="2" fill="var(--bk)" stroke="var(--plye)"/></svg>`,
+  lshape: `<svg viewBox="0 0 140 88" aria-hidden="true"><rect x="8" y="8" width="124" height="72" rx="4" fill="var(--sheet)" stroke="var(--line)"/><rect x="18" y="16" width="16" height="56" rx="2" fill="var(--ply)" stroke="var(--plye)"/><rect x="18" y="56" width="104" height="16" rx="2" fill="var(--ply)" stroke="var(--plye)"/><rect x="96" y="56" width="26" height="16" rx="2" fill="var(--bk)" stroke="var(--plye)"/></svg>`,
+  ushape: `<svg viewBox="0 0 140 88" aria-hidden="true"><rect x="8" y="8" width="124" height="72" rx="4" fill="var(--sheet)" stroke="var(--line)"/><rect x="18" y="16" width="16" height="56" rx="2" fill="var(--ply)" stroke="var(--plye)"/><rect x="106" y="16" width="16" height="56" rx="2" fill="var(--ply)" stroke="var(--plye)"/><rect x="18" y="56" width="104" height="16" rx="2" fill="var(--ply)" stroke="var(--plye)"/><rect x="58" y="56" width="24" height="16" rx="2" fill="var(--bk)" stroke="var(--plye)"/></svg>`,
+  island: `<svg viewBox="0 0 140 88" aria-hidden="true"><rect x="8" y="8" width="124" height="72" rx="4" fill="var(--sheet)" stroke="var(--line)"/><rect x="18" y="16" width="16" height="56" rx="2" fill="var(--ply)" stroke="var(--plye)"/><rect x="18" y="56" width="104" height="16" rx="2" fill="var(--ply)" stroke="var(--plye)"/><rect x="96" y="56" width="26" height="16" rx="2" fill="var(--bk)" stroke="var(--plye)"/><rect x="52" y="28" width="48" height="18" rx="2" fill="var(--ply)" stroke="var(--acc)"/></svg>`,
+};
 ---
 <Base title="Kitchen Cabinet Cost Calculator (2026 Prices): DIY vs RTA vs Stock vs Custom" description="Free kitchen cabinet cost calculator. Enter your wall length to see what cabinets cost to build yourself, or to buy RTA, stock, semi-custom or custom, installed. 2026 prices with sources." path="/kitchen-cabinet-cost-calculator/" schema={schema} crumb="Kitchen cabinet cost calculator">
 <style is:global>
@@ -44,20 +53,89 @@ const data = `const PR=${JSON.stringify({ TIERS, DIY, EXTRAS })};`;
 .src li{margin-bottom:8px}
 @media(max-width:600px){.ct thead{display:none}.ct tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;border-bottom:1px solid var(--line);padding:8px 4px}.ct td{border:0;padding:0}.ct td:first-child{grid-column:1/-1;margin-bottom:4px}.ct td.n{text-align:left}.ct td.n::before{content:attr(data-l);display:block;font-size:12px;color:var(--mut)}}
 .src a{color:var(--acc)}
+.presets{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 18px}
+@media(min-width:900px){.presets{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.preset{display:grid;gap:8px;text-align:left;border:1px solid var(--line);background:var(--pan);border-radius:10px;padding:10px;cursor:pointer;color:inherit;min-height:44px}
+.preset[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.preset svg{width:100%;height:72px;display:block}
+.preset b{font:700 16px/1.15 "Barlow Semi Condensed",sans-serif}
+.preset small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
+.preset .sz{font-size:12px;color:var(--acc);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+#ftslide{width:100%;margin-top:8px;accent-color:var(--acc)}
+.tiers{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:720px){.tiers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1100px){.tiers{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tier{display:grid;gap:6px;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:12px;cursor:pointer;color:inherit;min-height:44px}
+.tier[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--pan))}
+.tier b{font:700 22px/1.05 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.tier small{color:var(--mut);font-size:13px;line-height:1.35}
+.break{display:grid;gap:8px;margin-top:12px}
+.break div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:6px 0;font-variant-numeric:tabular-nums}
+.break span{color:var(--mut)}
+.diyjump{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.diyjump a{color:var(--acc);font-weight:600}
+.cmp td,.cmp th{vertical-align:top}
+.guide p{margin:0 0 12px;max-width:70ch}
+.guide h2{margin-top:8px}
+#buyband .buy li{grid-template-columns:minmax(0,1fr)}
 </style>
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1>Kitchen Cabinet Cost Calculator</h1>
-<p class="lede">See what new kitchen cabinets cost: built yourself, RTA, stock, semi-custom or custom. Prices checked {CHECKED}, with sources below.</p>
+<p class="lede">See what new kitchen cabinets cost: built yourself, RTA, stock, semi-custom or custom. Prices checked {CHECKED}, with sources below. Every number updates on this page, with no email gate.</p>
 <p class="byline">By the Cabinet Calculator team</p>
 </div></header>
 
 <main class="band" id="calc"><div class="wrap">
+<div class="presets" id="presets" role="group" aria-label="Kitchen layout presets">
+  <button type="button" class="preset" data-preset="galley" aria-pressed="false"><span class="sz">Small</span><Fragment set:html={plans.galley} /><b>Galley (Small)</b><small>~14 linear ft · 8 ft base + 6 ft wall · ~7 cabinets</small></button>
+  <button type="button" class="preset" data-preset="lshape" aria-pressed="true"><span class="sz">Standard</span><Fragment set:html={plans.lshape} /><b>10×10 L-Shape (Standard)</b><small>~20 linear ft · 12 ft base + 8 ft wall · ~10–11 cabinets</small></button>
+  <button type="button" class="preset" data-preset="ushape" aria-pressed="false"><span class="sz">Medium</span><Fragment set:html={plans.ushape} /><b>U-Shape (Medium)</b><small>~28 linear ft · 16 ft base + 12 ft wall · ~14 cabinets</small></button>
+  <button type="button" class="preset" data-preset="island" aria-pressed="false"><span class="sz">Large</span><Fragment set:html={plans.island} /><b>L-Shape + Island (Large)</b><small>~34 linear ft · 20 ft base/island + 14 ft wall · ~17 cabinets</small></button>
+</div>
+<p class="hint" id="layoutnote" style="margin:-8px 0 16px">The 10 × 10 L-shape is selected. Change a number and this stays as your layout, with custom dimensions.</p>
+
 <div class="tool">
 <aside class="pan" aria-label="Your kitchen">
-  <div class="unitrow"><UnitsToggle /></div>
+  <div class="mode">
+    <div class="seg" role="group" aria-label="Mode">
+      <button type="button" id="m-s" aria-pressed="true">Simple</button>
+      <button type="button" id="m-a" aria-pressed="false">Advanced</button>
+    </div>
+    <UnitsToggle />
+    <p id="mtxt">Pick a layout, or type the linear feet you already know.</p>
+  </div>
   <label for="ft" id="ftlab">Feet of wall with cabinets</label>
   <input type="number" id="ft" value="20" min="1" max="200" step="any" inputmode="decimal">
+  <input type="range" id="ftslide" min="6" max="48" step="1" value="20" aria-label="Linear feet slider">
   <p class="hint" id="fthint">Add up each wall that gets cabinets. Include the fridge, range and dishwasher spaces. A 10 × 10 ft L-shaped kitchen is 20 ft.</p>
+  <p class="hint" id="boxhint">About 11 cabinets for this kitchen.</p>
+  <div class="g4 fld" id="runs">
+    <div><label for="baseft" id="baselab">Base and island run</label><input type="number" id="baseft" value="12" min="0" max="200" step="any" inputmode="decimal"></div>
+    <div><label for="wallft" id="walllab">Wall cabinet run</label><input type="number" id="wallft" value="8" min="0" max="200" step="any" inputmode="decimal"></div>
+  </div>
+  <p class="hint" id="runhint">Optional. If you know the two runs, enter them and the total updates. Linear feet for pricing still count each wall once, the way cabinet sellers do.</p>
+  <div class="fld"><label for="region">US Region / Labor Cost Tier</label>
+    <select id="region">
+      <option value="avg" selected>National Average · 1.00×</option>
+      <option value="low">South / Midwest · 0.88×</option>
+      <option value="high">Northeast / West Coast · 1.18×</option>
+      <option value="metro">Major Metro · 1.30×</option>
+    </select>
+    <p class="hint" id="regionhint">National Average labor, 1.00×. This multiplies installation labor and labor-heavy add-ons. Cabinet prices stay at the national 2026 averages.</p>
+  </div>
+  <div class="fld">
+    <span class="lab">Optional project add-ons</span>
+    <label class="chk"><input type="checkbox" id="add-tearout"> Old cabinet tear-out &amp; disposal</label>
+    <label class="chk"><input type="checkbox" id="add-hardware"> Soft-close hardware, pulls &amp; hinges upgrade</label>
+    <label class="chk"><input type="checkbox" id="add-trim"> Crown molding, toe-kick &amp; trim</label>
+  </div>
+  <div class="fld" id="stockinstall">
+    <span class="lab">Stock / RTA installation</span>
+    <div class="seg" role="group" aria-label="Stock or RTA installation">
+      <button type="button" id="inst-diy" aria-pressed="false">DIY install</button>
+      <button type="button" id="inst-pro" aria-pressed="true">Pro install</button>
+    </div>
+  </div>
   <div class="fld"><label for="shape">Kitchen shape</label><select id="shape"><option value="0">One wall</option><option value="1" selected>L-shaped (1 corner)</option><option value="2">U-shaped (2 corners)</option></select></div>
   <details class="det fld" id="opts"><summary>Options</summary><div>
   <p class="hint" style="margin-top:0">These change the build-it-yourself cost. Buying prices are per foot, so only the length changes them.</p>
@@ -83,13 +161,26 @@ const data = `const PR=${JSON.stringify({ TIERS, DIY, EXTRAS })};`;
       <div><p>Build them yourself, materials</p><div class="big" id="s-diy"></div><p id="s-diy2"></p></div>
       <div><p>Stock cabinets, installed</p><div class="big" id="s-stock"></div><p id="s-stock2"></p></div>
     </div>
-    <!-- slot: lead form or "get quotes" button goes here later -->
+  </div>
+  <div class="pan">
+    <h2>Compare four ways to do this kitchen</h2>
+    <p class="hint" style="margin-top:0">Tap a path to see the breakdown. Semi-custom starts selected, because that is the usual middle quote.</p>
+    <div class="tiers" id="tiers">
+      <button type="button" class="tier" data-tier="diy" aria-pressed="false"><small>DIY Plywood Build</small><b id="t-diy"></b><small id="t-diy2">Sheet goods, hardware, your labor</small></button>
+      <button type="button" class="tier" data-tier="stock" aria-pressed="false"><small>Stock / RTA Cabinets</small><b id="t-stock"></b><small id="t-stock2">Materials plus DIY or pro install</small></button>
+      <button type="button" class="tier" data-tier="semi" aria-pressed="true"><small>Semi-Custom Cabinets</small><b id="t-semi"></b><small>Installed materials and labor</small></button>
+      <button type="button" class="tier" data-tier="custom" aria-pressed="false"><small>Full Custom Cabinets</small><b id="t-custom"></b><small>Installed materials and labor</small></button>
+    </div>
+    <div class="break" id="breakdown" aria-live="polite"></div>
+    <div class="diyjump" id="diyjump" hidden>
+      <a href="/">Open the free Cabinet Calculator cut-list tool</a>
+      <a href="/plywood-sheet-calculator/">Count plywood sheets</a>
+    </div>
   </div>
   <div class="pan">
     <h2>Compare every option</h2>
     <div class="scroll"><table class="ct" id="ct"><thead><tr><th>Option</th><th class="n">Cabinets only</th><th class="n">Installed</th></tr></thead><tbody></tbody></table></div>
     <p class="small" style="margin:8px 0 0" id="lfnote"></p>
-    <!-- slot: affiliate links per row (RTA seller, plywood, hardware) go in the table rows later -->
   </div>
   <details class="det" id="det">
     <summary>Show build-it-yourself shopping list</summary>
@@ -104,17 +195,27 @@ const data = `const PR=${JSON.stringify({ TIERS, DIY, EXTRAS })};`;
 </div>
 </div></main>
 
-<section class="band" id="how" style="padding-top:0"><div class="wrap cols">
-<div>
-  <h2>How the cost is worked out</h2>
-  <ul class="f">
-    <li><b>Buying:</b> your feet of wall times each option's price per linear foot. Cabinet prices come from real 2026 store prices and 10 × 10 kitchen prices (a 10 × 10 kitchen is 20 ft of wall). Installed adds an installer's labor; for RTA it also covers putting them together. Totals are rounded to the nearest $100.</li>
-    <li><b>Why other sites show less:</b> cost guides like HomeAdvisor and Angi average what homeowners report, including small and partial jobs. Current store prices for a full kitchen are higher, especially with 2026 tariffs on imported cabinets.</li>
-    <li><b>Building:</b> the calculator lays out your kitchen the same way as the <a href="/kitchen-cabinet-calculator/" style="color:var(--acc)">kitchen cabinet calculator</a>: base cabinets with a drawer over the doors, a sink base, wall cabinets above, plywood doors and drawer fronts. For each corner it takes 2 ft off, because the second wall starts in front of the first wall's base cabinets. It counts the sheets of plywood from a real cutting layout, plus spare for mistakes, then every hinge, slide, pull and foot of edge banding. The low price uses the cheaper store prices, the high one the dearer ones.</li>
-    <li><b>Not included:</b> countertops, sink, appliances, tools, tax, and corner cabinets (lazy Susan or blind corner). {EXTRAS}</li>
-  </ul>
-</div>
-<div>
+<section class="band guide" id="how" style="padding-top:0"><div class="wrap">
+  <h2>How these numbers are worked out</h2>
+  <p>Start with a layout, or type the linear feet you already have. Linear feet here means one foot of wall with cabinets, counted once, even when that wall has both base and wall cabinets. Appliance spaces count. That is why a 10 × 10 L-shaped kitchen is 20 linear feet, not 40.</p>
+  <p>Buying prices are that length times the 2026 price per linear foot for each path. RTA is $90 to $375, stock $125 to $400, semi-custom $250 to $750, and custom $600 to $1,500, cabinets only. Installing adds about $75 to $200 per linear foot, and the region picker multiplies that labor: 0.88×, 1.00×, 1.18× or 1.30×. Totals round to the nearest $100, so you get a range instead of false precision.</p>
+  <p>The DIY plywood path is different. The calculator lays out your kitchen the same way as the <a href="/kitchen-cabinet-calculator/">kitchen cabinet calculator</a>, counts sheets from a real cutting layout, then adds hinges, slides, pulls, edge banding, screws and finish. Your install labor is $0. Tools, countertops, sink and appliances stay out of every total.</p>
+  <p>Add-ons stay optional. Tear-out scales by linear foot, with a floor near the usual $350 to $1,000 removal band. Hardware is a materials upgrade. Trim covers fillers, toe-kick and crown. {EXTRAS}</p>
+
+  <h2>A calm way to read the four paths</h2>
+  <p>You do not need a perfect drawing to get a useful number. Pick the kitchen that looks closest, glance at the four totals, then nudge the length if your walls are longer or shorter. The table below is the same comparison in one place.</p>
+  <div class="scroll"><table class="cmp" id="guidecmp"><thead><tr><th>Path</th><th>What you pay for</th><th>Best when</th></tr></thead><tbody>
+    <tr><td>DIY plywood build</td><td>Sheets, edge banding, slides, hinges, screws and glue. Your weekends.</td><td>You want the lowest materials cost and every cabinet to fit your wall.</td></tr>
+    <tr><td>Stock / RTA</td><td>Ready-made or flat-packed boxes, then DIY install or a pro.</td><td>You want a finished look without a shop drawing.</td></tr>
+    <tr><td>Semi-custom</td><td>More sizes and finishes, installed.</td><td>You want a cleaner fit and a kitchen you will keep.</td></tr>
+    <tr><td>Full custom</td><td>A cabinet shop builds to your walls, then installs.</td><td>Odd sizes, special finishes, or a long-term remodel.</td></tr>
+  </tbody></table></div>
+
+  <h2>How to measure linear feet in 2 minutes</h2>
+  <p>Grab a tape and walk the walls that will get cabinets. Write down each wall, including the fridge, range and dishwasher gaps. Add those walls together. That total is your linear feet.</p>
+  <p>Skip the uppers when you add, if a wall already has bases. Count the wall once. If you already know a base run and a wall-cabinet run from a sketch, you can type those too. For a first estimate, the layout cards are enough.</p>
+  <p>When the number feels right, open the <a href="/kitchen-cabinet-calculator/">kitchen cabinet calculator</a> for sizes, the <a href="/">Cabinet Calculator</a> for a single box, the <a href="/cabinet-door-calculator/">cabinet door calculator</a> for fronts, and the <a href="/plywood-sheet-calculator/">plywood sheet calculator</a> before you buy. If you are building, the guides on <a href="/how-to/build-a-plywood-drawer-box/">plywood drawer boxes</a> and <a href="/how-to/overlay-vs-inset-cabinet-doors/">overlay vs inset doors</a> pick up where the cost estimate stops.</p>
+
   <h2>Which option is right for you?</h2>
   <ul class="f">
     <li><b>Build them yourself</b> if you have a table saw or track saw, a drill and some weekends. It costs the least, and every cabinet fits your wall exactly.</li>
@@ -122,7 +223,20 @@ const data = `const PR=${JSON.stringify({ TIERS, DIY, EXTRAS })};`;
     <li><b>Stock</b> if you want it done fast. Home centers keep common sizes ready to take home.</li>
     <li><b>Semi-custom or custom</b> for odd sizes, special finishes, or a kitchen you will keep for decades.</li>
   </ul>
-</div>
+</div></section>
+
+<section class="band" id="buyband" style="padding-top:0"><div class="wrap">
+  <div class="pan">
+    <h2>What to buy</h2>
+    <Disclosure />
+    <ul class="buy">
+      <li><span>3/4 birch plywood for cabinet boxes<div class="buy-foot"><small>The usual sheet for DIY boxes.</small><Paid q="3/4 birch plywood 4x8" item="plywood" /></div></span></li>
+      <li><span>Soft-close concealed hinges<div class="buy-foot"><small>One pair covers many overlay doors.</small><Paid q="full overlay concealed cabinet hinges" item="cabinet hinges" /></div></span></li>
+      <li><span>Drawer slides<div class="buy-foot"><small>Side-mount is the simple first set.</small><Paid q="side mount drawer slides" item="drawer slides" /></div></span></li>
+      <li><span>Cabinet pulls<div class="buy-foot"><small>Count one pull or knob per door and drawer.</small><Paid q="cabinet pulls" item="cabinet pulls" /></div></span></li>
+      <li><span>Iron-on edge banding<div class="buy-foot"><small>Covers the raw plywood edges you will see.</small><Paid q="iron on edge banding" item="edge banding" /></div></span></li>
+    </ul>
+  </div>
 </div></section>
 
 <section class="band" id="sources" style="padding-top:0"><div class="wrap prose">
@@ -143,7 +257,7 @@ const data = `const PR=${JSON.stringify({ TIERS, DIY, EXTRAS })};`;
 
 <Related />
 
-<script is:inline set:html={units + '\n' + core + '\n' + kcore + '\n' + data}></script>
+<script is:inline set:html={units + '\n' + core + '\n' + kcore + '\n' + costcore + '\n' + data}></script>
 <script is:inline>
 {
 const $=s=>document.querySelector(s);
@@ -178,29 +292,93 @@ function cost(o){
 }
 
 let st={};
-let ftIn=20;
+let ftIn=20, baseIn=12, wallIn=8;
+let mode='s', layoutId='lshape', lastLayout='lshape', tierId=COST_DEFAULT_TIER, stockInstall='pro', syncing=false;
+try{if(localStorage.getItem('cc-cost-mode')==='a')mode='a'}catch(e){}
 const FT_M=0.3048;
 const perM=v=>v/FT_M;
 const lenLab=ft=>ccIsMm()?((ft*FT_M).toFixed(3).replace(/0+$/,'').replace(/\.$/,'')+' m'):(ft+' ft');
 const perLab=()=>ccIsMm()?'a m':'a ft';
-function writeFt(){$('#ft').value=ccIsMm()?+(ftIn*FT_M).toFixed(3):ftIn}
+const showLen=ft=>ccIsMm()?+(ft*FT_M).toFixed(3):ft;
+function writeLens(){
+  $('#ft').value=showLen(ftIn);
+  $('#baseft').value=showLen(baseIn);
+  $('#wallft').value=showLen(wallIn);
+  $('#ftslide').value=Math.min(48,Math.max(6,Math.round(ftIn)));
+}
+function selectedAddons(){return ['tearout','hardware','trim'].filter(id=>$('#add-'+id).checked)}
+function setMode(m){
+  mode=m;$('#m-s').setAttribute('aria-pressed',m==='s');$('#m-a').setAttribute('aria-pressed',m==='a');
+  $('#runs').hidden=m==='s';$('#runhint').hidden=m==='s';
+  $('#shape').closest('.fld').hidden=m==='s';
+  $('#opts').hidden=m==='s';
+  $('#mtxt').textContent=m==='s'?'Pick a layout, or type the linear feet you already know.':'Runs, shape and appliances for a closer DIY list.';
+  try{localStorage.setItem('cc-cost-mode',m)}catch(e){}
+}
+function markPreset(){
+  document.querySelectorAll('.preset').forEach(b=>b.setAttribute('aria-pressed',b.dataset.preset===layoutId?'true':'false'));
+  const p=costPresetById(lastLayout);
+  $('#layoutnote').textContent=layoutId==='custom'&&p?`Custom dimensions, still using the ${p.name} layout.`:(p?`${p.name} is selected. Change a number and this stays as your layout, with custom dimensions.`:'Custom kitchen.');
+}
+function applyPreset(id){
+  const p=costPresetById(id);if(!p)return;
+  layoutId=id;lastLayout=id;ftIn=p.lf;baseIn=p.baseLf;wallIn=p.wallLf;$('#shape').value=String(p.shape);
+  writeLens();markPreset();calc();
+}
+function readRunsFromTotal(){
+  const p=costPresetById(lastLayout);
+  if(p&&p.lf){baseIn=+(ftIn*p.baseLf/p.lf).toFixed(3);wallIn=+(ftIn-baseIn).toFixed(3)}
+  else{baseIn=+(ftIn*0.6).toFixed(3);wallIn=+(ftIn-baseIn).toFixed(3)}
+}
 function read(){const n=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:d};
   const raw=n('#ft',ccIsMm()?ftIn*FT_M:ftIn);
   ftIn=ccIsMm()?Math.min(raw/FT_M,200):Math.min(raw,200);
+  const bRaw=parseFloat($('#baseft').value),wRaw=parseFloat($('#wallft').value);
+  if(isFinite(bRaw)&&bRaw>=0)baseIn=ccIsMm()?bRaw/FT_M:bRaw;
+  if(isFinite(wRaw)&&wRaw>=0)wallIn=ccIsMm()?wRaw/FT_M:wRaw;
   st={ft:ftIn,shape:+$('#shape').value,fridge:+$('#fridge').value,range:+$('#range').value,sink:+$('#sink').value,dw:+$('#dw').value,uh:+$('#uh').value,slide:$('#slide').value}}
 function calc(){
   read();const C=cost(st),bad=[];
   if(!C.fits)bad.push(`Your appliances need more wall than ${lenLab(st.ft)}${st.shape?' less the corners':''}. Add more length, or set an appliance to None under Options. The build-it-yourself cost is left out until it fits.`);
   $('#warn').innerHTML=bad.length?`<div class="warn">${bad.map(esc).join('<br>')}</div>`:'';$('#warn').hidden=!bad.length;
   const stock=C.tiers.find(t=>t.k==='stock');
+  const laborMult=costRegionById($('#region').value).mult;
+  const stockInst=stock.cab.map((v,i)=>v+stock.labor[i]*laborMult);
+  const stockInstT=stockInst.map(v=>v*st.ft);
   $('#s-diy').textContent=C.fits?rng(C.diy):'–';
   $('#s-diy2').textContent=C.fits?`Plywood, hardware and paint for ${C.nb} base and ${C.nw} wall ${pl2(C.nw)}. Tools not included.`:'';
-  $('#s-stock').textContent=rng(stock.instT);
-  $('#s-stock2').textContent=`${lenLab(st.ft).replace(' ft',' linear ft').replace(' m',' linear m')} at ${usd(ccIsMm()?perM(stock.inst[0]):stock.inst[0])} to ${usd(ccIsMm()?perM(stock.inst[1]):stock.inst[1])} ${perLab()}.`;
-  // table: every option on the same scale, bar = installed range
-  const rows=[{k:'diy',name:'Build them yourself',note:'Plywood, hardware and paint. Your labor.',cabT:C.fits?C.diy:null,instT:C.fits?C.diy:null,own:1},...C.tiers];
-  const max=Math.max(...rows.filter(r=>r.instT).map(r=>r.instT[1]));
+  $('#s-stock').textContent=rng(stockInstT);
+  $('#s-stock2').textContent=`${lenLab(st.ft).replace(' ft',' linear ft').replace(' m',' linear m')} at ${usd(ccIsMm()?perM(stockInst[0]):stockInst[0])} to ${usd(ccIsMm()?perM(stockInst[1]):stockInst[1])} ${perLab()}.`;
+  const match=costMatchPreset(ftIn,st.shape);
+  layoutId=match?match.id:'custom';
+  if(match)lastLayout=match.id;
+  markPreset();
+  const boxes=costBoxesFromLf(ftIn,match||costPresetById(lastLayout));
+  $('#boxhint').textContent=`About ${boxes} cabinet${boxes===1?'':'s'} for this kitchen.`;
+  const E=estimateKitchenCost({lf:ftIn,region:$('#region').value,addons:selectedAddons(),diyMaterials:C.fits?C.diy:null,boxes,shape:st.shape,install:stockInstall},PR);
   const showPer=v=>usd(ccIsMm()?perM(v):v);
+  $('#t-diy').textContent=C.fits?rng(E.tiers.diy.total):'–';
+  $('#t-stock').textContent=rng(E.tiers.stock.total);
+  $('#t-semi').textContent=rng(E.tiers.semi.total);
+  $('#t-custom').textContent=rng(E.tiers.custom.total);
+  $('#t-stock2').textContent=stockInstall==='diy'?'Materials, you install':'Materials and pro install';
+  document.querySelectorAll('.tier').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tier===tierId?'true':'false'));
+  const T=E.tiers[tierId]||E.tiers.semi;
+  const laborLab=T.install==='diy'||tierId==='diy'?'Installation labor (you)':'Installation labor';
+  $('#breakdown').innerHTML=`<div><span>Cabinets/Materials</span><b>${tierId==='diy'&&!C.fits?'–':rng(T.materials)}</b></div>
+    <div><span>${laborLab}</span><b>${rng(T.labor)}</b></div>
+    <div><span>Selected add-ons</span><b>${E.addons.length?rng(T.addons):'$0'}</b></div>
+    <div><span>Estimated total range</span><b>${tierId==='diy'&&!C.fits?'–':rng(T.total)}</b></div>
+    <div><span>Cost per linear foot</span><b>${tierId==='diy'&&!C.fits?'–':showPer(T.perLf[0])+' to '+showPer(T.perLf[1])}</b></div>
+    <div><span>Estimated box count</span><b>${T.boxes}</b></div>
+    <p class="hint">${esc(E.region.name)} multiplies labor at ${E.laborMult.toFixed(2)}×. Cabinet materials stay at national averages.</p>`;
+  $('#diyjump').hidden=tierId!=='diy';
+  const regionNames={avg:'National Average',low:'Lower-Cost Markets — South/Midwest',high:'Higher-Cost Markets — Northeast/West Coast',metro:'Major Metro High-Cost'};
+  $('#regionhint').textContent=`${regionNames[$('#region').value]||'National Average'} labor, ${laborMult.toFixed(2)}×. This multiplies installation labor and labor-heavy add-ons. Cabinet prices stay at the national 2026 averages.`;
+  // table: every option on the same scale, bar = installed range
+  const priced=C.tiers.map(t=>{const inst=t.cab.map((v,i)=>v+t.labor[i]*laborMult);return{...t,inst,instT:inst.map(v=>v*st.ft)}});
+  const rows=[{k:'diy',name:'Build them yourself',note:'Plywood, hardware and paint. Your labor.',cabT:C.fits?C.diy:null,instT:C.fits?C.diy:null,own:1},...priced];
+  const max=Math.max(...rows.filter(r=>r.instT).map(r=>r.instT[1]));
   $('#ct tbody').innerHTML=rows.map(r=>{const per=r.own?'':`<small>${showPer(r.cab[0])} to ${showPer(r.cab[1])} ${perLab()}</small>`,
     iper=r.own?'<small>you install</small>':`<small>${r.inst.map(showPer).join(' to ')} ${perLab()}</small>`,
     bar=r.instT?`<div class="bar" aria-hidden="true"><i style="left:${(r.instT[0]/max*100).toFixed(1)}%;width:${Math.max(1,(r.instT[1]-r.instT[0])/max*100).toFixed(1)}%"></i></div>`:'';
@@ -216,17 +394,33 @@ function calc(){
 const pl2=n=>n===1?'cabinet':'cabinets';
 // open with the planner's kitchen when it links here
 const q=new URLSearchParams(location.search);
-[['ft','#ft'],['shape','#shape'],['fridge','#fridge'],['range','#range'],['sink','#sink'],['dw','#dw'],['uh','#uh'],['slide','#slide']].forEach(([k,s])=>{const v=q.get(k);if(v===null)return;const el=$(s);
+let fromQuery=false;
+[['ft','#ft'],['shape','#shape'],['fridge','#fridge'],['range','#range'],['sink','#sink'],['dw','#dw'],['uh','#uh'],['slide','#slide']].forEach(([k,s])=>{const v=q.get(k);if(v===null)return;fromQuery=true;const el=$(s);
   if(el.tagName==='SELECT'){if([...el.options].some(o=>o.value===v)){el.value=v;if(k!=='shape')$('#opts').open=true}}else if(isFinite(parseFloat(v))){if(k==='ft')ftIn=Math.min(parseFloat(v),200);el.value=v}});
-['#ft','#shape','#fridge','#range','#sink','#dw','#uh','#slide'].forEach(s=>$(s).addEventListener('input',calc));
+if(fromQuery){mode='a';readRunsFromTotal();layoutId='custom';}
+$('#m-s').addEventListener('click',()=>setMode('s'));
+$('#m-a').addEventListener('click',()=>setMode('a'));
+document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click',()=>applyPreset(b.dataset.preset)));
+document.querySelectorAll('.tier').forEach(b=>b.addEventListener('click',()=>{tierId=b.dataset.tier;calc()}));
+$('#inst-diy').addEventListener('click',()=>{stockInstall='diy';$('#inst-diy').setAttribute('aria-pressed','true');$('#inst-pro').setAttribute('aria-pressed','false');calc()});
+$('#inst-pro').addEventListener('click',()=>{stockInstall='pro';$('#inst-pro').setAttribute('aria-pressed','true');$('#inst-diy').setAttribute('aria-pressed','false');calc()});
+$('#ft').addEventListener('input',()=>{if(syncing)return;syncing=true;read();readRunsFromTotal();writeLens();syncing=false;calc()});
+$('#ftslide').addEventListener('input',()=>{ftIn=+($('#ftslide').value);readRunsFromTotal();writeLens();calc()});
+['#baseft','#wallft'].forEach(s=>$(s).addEventListener('input',()=>{if(syncing)return;syncing=true;read();ftIn=costLfFromRuns(baseIn,wallIn);writeLens();syncing=false;calc()}));
+['#shape','#fridge','#range','#sink','#dw','#uh','#slide','#region','#add-tearout','#add-hardware','#add-trim'].forEach(s=>$(s).addEventListener('input',calc));
 ccMountUnits(()=>{
   const mm=ccIsMm();
   $('#ftlab').textContent=mm?'Meters of wall with cabinets':'Feet of wall with cabinets';
+  $('#baselab').textContent=mm?'Base and island run (m)':'Base and island run';
+  $('#walllab').textContent=mm?'Wall cabinet run (m)':'Wall cabinet run';
   $('#fthint').textContent=mm?'Add up each wall that gets cabinets. Include the fridge, range and dishwasher spaces. A 10 × 10 ft L-shaped kitchen is about 6.1 m.':'Add up each wall that gets cabinets. Include the fridge, range and dishwasher spaces. A 10 × 10 ft L-shaped kitchen is 20 ft.';
-  writeFt();
+  writeLens();
   document.querySelectorAll('#fridge option,#range option,#sink option,#dw option,#uh option').forEach(o=>{const v=+o.value;if(!v)return;o.textContent=mm?ccFmtMm(v)+' mm':v+(o.parentElement.id==='uh'?' in tall':' in')});
   calc();
 });
+setMode(fromQuery?'a':mode);
+if(!fromQuery)applyPreset(COST_DEFAULT_PRESET);
+else{writeLens();markPreset();calc()}
 /*hook*/calc();
 }
 </script>
