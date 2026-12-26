@@ -1,0 +1,169 @@
+---
+import costcore from '../../lib/kitchen-cost-core.js?raw';
+import { TIERS } from '../../lib/prices.js';
+const data = `const PR=${JSON.stringify({ TIERS })};`;
+const plans = {
+  galley: `<svg viewBox="0 0 140 88" aria-hidden="true"><rect x="8" y="8" width="124" height="72" rx="4" fill="#f4ecdd" stroke="#e1d7c6"/><rect x="18" y="16" width="104" height="16" rx="2" fill="#ebd3a2" stroke="#b78a4c"/><rect x="18" y="56" width="78" height="16" rx="2" fill="#ebd3a2" stroke="#b78a4c"/><rect x="100" y="56" width="22" height="16" rx="2" fill="#d7d0c4" stroke="#b78a4c"/></svg>`,
+  lshape: `<svg viewBox="0 0 140 88" aria-hidden="true"><rect x="8" y="8" width="124" height="72" rx="4" fill="#f4ecdd" stroke="#e1d7c6"/><rect x="18" y="16" width="16" height="56" rx="2" fill="#ebd3a2" stroke="#b78a4c"/><rect x="18" y="56" width="104" height="16" rx="2" fill="#ebd3a2" stroke="#b78a4c"/><rect x="96" y="56" width="26" height="16" rx="2" fill="#d7d0c4" stroke="#b78a4c"/></svg>`,
+  ushape: `<svg viewBox="0 0 140 88" aria-hidden="true"><rect x="8" y="8" width="124" height="72" rx="4" fill="#f4ecdd" stroke="#e1d7c6"/><rect x="18" y="16" width="16" height="56" rx="2" fill="#ebd3a2" stroke="#b78a4c"/><rect x="106" y="16" width="16" height="56" rx="2" fill="#ebd3a2" stroke="#b78a4c"/><rect x="18" y="56" width="104" height="16" rx="2" fill="#ebd3a2" stroke="#b78a4c"/><rect x="58" y="56" width="24" height="16" rx="2" fill="#d7d0c4" stroke="#b78a4c"/></svg>`,
+  island: `<svg viewBox="0 0 140 88" aria-hidden="true"><rect x="8" y="8" width="124" height="72" rx="4" fill="#f4ecdd" stroke="#e1d7c6"/><rect x="18" y="16" width="16" height="56" rx="2" fill="#ebd3a2" stroke="#b78a4c"/><rect x="18" y="56" width="104" height="16" rx="2" fill="#ebd3a2" stroke="#b78a4c"/><rect x="96" y="56" width="26" height="16" rx="2" fill="#d7d0c4" stroke="#b78a4c"/><rect x="52" y="28" width="48" height="18" rx="2" fill="#ebd3a2" stroke="#c8410f"/></svg>`,
+};
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, follow">
+<title>Kitchen Cabinet Cost Calculator — Cabinet Calculator</title>
+<meta name="description" content="Free kitchen cabinet cost calculator widget from Cabinet Calculator. Pick a layout and see DIY, stock, semi-custom and custom ranges for your kitchen.">
+<link rel="canonical" href="https://cabinetcalculator.com/kitchen-cabinet-cost-calculator/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/barlow-semi-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Barlow;font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/barlow-500.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/barlow-semi-condensed-700.woff2) format("woff2")}
+:root{color-scheme:light;--bg:#fbf8f2;--ink:#1d1a16;--mut:#62594d;--pan:#ffffff;--line:#e1d7c6;--ply:#ebd3a2;--plye:#b78a4c;--sheet:#f4ecdd;--acc:#c8410f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:900px;margin:0 auto;padding:12px 10px 8px}
+h1{font:700 clamp(22px,4.4vw,30px)/1.1 "Barlow Semi Condensed",Barlow,sans-serif;letter-spacing:-.02em;margin:0}
+.lede{margin:4px 0 10px;color:var(--mut);font-size:14px}
+.presets{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 12px}
+@media(min-width:640px){.presets{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.preset{display:grid;gap:4px;text-align:left;border:1px solid var(--line);background:var(--pan);border-radius:10px;padding:8px;cursor:pointer;color:inherit;min-height:44px}
+.preset[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.preset svg{width:100%;height:48px;display:block}
+.preset b{font:700 14px/1.15 "Barlow Semi Condensed",sans-serif}
+.preset small{display:block;color:var(--mut);font-size:12px;line-height:1.3}
+@media(max-width:419px){.preset small{display:none}.preset svg{height:42px}}
+.preset .sz{font-size:11px;color:var(--acc);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.pan{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:12px}
+label,.lab{display:block;font-size:13px;color:var(--mut);font-weight:500}
+.hint{font-size:12px;color:var(--mut);margin:4px 0 0;line-height:1.35}
+input[type=number],select{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;width:100%;margin-top:3px;min-height:42px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+#ftslide{width:100%;margin-top:8px;accent-color:var(--acc)}
+.fields{display:grid;gap:12px}
+@media(min-width:560px){.fields{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:end}}
+.tiers{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+.tier{display:grid;gap:4px;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px;color:inherit;min-height:44px}
+.tier b{font:700 clamp(16px,4.6vw,22px)/1.1 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.tier small{color:var(--mut);font-size:12px;line-height:1.35}
+@media(max-width:639px){.tier small{display:none}.pan{padding:10px}.fields{gap:8px}}
+.tier .name{font-size:13px;color:var(--ink);font-weight:600}
+@media(max-width:359px){.tiers{grid-template-columns:minmax(0,1fr)}}
+.note{margin:10px 0 0;font-size:12px;color:var(--mut)}
+.attr{margin-top:12px;padding:8px 10px;border-top:1px solid var(--line);text-align:center;font-size:13px;color:var(--mut)}
+.attr a{color:var(--acc);font-weight:600;text-decoration:none}
+.attr a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap" id="embed-root">
+  <h1>Kitchen Cabinet Cost Calculator</h1>
+  <p class="lede">Pick a kitchen, or type the linear feet you already know. Ranges update on this page. No email gate.</p>
+
+  <div class="presets" id="presets" role="group" aria-label="Kitchen layout presets">
+    <button type="button" class="preset" data-preset="galley" aria-pressed="false"><span class="sz">Small</span><Fragment set:html={plans.galley} /><b>Galley 14 ft</b><small>Two facing runs</small></button>
+    <button type="button" class="preset" data-preset="lshape" aria-pressed="true"><span class="sz">Standard</span><Fragment set:html={plans.lshape} /><b>10×10 L-Shape 20 ft</b><small>The usual 10 × 10 kitchen</small></button>
+    <button type="button" class="preset" data-preset="ushape" aria-pressed="false"><span class="sz">Medium</span><Fragment set:html={plans.ushape} /><b>U-Shape 28 ft</b><small>Three walls of cabinets</small></button>
+    <button type="button" class="preset" data-preset="island" aria-pressed="false"><span class="sz">Large</span><Fragment set:html={plans.island} /><b>L-Shape + Island 34 ft</b><small>L-shape plus an island</small></button>
+  </div>
+
+  <div class="pan">
+    <div class="fields">
+      <div>
+        <label for="ft">Feet of wall with cabinets</label>
+        <input type="number" id="ft" value="20" min="1" max="200" step="any" inputmode="decimal">
+        <input type="range" id="ftslide" min="6" max="48" step="1" value="20" aria-label="Linear feet slider">
+        <p class="hint" id="fthint">A 10 × 10 ft L-shaped kitchen is 20 ft. Count each wall once, including appliance spaces.</p>
+      </div>
+      <div>
+        <label for="region">US Region / Labor Cost Tier</label>
+        <select id="region">
+          <option value="avg" selected>National Average · 1.00×</option>
+          <option value="low">South / Midwest · 0.88×</option>
+          <option value="high">Northeast / West Coast · 1.18×</option>
+          <option value="metro">Major Metro · 1.30×</option>
+        </select>
+        <p class="hint" id="regionhint">National Average labor, 1.00×. Cabinet prices stay at the national 2026 averages.</p>
+      </div>
+    </div>
+
+    <div class="tiers" id="tiers" aria-live="polite">
+      <div class="tier" data-tier="diy"><span class="name">DIY Plywood Build</span><b id="t-diy"></b><small>Sheet goods, hardware, your labor</small></div>
+      <div class="tier" data-tier="stock"><span class="name">Stock cabinets, installed</span><b id="t-stock"></b><small>Materials and pro install</small></div>
+      <div class="tier" data-tier="semi"><span class="name">Semi-Custom Cabinets</span><b id="t-semi"></b><small>Installed materials and labor</small></div>
+      <div class="tier" data-tier="custom"><span class="name">Full Custom Cabinets</span><b id="t-custom"></b><small>Installed materials and labor</small></div>
+    </div>
+    <p class="note" id="lfnote"></p>
+  </div>
+
+  <p class="attr">Powered by <a href="https://cabinetcalculator.com/kitchen-cabinet-cost-calculator/" target="_blank" rel="noopener">Cabinet Calculator</a></p>
+</div>
+
+<script is:inline set:html={costcore + '\n' + data}></script>
+<script is:inline>
+{
+const $=s=>document.querySelector(s);
+const usd=x=>'$'+Math.round(x).toLocaleString('en-US');
+const rnd=x=>{const s=x<1000?10:100;return Math.round(x/s)*s};
+const rng=([a,b])=>{const x=rnd(a),y=rnd(b);return x===y?usd(x):usd(x)+' to '+usd(y)};
+let ftIn=20, layoutId=COST_DEFAULT_PRESET, lastLayout=COST_DEFAULT_PRESET;
+function writeLens(){
+  $('#ft').value=ftIn;
+  $('#ftslide').value=Math.min(48,Math.max(6,Math.round(ftIn)));
+}
+function markPreset(){
+  document.querySelectorAll('.preset').forEach(b=>b.setAttribute('aria-pressed',b.dataset.preset===layoutId?'true':'false'));
+}
+function applyPreset(id){
+  const p=costPresetById(id);if(!p)return;
+  layoutId=id;lastLayout=id;ftIn=p.lf;
+  writeLens();markPreset();calc();
+}
+function read(){
+  const raw=parseFloat($('#ft').value);
+  ftIn=isFinite(raw)&&raw>0?Math.min(raw,200):ftIn;
+}
+function stockInstalled(lf, laborMult){
+  const stock=PR.TIERS.find(t=>t.k==='stock');
+  return [(stock.cab[0]+stock.labor[0]*laborMult)*lf,(stock.cab[1]+stock.labor[1]*laborMult)*lf];
+}
+function calc(){
+  read();
+  const match=costMatchPreset(ftIn);
+  layoutId=match?match.id:'custom';
+  if(match)lastLayout=match.id;
+  markPreset();
+  const region=costRegionById($('#region').value);
+  const E=estimateKitchenCost({lf:ftIn,region:region.id,addons:[],shape:(match||costPresetById(lastLayout)||{}).shape,install:'pro'},PR);
+  $('#t-diy').textContent=rng(E.tiers.diy.total);
+  $('#t-stock').textContent=rng(stockInstalled(E.lf,E.laborMult));
+  $('#t-semi').textContent=rng(E.tiers.semi.total);
+  $('#t-custom').textContent=rng(E.tiers.custom.total);
+  $('#regionhint').textContent=`${region.name} labor, ${region.mult.toFixed(2)}×. Cabinet prices stay at the national 2026 averages.`;
+  $('#lfnote').textContent=`Based on ${E.lf} linear ft. Countertops, sink and appliances are extra. Ranges are wide because quality, brand and region vary.`;
+  broadcastHeight();
+}
+function broadcastHeight(){
+  const root=document.getElementById('embed-root');
+  const height=Math.ceil((root?root.getBoundingClientRect().height:0)+4);
+  try{parent.postMessage({type:'cabinetcalculator-embed-height',height},'*')}catch(e){}
+}
+document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click',()=>applyPreset(b.dataset.preset)));
+$('#ft').addEventListener('input',()=>{read();writeLens();calc()});
+$('#ftslide').addEventListener('input',()=>{ftIn=+($('#ftslide').value);writeLens();calc()});
+$('#region').addEventListener('change',calc);
+applyPreset(COST_DEFAULT_PRESET);
+window.addEventListener('load',broadcastHeight);
+window.addEventListener('resize',broadcastHeight);
+if(typeof ResizeObserver==='function')new ResizeObserver(broadcastHeight).observe(document.documentElement);
+}
+</script>
+</body>
+</html>

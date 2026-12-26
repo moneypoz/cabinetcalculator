@@ -1,0 +1,17 @@
+# Keep ordinary pages from being framed. The embed widget is the exception:
+# third-party blogs and contractor sites need to load /embed/* in an iframe.
+/*
+  X-Frame-Options: SAMEORIGIN
+  X-Content-Type-Options: nosniff
+
+/embed/*
+  ! X-Frame-Options
+  Content-Security-Policy: frame-ancestors *
+
+/embed/kitchen-cabinet-cost
+  ! X-Frame-Options
+  Content-Security-Policy: frame-ancestors *
+
+/embed/kitchen-cabinet-cost/
+  ! X-Frame-Options
+  Content-Security-Policy: frame-ancestors *

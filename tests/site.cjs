@@ -230,11 +230,17 @@ htmlFiles.forEach(file => {
   if (/cabinetcal/i.test(stripped)) bad('CabinetCal brand', rel);
   if (rel.endsWith(path.join('dist', '404.html')) || rel.endsWith('dist/404.html')) return;
   const url = pageUrl(file);
+  if (url === 'https://cabinetcalculator.com/embed/kitchen-cabinet-cost/') {
+    if (locs.includes(url)) bad('embed widget in sitemap', url);
+    if (!html.includes('noindex, follow')) bad('embed widget missing noindex', rel);
+    return;
+  }
   if (!locs.includes(url)) bad('sitemap missing', url);
 });
-['https://cabinetcalculator.com/about/', 'https://cabinetcalculator.com/privacy/', 'https://cabinetcalculator.com/plywood-sheet-calculator/', 'https://cabinetcalculator.com/shelf-spacing-calculator/', 'https://cabinetcalculator.com/how-to/', 'https://cabinetcalculator.com/how-to/build-a-plywood-drawer-box/', 'https://cabinetcalculator.com/how-to/overlay-vs-inset-cabinet-doors/', 'https://cabinetcalculator.com/how-to/paint-reface-or-replace-kitchen-cabinets/', 'https://cabinetcalculator.com/drawer-box-calculator/', 'https://cabinetcalculator.com/cabinet-filler-strip-calculator/', 'https://cabinetcalculator.com/cabinet-refacing-cost-calculator/', 'https://cabinetcalculator.com/kitchen-cabinet-cost-calculator/'].forEach(url => {
+['https://cabinetcalculator.com/about/', 'https://cabinetcalculator.com/privacy/', 'https://cabinetcalculator.com/embed/', 'https://cabinetcalculator.com/plywood-sheet-calculator/', 'https://cabinetcalculator.com/shelf-spacing-calculator/', 'https://cabinetcalculator.com/how-to/', 'https://cabinetcalculator.com/how-to/build-a-plywood-drawer-box/', 'https://cabinetcalculator.com/how-to/overlay-vs-inset-cabinet-doors/', 'https://cabinetcalculator.com/how-to/paint-reface-or-replace-kitchen-cabinets/', 'https://cabinetcalculator.com/drawer-box-calculator/', 'https://cabinetcalculator.com/cabinet-filler-strip-calculator/', 'https://cabinetcalculator.com/cabinet-refacing-cost-calculator/', 'https://cabinetcalculator.com/kitchen-cabinet-cost-calculator/'].forEach(url => {
   if (!locs.includes(url)) bad('sitemap required', url);
 });
+if (locs.includes('https://cabinetcalculator.com/embed/kitchen-cabinet-cost/')) bad('embed widget in sitemap');
 
 const ply = load('dist/plywood-sheet-calculator/index.html', 'https://cabinetcalculator.com/plywood-sheet-calculator/');
 const pd = ply.window.document;
@@ -376,7 +382,9 @@ if (!fillerHtml.includes('BreadcrumbList') || !fillerHtml.includes('"@type":"FAQ
   if (!html.includes('id="u-in"') || !html.includes('id="u-mm"')) bad('units toggle missing', f);
 });
 if (!read('dist/index.html').includes('href="/cabinet-refacing-cost-calculator/"')) bad('footer missing refacing calculator');
+if (!read('dist/index.html').includes('href="/embed/"')) bad('footer missing embed calculator');
 if (!read('dist/cabinet-refacing-cost-calculator/index.html').includes('Cabinet refacing cost calculator')) bad('reface footer label');
+if (!read('dist/kitchen-cabinet-cost-calculator/index.html').includes('href="/embed/"')) bad('cost page missing embed link');
 
 console.log(errs ? `site checks: ${errs} errors` : 'site checks: ok');
 process.exitCode = errs ? 1 : 0;
