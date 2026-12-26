@@ -19,6 +19,13 @@ console.log('summary:',[...d.querySelectorAll('.sum .big')].map(x=>x.textContent
 console.log('table:',[...d.querySelectorAll('#ct tbody tr')].map(r=>r.cells[0].firstChild.textContent+': '+r.cells[1].querySelector('b').textContent+' / '+r.cells[2].querySelector('b').textContent).join(' | '));
 if(!d.querySelector('#warn').hidden)bad('default shows a warning');
 if(d.querySelector('#s-diy').textContent!==rng(D.diy))bad('summary DIY',d.querySelector('#s-diy').textContent);
+if(!d.querySelector('.preset[data-preset="lshape"][aria-pressed="true"]'))bad('default L-shape preset');
+if(d.querySelectorAll('.preset').length!==4)bad('preset count',d.querySelectorAll('.preset').length);
+if(d.querySelectorAll('.tier').length!==4)bad('tier count',d.querySelectorAll('.tier').length);
+if(!d.querySelector('.tier[data-tier="semi"][aria-pressed="true"]'))bad('default semi tier');
+if(!d.querySelector('#t-diy').textContent||!d.querySelector('#t-semi').textContent)bad('tier totals blank');
+if(!/#region/.test(read(C))||!d.querySelector('#region'))bad('region selector');
+if(d.querySelector('#signup-email')&&d.querySelector('#calc')&&d.querySelector('#calc').contains(d.querySelector('#signup-email')))bad('email gate inside calculator');
 // FAQ text says what the calculator shows for the same kitchen
 const faq=[...d.querySelectorAll('.faq-a')].map(p=>p.textContent).join(' ');
 const T=k=>D.tiers.find(t=>t.k===k);
