@@ -131,6 +131,15 @@ try {
   if (/a ft/.test(cd.querySelector('#ct').textContent)) bad('cost per ft stayed imperial', cd.querySelector('#ct').textContent);
   if (cd.querySelector('#s-diy').textContent === '–') bad('cost mm diy blank');
 
+  const reface = load('cabinet-refacing-cost-calculator/index.html', 'mm');
+  const rd = reface.window.document;
+  const refaceFt = parseFloat(rd.querySelector('#ft').value);
+  if (!(refaceFt > 5 && refaceFt < 7)) bad('reface mm length treated 20 ft as 20 m', rd.querySelector('#ft').value);
+  if (!/Linear meters/.test(rd.querySelector('#ftlab').textContent)) bad('reface mm label', rd.querySelector('#ftlab').textContent);
+  if (!/a m/.test(rd.querySelector('#breakdown').textContent)) bad('reface per m label', rd.querySelector('#breakdown').textContent);
+  if (/a ft/.test(rd.querySelector('#breakdown').textContent)) bad('reface per ft stayed imperial', rd.querySelector('#breakdown').textContent);
+  if (!rd.querySelector('#t-replace') || rd.querySelector('#t-replace').textContent === '') bad('reface mm totals blank');
+
   const ply = load('plywood-sheet-calculator/index.html', 'mm');
   const pd = ply.window.document;
   if (!pd.querySelector('#cl tbody tr')) bad('plywood mm empty cut list');
@@ -167,6 +176,7 @@ try {
     ['kitchen-cabinet-calculator/index.html', '#cabl'],
     ['cabinet-door-calculator/index.html', '#big'],
     ['kitchen-cabinet-cost-calculator/index.html', '#s-stock'],
+    ['cabinet-refacing-cost-calculator/index.html', '#t-pro'],
     ['plywood-sheet-calculator/index.html', '#sum'],
     ['shelf-spacing-calculator/index.html', '#big'],
     ['drawer-box-calculator/index.html', '#big'],

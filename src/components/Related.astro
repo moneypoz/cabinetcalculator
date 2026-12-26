@@ -9,6 +9,7 @@ const TOOLS = [
   { href: '/plywood-sheet-calculator/', key: 'ply', title: 'Plywood sheets' },
   { href: '/shelf-spacing-calculator/', key: 'shelf', title: 'Shelf spacing' },
   { href: '/kitchen-cabinet-cost-calculator/', key: 'cost', title: 'Cost' },
+  { href: '/cabinet-refacing-cost-calculator/', key: 'reface', title: 'Refacing cost' },
   { href: '/drawer-box-calculator/', key: 'drawer', title: 'Drawer boxes' },
   { href: '/cabinet-filler-strip-calculator/', key: 'filler', title: 'Filler strips' },
 ];
@@ -20,6 +21,7 @@ const COPY: Record<string, Record<string, string>> = {
     ply: 'Boxes or panels, and how many sheets to buy.',
     shelf: 'Even gaps and the shelf-pin holes.',
     cost: 'What it costs to build, or to buy.',
+    reface: 'Paint, reface or replace the cabinets you have.',
   },
   kitchen: {
     cut: 'One cabinet, any size, with the build steps.',
@@ -27,6 +29,7 @@ const COPY: Record<string, Record<string, string>> = {
     ply: 'Sheet count for boxes you already sized.',
     shelf: 'Space the shelves and check the span.',
     cost: 'Price this kitchen before you buy the plywood.',
+    reface: 'Keep the boxes and price a reface instead.',
   },
   doors: {
     cut: 'The whole box: every part, plywood and a diagram.',
@@ -34,6 +37,7 @@ const COPY: Record<string, Record<string, string>> = {
     ply: 'How many sheets the boxes take.',
     shelf: 'Even gaps and pin holes for the shelves.',
     cost: 'Compare building the kitchen with buying it.',
+    reface: 'Price new doors as a reface, or keep painting.',
   },
   ply: {
     cut: 'Doors, drawers and a toe kick, not just the box.',
@@ -41,6 +45,7 @@ const COPY: Record<string, Record<string, string>> = {
     doors: 'Door sizes and how many hinges to buy.',
     shelf: 'Where the shelves sit, and whether they sag.',
     cost: 'What the kitchen costs to build or to buy.',
+    reface: 'See if refacing beats buying new boxes.',
   },
   shelf: {
     cut: 'Every part of the box, not just the shelves.',
@@ -48,6 +53,7 @@ const COPY: Record<string, Record<string, string>> = {
     doors: 'Door sizes for the cabinet these shelves go in.',
     ply: 'How many sheets those shelves take.',
     cost: 'What the kitchen costs before you buy plywood.',
+    reface: 'Compare painting, refacing and replacement.',
   },
   cost: {
     cut: 'Size one cabinet and see every part.',
@@ -55,6 +61,15 @@ const COPY: Record<string, Record<string, string>> = {
     doors: 'Door sizes and how many hinges to buy.',
     ply: 'Sheets for the boxes, with a cut layout.',
     shelf: 'Even shelf gaps and a sag check.',
+    reface: 'Keep these boxes? Compare refacing with replacing.',
+  },
+  reface: {
+    cut: 'Size one cabinet and see every part.',
+    kitchen: 'Turn the length into cabinet sizes and a cut list.',
+    doors: 'Door sizes and how many hinges to buy.',
+    ply: 'Sheets for the boxes, with a cut layout.',
+    shelf: 'Even shelf gaps and a sag check.',
+    cost: 'Price a full replacement on the same 10 × 10 kitchen.',
   },
 };
 const items = TOOLS.filter(t => t.key !== current);
@@ -67,6 +82,7 @@ const ICONS: Record<string, string> = {
   shelf: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M20 4v16M4 8h16M4 14h16M4 20h16"/></svg>',
   drawer: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1"/><path d="M4 12h16M10 9h4"/></svg>',
   filler: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M20 4v16"/><rect x="8" y="6" width="8" height="12" rx="1"/></svg>',
+  reface: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 12h16M12 4v16"/><path d="M8 8h2M14 16h2"/></svg>',
 };
 ---
 <section class="band" id="related" style="padding-top:0">
