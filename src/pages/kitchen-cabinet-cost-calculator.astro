@@ -304,11 +304,35 @@ const perM=v=>v/FT_M;
 const lenLab=ft=>ccIsMm()?((ft*FT_M).toFixed(3).replace(/0+$/,'').replace(/\.$/,'')+' m'):(ft+' ft');
 const perLab=()=>ccIsMm()?'a m':'a ft';
 const showLen=ft=>ccIsMm()?+(ft*FT_M).toFixed(3):ft;
+function clampFt(ft){return Math.min(200,Math.max(1,ft))}
+function clampRun(ft){return Math.min(200,Math.max(0,ft))}
+function parseLen(sel){
+  const v=parseFloat($(sel).value);
+  return isFinite(v)?v:null;
+}
+function toFt(display){return ccIsMm()?display/FT_M:display}
+function syncSlide(){
+  $('#ftslide').value=Math.min(48,Math.max(6,Math.round(ftIn)));
+}
 function writeLens(){
   $('#ft').value=showLen(ftIn);
   $('#baseft').value=showLen(baseIn);
   $('#wallft').value=showLen(wallIn);
-  $('#ftslide').value=Math.min(48,Math.max(6,Math.round(ftIn)));
+  syncSlide();
+}
+function writeRuns(){
+  $('#baseft').value=showLen(baseIn);
+  $('#wallft').value=showLen(wallIn);
+}
+function commitLens(){
+  const raw=$('#ft').value, v=parseFloat(raw);
+  if(String(raw).trim()===''||!isFinite(v))ftIn=clampFt(ftIn);
+  else ftIn=clampFt(toFt(v));
+  const bRaw=$('#baseft').value, wRaw=$('#wallft').value, b=parseFloat(bRaw), w=parseFloat(wRaw);
+  if(String(bRaw).trim()!==''&&isFinite(b))baseIn=clampRun(toFt(b));
+  if(String(wRaw).trim()!==''&&isFinite(w))wallIn=clampRun(toFt(w));
+  writeLens();
+  calc();
 }
 function selectedAddons(){return ['tearout','hardware','trim'].filter(id=>$('#add-'+id).checked)}
 function setMode(m){
@@ -334,12 +358,12 @@ function readRunsFromTotal(){
   if(p&&p.lf){baseIn=+(ftIn*p.baseLf/p.lf).toFixed(3);wallIn=+(ftIn-baseIn).toFixed(3)}
   else{baseIn=+(ftIn*0.6).toFixed(3);wallIn=+(ftIn-baseIn).toFixed(3)}
 }
-function read(){const n=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:d};
-  const raw=n('#ft',ccIsMm()?ftIn*FT_M:ftIn);
-  ftIn=ccIsMm()?Math.min(raw/FT_M,200):Math.min(raw,200);
-  const bRaw=parseFloat($('#baseft').value),wRaw=parseFloat($('#wallft').value);
-  if(isFinite(bRaw)&&bRaw>=0)baseIn=ccIsMm()?bRaw/FT_M:bRaw;
-  if(isFinite(wRaw)&&wRaw>=0)wallIn=ccIsMm()?wRaw/FT_M:wRaw;
+function read(){
+  const raw=parseLen('#ft');
+  if(raw!=null&&raw>0)ftIn=Math.min(toFt(raw),200);
+  const bRaw=parseLen('#baseft'),wRaw=parseLen('#wallft');
+  if(bRaw!=null&&bRaw>=0)baseIn=toFt(bRaw);
+  if(wRaw!=null&&wRaw>=0)wallIn=toFt(wRaw);
   st={ft:ftIn,shape:+$('#shape').value,fridge:+$('#fridge').value,range:+$('#range').value,sink:+$('#sink').value,dw:+$('#dw').value,uh:+$('#uh').value,slide:$('#slide').value}}
 function calc(){
   read();const C=cost(st),bad=[];
@@ -408,9 +432,15 @@ document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click',()=>a
 document.querySelectorAll('.tier').forEach(b=>b.addEventListener('click',()=>{tierId=b.dataset.tier;calc()}));
 $('#inst-diy').addEventListener('click',()=>{stockInstall='diy';$('#inst-diy').setAttribute('aria-pressed','true');$('#inst-pro').setAttribute('aria-pressed','false');calc()});
 $('#inst-pro').addEventListener('click',()=>{stockInstall='pro';$('#inst-pro').setAttribute('aria-pressed','true');$('#inst-diy').setAttribute('aria-pressed','false');calc()});
-$('#ft').addEventListener('input',()=>{if(syncing)return;syncing=true;read();readRunsFromTotal();writeLens();syncing=false;calc()});
+$('#ft').addEventListener('input',()=>{if(syncing)return;syncing=true;read();if(parseLen('#ft')!=null&&parseLen('#ft')>0){readRunsFromTotal();writeRuns()}syncSlide();syncing=false;calc()});
+$('#ft').addEventListener('change',commitLens);
+$('#ft').addEventListener('blur',commitLens);
 $('#ftslide').addEventListener('input',()=>{ftIn=+($('#ftslide').value);readRunsFromTotal();writeLens();calc()});
-['#baseft','#wallft'].forEach(s=>$(s).addEventListener('input',()=>{if(syncing)return;syncing=true;read();ftIn=costLfFromRuns(baseIn,wallIn);writeLens();syncing=false;calc()}));
+['#baseft','#wallft'].forEach(s=>{
+  $(s).addEventListener('input',()=>{if(syncing)return;syncing=true;read();ftIn=costLfFromRuns(baseIn,wallIn);$('#ft').value=showLen(ftIn);syncSlide();syncing=false;calc()});
+  $(s).addEventListener('change',commitLens);
+  $(s).addEventListener('blur',commitLens);
+});
 ['#shape','#fridge','#range','#sink','#dw','#uh','#slide','#region','#add-tearout','#add-hardware','#add-trim'].forEach(s=>$(s).addEventListener('input',calc));
 ccMountUnits(()=>{
   const mm=ccIsMm();

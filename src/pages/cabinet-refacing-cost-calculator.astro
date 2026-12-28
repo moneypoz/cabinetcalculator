@@ -242,9 +242,33 @@ const FT_M=0.3048;
 const perM=v=>v/FT_M;
 const lenLab=ft=>ccIsMm()?((ft*FT_M).toFixed(3).replace(/0+$/,'').replace(/\.$/,'')+' m'):(ft+' ft');
 const showLen=ft=>ccIsMm()?+(ft*FT_M).toFixed(3):ft;
+function clampFt(ft){return Math.min(200,Math.max(1,ft))}
+function parseFtField(){
+  const v=parseFloat($('#ft').value);
+  if(!isFinite(v)||v<=0)return null;
+  return ccIsMm()?v/FT_M:v;
+}
+function syncSlide(){
+  $('#ftslide').value=Math.min(48,Math.max(6,Math.round(ftIn)));
+}
 function writeLens(){
   $('#ft').value=showLen(ftIn);
-  $('#ftslide').value=Math.min(48,Math.max(6,Math.round(ftIn)));
+  syncSlide();
+}
+function commitFt(){
+  const raw=$('#ft').value, v=parseFloat(raw);
+  if(String(raw).trim()===''||!isFinite(v))ftIn=clampFt(ftIn);
+  else ftIn=clampFt(ccIsMm()?v/FT_M:v);
+  writeLens();
+  calc();
+}
+function commitCount(sel,max){
+  const el=$(sel), raw=String(el.value).trim();
+  if(raw===''){calc();return}
+  const v=parseFloat(raw);
+  if(!isFinite(v)||v<0){el.value='';calc();return}
+  el.value=String(Math.min(max,Math.max(0,Math.round(v))));
+  calc();
 }
 function selectedAddons(){return ['drawers','hardware','trim'].filter(id=>$('#add-'+id).checked)}
 function setMode(m){
@@ -267,9 +291,8 @@ function applyPreset(id){
   writeLens();markPreset();calc();
 }
 function read(){
-  const n=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:d};
-  const raw=n('#ft',ccIsMm()?ftIn*FT_M:ftIn);
-  ftIn=ccIsMm()?Math.min(raw/FT_M,200):Math.min(raw,200);
+  const parsed=parseFtField();
+  if(parsed!=null)ftIn=Math.min(parsed,200);
   if(mode==='a'){
     const d=parseFloat($('#doors').value), r=parseFloat($('#drawers').value);
     doorsOver=isFinite(d)&&d>=0?d:null;
@@ -316,9 +339,15 @@ $('#m-s').addEventListener('click',()=>setMode('s'));
 $('#m-a').addEventListener('click',()=>setMode('a'));
 document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click',()=>applyPreset(b.dataset.preset)));
 document.querySelectorAll('.tier').forEach(b=>b.addEventListener('click',()=>{pathId=b.dataset.tier;calc()}));
-$('#ft').addEventListener('input',()=>{if(syncing)return;syncing=true;read();writeLens();syncing=false;calc()});
+$('#ft').addEventListener('input',()=>{if(syncing)return;calc();syncSlide()});
+$('#ft').addEventListener('change',commitFt);
+$('#ft').addEventListener('blur',commitFt);
 $('#ftslide').addEventListener('input',()=>{ftIn=+($('#ftslide').value);writeLens();calc()});
 ['#material','#region','#add-drawers','#add-hardware','#add-trim','#doors','#drawers'].forEach(s=>$(s).addEventListener('input',calc));
+$('#doors').addEventListener('change',()=>commitCount('#doors',200));
+$('#doors').addEventListener('blur',()=>commitCount('#doors',200));
+$('#drawers').addEventListener('change',()=>commitCount('#drawers',120));
+$('#drawers').addEventListener('blur',()=>commitCount('#drawers',120));
 ccMountUnits(()=>{
   const mm=ccIsMm();
   $('#ftlab').textContent=mm?'Linear meters of cabinets':'Linear feet of cabinets';
