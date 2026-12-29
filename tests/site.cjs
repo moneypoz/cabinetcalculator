@@ -375,6 +375,8 @@ else {
   if (!fillerGuideHtml.includes('/cabinet-filler-strip-calculator/') || !fillerGuideHtml.includes('/kitchen-cabinet-calculator/') || !fillerGuideHtml.includes('/cabinet-door-calculator/') || !fillerGuideHtml.includes('/how-to/overlay-vs-inset-cabinet-doors/') || !fillerGuideHtml.includes('/how-to/build-a-plywood-drawer-box/') || !fillerGuideHtml.includes('/how-to/')) bad('filler how-to links');
   if (!fillerGuideHtml.includes('2-1/2') || !fillerGuideHtml.includes('2-5/8') || !fillerGuideHtml.includes('2-3/8') || !fillerGuideHtml.includes('95-1/2') || !fillerGuideHtml.includes('3 in × 36 in') || !fillerGuideHtml.includes('3/8') || !fillerGuideHtml.includes('2-3/4')) bad('filler how-to worked sizes');
   if (fillerGuideHtml.includes('set a compass to the 2-5/8') || fillerGuideHtml.includes('Set a compass to the 2-5/8') || fillerGuideHtml.includes('widest gap sets the scribe')) bad('filler how-to old compass setting');
+  if (fillerGuideHtml.includes('Top view of the tapered gap') || fillerGuideHtml.includes('36 in wall cabinets')) bad('filler how-to diagram or cabinet wording');
+  if (!fillerGuideHtml.includes('Close-up of the gap') || !fillerGuideHtml.includes('36 in tall cabinets')) bad('filler how-to close-up or tall cabinets');
   if (!fgd.querySelector('.wrap.guide')) bad('filler how-to guide column');
   if ([...fgd.querySelectorAll('svg[role="img"]')].length < 2) bad('filler how-to svg count');
   const fillerGuideBuy = fgd.querySelector('.buy');

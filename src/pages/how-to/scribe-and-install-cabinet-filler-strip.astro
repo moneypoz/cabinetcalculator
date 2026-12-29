@@ -86,6 +86,7 @@ const schema = [
 .steps h3{margin:0 0 6px}
 .buywrap{margin-top:28px}
 .cmp td,.cmp th{vertical-align:top}
+.cmp td.val{white-space:nowrap}
 .faq h3{margin-top:16px}
 .faq p{margin:6px 0 0}
 </style>
@@ -170,9 +171,9 @@ const schema = [
 <section class="wide">
   <h2>Two drawings to keep at the wall</h2>
   <figure class="figbox">
-    <svg viewBox="0 0 400 620" role="img" aria-labelledby="gap-title gap-desc">
+    <svg viewBox="0 0 400 696" role="img" aria-labelledby="gap-title gap-desc">
       <title id="gap-title">Cabinet run against a wavy wall with a tapered filler gap</title>
-      <desc id="gap-desc">Front view of three wall cabinets, 30, 30, and 33 inches, on a 95-1/2 inch wall. The filler gap measures 2-5/8 inches at the top, 2-1/2 inches at the middle, and 2-3/8 inches at the bottom. The wall is out of plumb by 1/4 inch.</desc>
+      <desc id="gap-desc">Front view of three 36 inch tall cabinets, 30, 30, and 33 inches, on a 95-1/2 inch wall. The filler gap measures 2-5/8 inches at the top, 2-1/2 inches at the middle, and 2-3/8 inches at the bottom. The wall is out of plumb by 1/4 inch. A second front-view close-up shows the gap wider at the top and tighter at the bottom.</desc>
       <text x="200" y="24" text-anchor="middle" fill="var(--ink)" font-size="16" font-family="Barlow Semi Condensed, sans-serif">Front view of the 95-1/2 in run</text>
       <text x="200" y="42" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">30 + 30 + 33 in cabinets, one filler at the wall</text>
       <rect x="16" y="58" width="62" height="250" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.6"/>
@@ -202,18 +203,25 @@ const schema = [
       <text x="200" y="332" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif">Cabinets 93 in. Planned filler 2-1/2 in.</text>
       <text x="200" y="350" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Out of plumb: 2-5/8 − 2-3/8 = 1/4 in</text>
 
-      <text x="200" y="384" text-anchor="middle" fill="var(--ink)" font-size="16" font-family="Barlow Semi Condensed, sans-serif">Top view of the tapered gap</text>
-      <rect x="28" y="404" width="188" height="88" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.6"/>
-      <text x="122" y="454" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif">33 in cabinet</text>
-      <path d="M216 404 L268 404 L244 492 L216 492 Z" fill="var(--acc)" opacity=".22" stroke="var(--acc)" stroke-width="1.2"/>
-      <path d="M268 404 L244 492" fill="none" stroke="var(--ink)" stroke-width="2.2"/>
-      <text x="292" y="430" fill="var(--mut)" font-size="12" font-family="Barlow, sans-serif">wall</text>
-      <text x="292" y="456" fill="var(--acc)" font-size="12" font-family="Barlow, sans-serif">2-5/8 in</text>
-      <text x="292" y="484" fill="var(--acc)" font-size="12" font-family="Barlow, sans-serif">2-3/8 in</text>
-      <text x="200" y="518" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Barlow, sans-serif">Gap wider at the top, tighter at the bottom</text>
-      <text x="200" y="538" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Rip a little wider than the 2-5/8 in widest gap</text>
-      <text x="200" y="568" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif">Stock: 3 in × 36 in, then rip and scribe</text>
-      <text x="200" y="590" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">95-1/2 in wall − 93 in cabinets = 2-1/2 in</text>
+      <text x="200" y="384" text-anchor="middle" fill="var(--ink)" font-size="15" font-family="Barlow Semi Condensed, sans-serif">Close-up of the gap</text>
+      <text x="200" y="402" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Front view, taper exaggerated</text>
+      <rect x="36" y="418" width="150" height="168" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.6"/>
+      <text x="111" y="508" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif">33 in cabinet</text>
+      <path d="M186 418 L248 418 L214 586 L186 586 Z" fill="var(--acc)" opacity=".22"/>
+      <path d="M248 418 L214 586" fill="none" stroke="var(--ink)" stroke-width="2.2"/>
+      <text x="268" y="456" fill="var(--mut)" font-size="12" font-family="Barlow, sans-serif">wall</text>
+      <line x1="186" y1="430" x2="246" y2="430" stroke="var(--acc)" stroke-width="1.3"/>
+      <line x1="186" y1="424" x2="186" y2="436" stroke="var(--acc)" stroke-width="1.3"/>
+      <line x1="246" y1="424" x2="246" y2="436" stroke="var(--acc)" stroke-width="1.3"/>
+      <text x="268" y="434" fill="var(--acc)" font-size="12" font-family="Barlow, sans-serif">2-5/8 in top</text>
+      <line x1="186" y1="574" x2="216" y2="574" stroke="var(--acc)" stroke-width="1.3"/>
+      <line x1="186" y1="568" x2="186" y2="580" stroke="var(--acc)" stroke-width="1.3"/>
+      <line x1="216" y1="568" x2="216" y2="580" stroke="var(--acc)" stroke-width="1.3"/>
+      <text x="268" y="578" fill="var(--acc)" font-size="12" font-family="Barlow, sans-serif">2-3/8 in bot</text>
+      <text x="200" y="612" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Barlow, sans-serif">Gap wider at the top, tighter at the bottom</text>
+      <text x="200" y="632" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Rip a little wider than the 2-5/8 in widest gap</text>
+      <text x="200" y="656" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif">Stock: 3 in × 36 in, then rip and scribe</text>
+      <text x="200" y="676" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">95-1/2 in wall − 93 in cabinets = 2-1/2 in</text>
     </svg>
     <figcaption>Worked run: 95-1/2 in wall, 93 in of cabinets, planned 2-1/2 in filler. Measured gaps 2-5/8 in top, 2-1/2 in middle, 2-3/8 in bottom. Out of plumb 1/4 in. Stock 3 in × 36 in.</figcaption>
   </figure>
@@ -275,13 +283,13 @@ const schema = [
     <table class="cmp">
       <thead><tr><th>Check</th><th>This example</th><th>Why it matters</th></tr></thead>
       <tbody>
-        <tr><td>Cabinets hung, level, and fastened</td><td>36 in wall cabinets</td><td>A filler cannot hide a cabinet that is still racked or tipped.</td></tr>
-        <tr><td>Planned filler from leftover</td><td>95-1/2 − 93 = 2-1/2 in</td><td>Same leftover math as the filler calculator.</td></tr>
-        <tr><td>Gap at top, middle, bottom</td><td>2-5/8, 2-1/2, 2-3/8 in</td><td>The widest gap sets the rip. The tightest gap is where the filler touches first.</td></tr>
-        <tr><td>Out of plumb</td><td>1/4 in</td><td>A straight rip will show a wedge of daylight.</td></tr>
-        <tr><td>Stock to buy</td><td>3 in × 36 in, 1 strip</td><td>Rip down from 3 in, starting from a strip that still has wood to spare.</td></tr>
-        <tr><td>Rip width</td><td>About 2-3/4 in</td><td>A little wider than the 2-5/8 in widest gap, then scribe.</td></tr>
-        <tr><td>Compass setting</td><td>2-3/4 − 2-3/8 = 3/8 in</td><td>Set the compass to the overlap at the tightest spot, then ride the wall.</td></tr>
+        <tr><td>Cabinets hung, level, and fastened</td><td class="val">36 in tall cabinets</td><td>A filler cannot hide a cabinet that is still racked or tipped.</td></tr>
+        <tr><td>Planned filler from leftover</td><td class="val">95-1/2 − 93 = 2-1/2 in</td><td>Same leftover math as the filler calculator.</td></tr>
+        <tr><td>Gap at top, middle, bottom</td><td class="val">2-5/8, 2-1/2, 2-3/8 in</td><td>The widest gap sets the rip. The tightest gap is where the filler touches first.</td></tr>
+        <tr><td>Out of plumb</td><td class="val">1/4 in</td><td>A straight rip will show a wedge of daylight.</td></tr>
+        <tr><td>Stock to buy</td><td class="val">3 in × 36 in, 1 strip</td><td>Rip down from 3 in, starting from a strip that still has wood to spare.</td></tr>
+        <tr><td>Rip width</td><td class="val">About 2-3/4 in</td><td>A little wider than the 2-5/8 in widest gap, then scribe.</td></tr>
+        <tr><td>Compass setting</td><td class="val">2-3/4 − 2-3/8 = 3/8 in</td><td>Set the compass to the overlap at the tightest spot, then ride the wall.</td></tr>
       </tbody>
     </table>
   </div>
