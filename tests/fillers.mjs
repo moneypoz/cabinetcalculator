@@ -94,6 +94,9 @@ if (!near(guideTop.leftover, 2.625) || ccFrIn(guideTop.leftover) !== '2 5/8') ba
 if (!near(guideMid.leftover, 2.5) || ccFrIn(guideMid.leftover) !== '2 1/2') bad('guide middle gap', guideMid.leftover);
 if (!near(guideBot.leftover, 2.375) || ccFrIn(guideBot.leftover) !== '2 3/8') bad('guide bottom gap', guideBot.leftover, ccFrIn(guideBot.leftover));
 if (!near(guideTop.leftover - guideBot.leftover, 0.25) || ccFrIn(0.25) !== '1/4') bad('guide out of plumb');
+if (!near(2.75 - guideBot.leftover, 0.375) || ccFrIn(0.375) !== '3/8') bad('guide scribe overlap');
+if (!/overlaps the cabinet edge at the tightest spot/.test(guidePlan.scribe || '')) bad('guide scribe note', guidePlan.scribe);
+if (/widest gap/.test(guidePlan.scribe || '') && /set a compass or scribe to the widest gap/.test(guidePlan.scribe || '')) bad('old widest-gap scribe note', guidePlan.scribe);
 
 console.log(errs ? `filler checks: ${errs} errors` : 'filler checks: ok');
 process.exitCode = errs ? 1 : 0;

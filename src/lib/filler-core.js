@@ -82,7 +82,7 @@ function fillerPlan(o) {
     errors, warnings, fillers, leftover, place, wall, cabinets: cabs, height,
     stockW, stockLen: stock.stockLen, stockQty: stock.stockQty, splice: stock.splice, spliceNote,
     stock: stockW + ' in × ' + stock.stockLen + ' in filler strip',
-    scribe: 'Walls are rarely plumb. Hold the filler against the wall, set a compass or scribe to the widest gap, and mark the wall line. Cut or plane to the line, then sand. A filler a hair wide is easier to fit than one that is short.',
+    scribe: 'Walls are rarely plumb. Rip the filler a little wider than the widest gap. Hold it flush with the cabinet face, pushed against the wall, and set a compass to how far it overlaps the cabinet edge at the tightest spot. Ride the wall to mark the line, cut or plane to it, then sand. A filler a hair wide is easier to fit than one that is short.',
   };
 }
 

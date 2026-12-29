@@ -373,7 +373,8 @@ else {
   if (!fillerGuideHtml.includes('"datePublished":"2026-12-29"') || !fillerGuideHtml.includes('"dateModified":"2026-12-29"')) bad('filler how-to dates');
   if (!fillerGuideHtml.includes('https://cabinetcalculator.com/how-to/scribe-and-install-cabinet-filler-strip/')) bad('filler how-to canonical');
   if (!fillerGuideHtml.includes('/cabinet-filler-strip-calculator/') || !fillerGuideHtml.includes('/kitchen-cabinet-calculator/') || !fillerGuideHtml.includes('/cabinet-door-calculator/') || !fillerGuideHtml.includes('/how-to/overlay-vs-inset-cabinet-doors/') || !fillerGuideHtml.includes('/how-to/build-a-plywood-drawer-box/') || !fillerGuideHtml.includes('/how-to/')) bad('filler how-to links');
-  if (!fillerGuideHtml.includes('2-1/2') || !fillerGuideHtml.includes('2-5/8') || !fillerGuideHtml.includes('2-3/8') || !fillerGuideHtml.includes('95-1/2') || !fillerGuideHtml.includes('3 in × 36 in')) bad('filler how-to worked sizes');
+  if (!fillerGuideHtml.includes('2-1/2') || !fillerGuideHtml.includes('2-5/8') || !fillerGuideHtml.includes('2-3/8') || !fillerGuideHtml.includes('95-1/2') || !fillerGuideHtml.includes('3 in × 36 in') || !fillerGuideHtml.includes('3/8') || !fillerGuideHtml.includes('2-3/4')) bad('filler how-to worked sizes');
+  if (fillerGuideHtml.includes('set a compass to the 2-5/8') || fillerGuideHtml.includes('Set a compass to the 2-5/8') || fillerGuideHtml.includes('widest gap sets the scribe')) bad('filler how-to old compass setting');
   if (!fgd.querySelector('.wrap.guide')) bad('filler how-to guide column');
   if ([...fgd.querySelectorAll('svg[role="img"]')].length < 2) bad('filler how-to svg count');
   const fillerGuideBuy = fgd.querySelector('.buy');
@@ -407,6 +408,13 @@ fillerLinks.forEach(a => { linkOk(a, 'filler'); if (!a.parentElement.classList.c
 if (!fd.querySelector('#big') || !/3/.test(fd.querySelector('#big').textContent)) bad('filler default', fd.querySelector('#big') && fd.querySelector('#big').textContent);
 const fillerHtml = read('dist/cabinet-filler-strip-calculator/index.html');
 if (!fillerHtml.includes('BreadcrumbList') || !fillerHtml.includes('"@type":"FAQPage"')) bad('filler schema');
+if (!fillerHtml.includes('overlaps the cabinet edge at the tightest spot')) bad('filler calculator scribe copy');
+if (fillerHtml.includes('set a compass to the widest gap') || fillerHtml.includes('set a compass or scribe to the widest gap')) bad('filler calculator old scribe copy');
+{
+  const fillerFaq = [...fd.querySelectorAll('#faq p')].map(p => p.textContent).join(' ');
+  const fillerLd = [...fd.querySelectorAll('script[type="application/ld+json"]')].map(s => JSON.parse(s.textContent)).flat().find(x => x['@type'] === 'FAQPage');
+  if (!fillerLd || fillerLd.mainEntity.map(q => q.acceptedAnswer.text).join(' ') !== fillerFaq) bad('filler FAQ schema differs from the page');
+}
 
 ['dist/index.html', 'dist/plywood-sheet-calculator/index.html', 'dist/shelf-spacing-calculator/index.html', 'dist/cabinet-door-calculator/index.html', 'dist/kitchen-cabinet-calculator/index.html', 'dist/kitchen-cabinet-cost-calculator/index.html', 'dist/cabinet-refacing-cost-calculator/index.html'].forEach(f => {
   const html = read(f);
