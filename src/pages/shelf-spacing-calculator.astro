@@ -17,6 +17,7 @@ const faq = [
   ['How far apart should shelf brackets be?', 'Keep the span short enough that the shelf stays straight. For a 3/4 plywood shelf, 11-1/4 in deep, with a kitchen load of 20 lb on each foot, this page’s sag check is happy to about 30 in (762 mm). Past 32 in, glue a 3/4 × 1-1/2 hardwood strip on the front edge. Past 36 in, add a center bracket, a cleat, or a divider. MDF and particleboard need closer supports, around 23 to 25 in. Books are heavier, so a loaded plywood shelf wants a span closer to 24 in. Enter your own length, material, and load, and the warning will tell you if this shelf is past the limit.'],
   ['Does 3/4 plywood really measure 3/4 inch?', 'Usually no. Most 3/4 plywood measures 23/32 in (about 18.3 mm), and 1/2 plywood measures 15/32 in. This calculator uses those actual thicknesses, so the clear openings come out a hair larger than a plan that assumes a full 3/4. Two full 3/4 in shelves in a 30 in opening would leave 9-1/2 in. Real 23/32 plywood leaves a hair more. Measure a scrap if you want to be sure, and keep that number in mind when you mark the holes.'],
   ['How do I measure shelf-pin holes from the bottom up?', 'Start at the inside bottom of the cabinet, the top face of the bottom panel. Mark every hole from that same starting line. Do not measure from one hole to the next, because a 1/16 in slip on each gap stacks into a crooked shelf by the time you reach the top. The table above lists each pin-hole height from the inside bottom. The shelf sits on the pin, so the hole center is at the bottom of the shelf. Use four pins, two in each side.'],
+  ['How do I calculate shelf spacing by hand?', 'Measure the interior height, from the top of the bottom panel to the underside of the top. Subtract the thickness of every shelf, then divide what is left by the number of shelves plus one. That is the clear opening, and it repeats above, between and below the shelves. The bottom of the lowest shelf sits one opening up from the inside bottom. For the example on this page, 2 shelves of 3/4 plywood (23/32 in actual) in a 30 in opening, that works out to about 9-1/2 in. The calculator does the same math for you and lists every pin-hole height.'],
   ['What is the 32 mm shelf-pin system?', 'A row of 5 mm holes, 32 mm apart, center to center. That pitch is about 1-1/4 in. The front row is 37 mm from the front edge and the rear row is 37 mm from the back edge. That is the layout used with Blum and other European cabinet hardware, and with the Festool LR 32 guide. This page starts the column 32 mm up from the inside bottom and snaps each shelf to the nearest hole. Turn it on under Advanced when your hardware expects that grid.'],
 ];
 const steps = [
@@ -31,7 +32,7 @@ const schema = [
   { '@context': 'https://schema.org', '@type': 'HowTo', name: 'How to space shelves and drill shelf-pin holes', step: steps.map(([name, text], i) => ({ '@type': 'HowToStep', position: i + 1, name, text })) },
 ];
 ---
-<Base title="Shelf Spacing Calculator: Bookcase & Cabinet Gaps (in & mm)" description="Free shelf spacing calculator. Instant equal gaps and shelf-pin marks from the bottom up, in inches or mm, for bookcases and cabinets. No signup." path="/shelf-spacing-calculator/" schema={schema} crumb="Shelf spacing calculator">
+<Base title="Shelf Spacing Calculator: Even Gaps & Pin Hole Heights" description="Free shelf spacing calculator for cabinets, bookcases and pantry shelves. Get even gaps, shelf-pin hole heights from the bottom up, and a sag check. Inches or mm." path="/shelf-spacing-calculator/" schema={schema} crumb="Shelf spacing calculator">
 <style>
 .big{font:700 clamp(30px,5vw,44px)/1.05 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums;margin:2px 0 4px}
 .wrap.guide p{margin:0 0 12px}
@@ -41,7 +42,7 @@ const schema = [
 </style>
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1>Shelf Spacing Calculator</h1>
-<p class="lede">Enter the interior height, how many shelves, and how thick they are. You get even gaps, the shelf-pin hole heights, and a warning if the span will sag.</p>
+<p class="lede">Need even gaps between the shelves in a cabinet, bookcase or pantry? Enter the interior height, how many shelves, and how thick they are. You get the clear opening, the shelf-pin hole heights measured from the bottom up, and a warning if the span is long enough to sag.</p>
 <p class="byline">By the Cabinet Calculator team</p>
 <p class="checked">Math checked {checked}. <a href="/about/#check">How we check it</a></p>
 </div></header>
@@ -157,7 +158,7 @@ const schema = [
   <p>Adjustable shelves usually sit on pins rather than fixed brackets. The 32 mm system is a row of 5 mm holes, 32 mm apart, which is about 1-1/4 in. The front row sits 37 mm from the front edge and the rear row sits 37 mm from the back. Turn that option on under Advanced and each shelf snaps to the nearest hole, so you can move a shelf later without drilling a new column.</p>
 </div></section>
 
-<section class="band" id="how" style="padding-top:0"><div class="wrap cols">
+<section class="band" id="how" style="padding-top:0"><div class="wrap guide cols">
 <div>
   <h2>How the spacing is worked out</h2>
   <ol class="f">
@@ -176,7 +177,7 @@ const schema = [
 </div>
 </div></section>
 
-<section class="band" id="faq" style="padding-top:0"><div class="wrap">
+<section class="band" id="faq" style="padding-top:0"><div class="wrap guide">
   <h2>Common questions</h2>
   <div class="cols">
     <div>{faq.slice(0, 3).map(([q, a]) => <><h3>{q}</h3><p class="faq-a">{a}</p></>)}</div>

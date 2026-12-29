@@ -17,6 +17,7 @@ const faq = [
   ['How much does it cost to paint kitchen cabinets?', 'Professional painting for a 10 × 10 kitchen is about $2,500 to $6,000, or $125 to $300 per linear foot. Painting keeps the doors and boxes you already have. It is the cheapest refresh when those doors are sound.'],
   ['How much does DIY cabinet refacing cost?', 'Ordering replacement doors, peel-and-stick or contact-cement veneer, and hinges, then installing them yourself, costs about $2,000 to $4,300 for a 10 × 10 kitchen with wood veneer. Rigid thermofoil is about $1,200 to $2,400. Your labor is $0. Tools are extra.'],
   ['What is a linear foot of cabinets?', 'One foot along the wall where cabinets go, measured once, even where there are base and wall cabinets. Appliance spaces are counted. Cabinet sellers count a 10 × 10 ft L-shaped kitchen as 20 linear feet.'],
+  ['How do I check a cabinet refacing quote?', 'Divide the quote by your linear feet of cabinets and compare it with the per-foot ranges on this page. For a 10 × 10 kitchen (20 linear feet), pro refacing with real wood veneer works out to about $280 to $530 per linear foot. Then ask what the quote includes: the doors and drawer fronts, veneer on the box faces, hinges, and any add-ons such as new drawer boxes or crown molding. The kitchen cabinet quote checklist helps you line up two or three bids.'],
   ['When should I replace cabinets instead of refacing?', 'Replace when the boxes are water-damaged particleboard, falling apart, or you want a new layout. Reface when the boxes are solid plywood or hardwood and you already like where everything sits. Painting is enough when the doors themselves are still square and smooth.'],
 ];
 const schema = [
@@ -31,7 +32,7 @@ const plans = {
   island: `<svg viewBox="0 0 140 88" aria-hidden="true"><rect x="8" y="8" width="124" height="72" rx="4" fill="var(--sheet)" stroke="var(--line)"/><rect x="18" y="16" width="16" height="56" rx="2" fill="var(--ply)" stroke="var(--plye)"/><rect x="18" y="56" width="104" height="16" rx="2" fill="var(--ply)" stroke="var(--plye)"/><rect x="96" y="56" width="26" height="16" rx="2" fill="var(--bk)" stroke="var(--plye)"/><rect x="52" y="28" width="48" height="18" rx="2" fill="var(--ply)" stroke="var(--acc)"/></svg>`,
 };
 ---
-<Base title="Cabinet Refacing Cost Calculator (2026) — Cabinet Calculator" description="Free cabinet refacing cost calculator. Compare painting, DIY refacing, pro refacing and full replacement for your kitchen. 2026 cabinet refacing cost, with a clear reface vs replace kitchen cabinets comparison. No email gate." path="/cabinet-refacing-cost-calculator/" schema={schema} crumb="Cabinet refacing cost calculator">
+<Base title="Cabinet Refacing Cost Calculator: Pricing & Quotes (2026)" description="Cabinet refacing pricing for your kitchen, free. Compare a pro refacing quote with painting, DIY refacing and full replacement, using 2026 prices. No email gate." path="/cabinet-refacing-cost-calculator/" schema={schema} crumb="Cabinet refacing cost calculator">
 <style is:global>
 .fld{margin-top:12px}
 .g4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
@@ -56,8 +57,9 @@ const plans = {
 .break div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:6px 0;font-variant-numeric:tabular-nums}
 .break span{color:var(--mut)}
 .cmp td,.cmp th{vertical-align:top}
-.guide p{margin:0 0 12px;max-width:70ch}
-.guide h2{margin-top:8px}
+.wrap.guide p{margin:0 0 12px}
+.wrap.guide h2{margin-top:8px}
+.wrap.guide.prose>*{max-width:100%}
 .guide a{color:var(--acc)}
 #buyband .buy li{grid-template-columns:minmax(0,1fr)}
 .src li{margin-bottom:8px}
@@ -67,7 +69,7 @@ const plans = {
 </style>
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1>Cabinet Refacing Cost Calculator</h1>
-<p class="lede">See what it costs to paint, reface or replace your kitchen cabinets. Prices checked {CHECKED}. Every number updates on this page, with no email gate.</p>
+<p class="lede">Checking cabinet refacing pricing before you ask for quotes? Pick the kitchen that looks most like yours and see what pro refacing costs, side by side with painting, DIY refacing and full replacement. Prices checked {CHECKED}. Every number updates on this page, with no email gate.</p>
 <p class="byline">By the Cabinet Calculator team</p>
 </div></header>
 
@@ -146,11 +148,28 @@ const plans = {
 </div>
 </div></main>
 
-<section class="band guide" id="how" style="padding-top:0"><div class="wrap">
+<section class="band" id="how" style="padding-top:0"><div class="wrap guide">
   <h2>How these numbers are worked out</h2>
   <p>Start with a layout, or type the linear feet you already have. Linear feet here means one foot of wall with cabinets, counted once, even when that wall has both base and wall cabinets. Appliance spaces count. That is why a 10 × 10 L-shaped kitchen is 20 linear feet, not 40.</p>
   <p>Painting, DIY refacing and pro refacing count doors, drawer fronts and the box faces you will cover. Replacement pulls the same semi-custom installed prices as the <a href="/kitchen-cabinet-cost-calculator/">kitchen cabinet cost calculator</a>, so a 10 × 10 kitchen stays $6,500 to $19,000 on both pages. The region picker multiplies labor: 0.88×, 1.00×, 1.18× or 1.30×. Totals round to the nearest $100, so you get a range instead of false precision.</p>
   <p>Add-ons stay optional. Drawer boxes are priced per drawer. Hardware is a materials upgrade, with fitting labor on the pro paths. Trim covers crown, light rail and toe-kick skins. Countertops, sink, appliances and tax stay out of every total.</p>
+
+  <h2>Cabinet refacing pricing: what moves the quote</h2>
+  <p>Before you start, take note that a refacing quote is mostly built from three things: how big the kitchen is, which material you choose, and where you live. The calculator above uses the same three, so it is a handy way to see what a fair quote might look like.</p>
+  <ul class="check">
+    <li><b>Kitchen size.</b> More linear feet means more doors, drawer fronts and box faces to cover. A small galley of about 14 linear feet costs less to reface than a 10 × 10 L-shape of 20, and a large kitchen with an island costs more.</li>
+    <li><b>Material.</b> Rigid thermofoil is the most budget-friendly choice, real wood veneer sits in the middle, and solid wood Shaker doors cost the most. The table further down shows each one.</li>
+    <li><b>Labor where you live.</b> The region picker multiplies labor: 0.88× in the South and Midwest, 1.00× for the national average, 1.18× in the Northeast and on the West Coast, and 1.30× in a major metro.</li>
+    <li><b>Add-ons.</b> New drawer boxes, soft-close hinges with new pulls, and trim such as crown molding all add to the total. Tick them above if your quote includes them.</li>
+  </ul>
+  <p>Here is how the four paths compare for the standard 10 × 10 L-shaped kitchen, with real wood veneer, national-average labor and no add-ons. These are the calculator's own results.</p>
+  <div class="scroll"><table class="cmp" id="pricecmp"><thead><tr><th>Path</th><th>10 × 10 kitchen total</th><th>Per linear foot</th></tr></thead><tbody>
+    <tr><td>Pro cabinet painting</td><td>$2,500 to $6,000</td><td>$125 to $300</td></tr>
+    <tr><td>DIY cabinet refacing, wood veneer</td><td>$2,000 to $4,300</td><td>$100 to $215</td></tr>
+    <tr><td>Pro cabinet refacing, wood veneer</td><td>$5,600 to $10,600</td><td>$280 to $530</td></tr>
+    <tr><td>Full semi-custom replacement</td><td>$6,500 to $19,000</td><td>$325 to $950</td></tr>
+  </tbody></table></div>
+  <p>When a contractor quote comes in, divide the total by your linear feet and see where it lands. If it is far outside these ranges, ask what is included. The <a href="/kitchen-cabinet-quote-checklist/">kitchen cabinet quote checklist</a> gives you a calm way to compare two or three bids line by line.</p>
 
   <h2>When refacing makes sense (and when to replace instead)</h2>
   <p>You do not need a perfect drawing to get a useful number. Walk the kitchen, tap a box or two, and be honest about the layout. Then use this short list.</p>
@@ -201,7 +220,7 @@ const plans = {
   </div>
 </div></section>
 
-<section class="band" id="sources" style="padding-top:0"><div class="wrap prose">
+<section class="band" id="sources" style="padding-top:0"><div class="wrap guide prose">
   <h2>Sources</h2>
   <p>Prices change by region and month. We check these sources and update the page. Last checked: {CHECKED}.</p>
   <ol class="src">
@@ -212,7 +231,7 @@ const plans = {
   </ol>
 </div></section>
 
-<section class="band" id="faq" style="padding-top:0"><div class="wrap">
+<section class="band" id="faq" style="padding-top:0"><div class="wrap guide">
   <h2>Common questions</h2>
   <div class="cols">
     <div>{faq.slice(0, 3).map(([q, a]) => <><h3>{q}</h3><p class="faq-a">{a}</p></>)}</div>
