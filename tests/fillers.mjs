@@ -79,5 +79,21 @@ if (twoShort.stockQty !== 1 || twoShort.stockLen < 72) bad('two 36 in fillers sh
 const swing = fillerPlan({ wall: 37, cabinets: 36, place: 'one', checkSwing: true });
 if (!swing.warnings.some(w => /swing/.test(w))) bad('swing', swing.warnings);
 
+// Worked example on /how-to/scribe-and-install-cabinet-filler-strip/
+if (!near(fillerSum([30, 30, 33]), 93)) bad('guide cabinets');
+const guidePlan = fillerPlan({ wall: 95.5, cabinets: 93, place: 'one', height: 36 });
+if (guidePlan.errors.length) bad('guide plan errors', guidePlan.errors);
+if (guidePlan.warnings.length) bad('guide 2-1/2 in should be in range', guidePlan.warnings);
+if (guidePlan.fillers.length !== 1 || !near(guidePlan.fillers[0], 2.5) || !near(guidePlan.leftover, 2.5)) bad('guide leftover', guidePlan);
+if (ccFrIn(guidePlan.leftover) !== '2 1/2') bad('guide leftover fraction', ccFrIn(guidePlan.leftover));
+if (guidePlan.stockW !== 3 || guidePlan.stockLen !== 36 || guidePlan.stockQty !== 1) bad('guide stock', guidePlan);
+const guideTop = fillerPlan({ wall: 95.625, cabinets: 93, place: 'one', height: 36 });
+const guideMid = fillerPlan({ wall: 95.5, cabinets: 93, place: 'one', height: 36 });
+const guideBot = fillerPlan({ wall: 95.375, cabinets: 93, place: 'one', height: 36 });
+if (!near(guideTop.leftover, 2.625) || ccFrIn(guideTop.leftover) !== '2 5/8') bad('guide top gap', guideTop.leftover, ccFrIn(guideTop.leftover));
+if (!near(guideMid.leftover, 2.5) || ccFrIn(guideMid.leftover) !== '2 1/2') bad('guide middle gap', guideMid.leftover);
+if (!near(guideBot.leftover, 2.375) || ccFrIn(guideBot.leftover) !== '2 3/8') bad('guide bottom gap', guideBot.leftover, ccFrIn(guideBot.leftover));
+if (!near(guideTop.leftover - guideBot.leftover, 0.25) || ccFrIn(0.25) !== '1/4') bad('guide out of plumb');
+
 console.log(errs ? `filler checks: ${errs} errors` : 'filler checks: ok');
 process.exitCode = errs ? 1 : 0;
