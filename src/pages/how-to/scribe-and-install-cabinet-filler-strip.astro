@@ -1,0 +1,380 @@
+---
+import Base from '../../layouts/Base.astro';
+import Disclosure from '../../components/Disclosure.astro';
+import Paid from '../../components/Paid.astro';
+
+const pageUrl = 'https://cabinetcalculator.com/how-to/scribe-and-install-cabinet-filler-strip/';
+const title = 'How to Scribe and Install a Cabinet Filler Strip Against an Uneven Wall';
+const description = 'How to install a cabinet filler strip on an uneven wall. Worked 95-1/2 in run, 2-1/2 in filler, scribe steps, and the same math as the filler calculator.';
+const steps = [
+  ['Measure the gap at the top, middle, and bottom', 'Hang and level the cabinets first, then measure the gap from the cabinet face to the wall at the top, the middle, and the bottom. In the worked example those gaps are 2-5/8 in, 2-1/2 in, and 2-3/8 in. Write all three numbers. The widest gap tells you how wide to rip. The tightest gap is where the oversize filler will touch the wall first. The planned filler width is the leftover from the cabinet filler strip calculator: wall width minus the sum of the cabinet widths.'],
+  ['Find the filler width and how far the wall is out of plumb', 'Enter the wall width and the cabinet widths on the cabinet filler strip calculator. For a 95-1/2 in wall and 30 + 30 + 33 in cabinets, the leftover is 2-1/2 in, one filler, and the stock to buy is a 3 in by 36 in strip. The wall in this example is out of plumb by 1/4 in: 2-5/8 minus 2-3/8. At a wall, 1-1/2 to 3 in is the usual filler so a door can open without hitting the wall.'],
+  ['Rip the filler slightly oversize', 'Cut the strip to the cabinet height, then rip it a little wider than the widest gap. For this example the widest gap is 2-5/8 in, so rip the 3 in stock to about 2-3/4 in. A filler a hair wide is easier to fit than one that is short. Mark the cabinet edge and the wall edge so you scribe the wall side, not the straight cabinet side.'],
+  ['Scribe the wall profile onto the filler', 'Clamp the oversize filler over the end stile, or over the box side on a frameless cabinet, with the face flush with the cabinet face. Push the wall edge against the wall where it touches first. Measure how far the filler overlaps past the cabinet edge at that tightest spot. In this example that overlap is 3/8 in: 2-3/4 minus 2-3/8. Set a compass, a scribing tool, or a washer to that overlap, ride the wall, and draw the line. Cut to the line, and the strip slides into the gap at 2-5/8 in, 2-1/2 in, and 2-3/8 in.'],
+  ['Cut, plane, and sand to the line with a slight back-bevel', 'Cut close to the pencil line with a jigsaw, then plane or sand to the line. Ease the back edge so the filler is a hair thinner at the back than at the face. That slight back-bevel helps the strip slip into a tight spot. Stop at the line, because you can take more wood off later and you cannot put it back.'],
+  ['Test-fit the filler in the gap', 'Slide the filler into the gap. The cabinet edge should sit flush with the face frame, or with the box side on a frameless cabinet, and the wall edge should kiss the drywall with no open daylight. If it binds, find the high spots and ease them. If you see a gap, the strip is short or the line was cut too deep.'],
+  ['Clamp the filler flush to the cabinet', 'Clamp the filler so its face is flush with the face frame, or flush with the box side on a frameless cabinet. After you hang the door, check the reveal, the even gap around the door. The filler should look like a quiet extra stile, sitting in the same plane as the cabinet face.'],
+  ['Pre-drill and screw through the cabinet into the filler', 'Drill a pilot hole through the stile, or through the frameless side, and into the filler. Drive trim-head cabinet screws so the filler cannot walk. American Woodmark specifies a 3/32 in pilot and #8 by 2-1/2 in trim-head screws through the face frame. Open the door and a drawer and confirm they clear the wall.'],
+];
+const faq = [
+  ['How wide should a cabinet filler strip be?', 'At a wall, 1-1/2 to 3 in is the usual range so a door can open without hitting the wall. Under 1 in is hard to scribe. Over 3 in at a wall, a wider cabinet or an extra cabinet usually looks better. At a corner, 3 to 3-1/2 in is typical when there are drawers or pulls.'],
+  ['How do I scribe a filler strip to an uneven wall?', 'Rip the filler a little wider than the widest gap. Clamp it flush with the cabinet face, pushed against the wall, and set a compass to how far it overlaps the cabinet edge at the tightest spot. Ride the wall to mark the line, cut or plane to it, then sand. A filler a hair wide is easier to fit than one that is short.'],
+  ['Why do I need a filler next to a wall?', 'A filler fills the leftover space and gives the door, the handle, and a drawer room to open. Without it, a full-overlay door or a pull can hit the wall, and a drawer may not come all the way out past the wall or an appliance.'],
+  ['What size filler strip should I buy?', 'A 3 in wide strip, 30, 36, 42, 84 or 96 in long, rips down to most fillers. Tall cabinets need an 84 or 96 in strip. Two shorter fillers can often come from one long strip. If the cabinet is taller than 96 in, use a custom or spliced strip.'],
+];
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: title,
+    description,
+    datePublished: '2026-12-29',
+    dateModified: '2026-12-29',
+    author: { '@type': 'Organization', name: 'Cabinet Calculator', url: 'https://cabinetcalculator.com/' },
+    publisher: { '@type': 'Organization', name: 'Cabinet Calculator', url: 'https://cabinetcalculator.com/' },
+    mainEntityOfPage: pageUrl,
+    url: pageUrl,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: title,
+    description,
+    datePublished: '2026-12-29',
+    dateModified: '2026-12-29',
+    author: { '@type': 'Organization', name: 'Cabinet Calculator', url: 'https://cabinetcalculator.com/' },
+    publisher: { '@type': 'Organization', name: 'Cabinet Calculator', url: 'https://cabinetcalculator.com/' },
+    step: steps.map(([name, text], i) => ({ '@type': 'HowToStep', position: i + 1, name, text })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Cabinet calculator', item: 'https://cabinetcalculator.com/' },
+      { '@type': 'ListItem', position: 2, name: 'How-To', item: 'https://cabinetcalculator.com/how-to/' },
+      { '@type': 'ListItem', position: 3, name: 'How to Scribe and Install a Cabinet Filler Strip', item: pageUrl },
+    ],
+  },
+];
+---
+<Base title="How to Scribe and Install a Cabinet Filler Strip Against an Uneven Wall — Cabinet Calculator" description={description} path="/how-to/scribe-and-install-cabinet-filler-strip/" schema={schema}>
+<style>
+.crumbs{font-size:14px;color:var(--mut);margin:0 0 12px}
+.crumbs a{color:var(--acc);text-decoration:none}
+.crumbs a:hover{text-decoration:underline}
+.article{max-width:100%}
+.article h2{margin-top:28px}
+.article p,.article li{line-height:1.55}
+.article a{color:var(--acc)}
+.need{margin-top:18px}
+.need ul{margin:8px 0 0;padding-left:1.2em}
+.need a,.wide a{color:var(--acc)}
+.callout{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:16px 0}
+.callout p{margin:0 0 8px}
+.callout p:last-child{margin:0}
+.wide{max-width:none;margin-top:16px}
+.figbox{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0 0;max-width:100%;overflow:visible}
+.figbox svg{width:100%;height:auto;display:block}
+.figbox figcaption{margin-top:8px;font-size:14px;color:var(--mut)}
+.steps{padding-left:1.3em}
+.steps li{margin:0 0 22px}
+.steps h3{margin:0 0 6px}
+.buywrap{margin-top:28px}
+.cmp td,.cmp th{vertical-align:top}
+.cmp td.val{white-space:nowrap}
+.faq h3{margin-top:16px}
+.faq p{margin:6px 0 0}
+</style>
+<main class="band"><div class="wrap guide">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Cabinet calculator</a> → <a href="/how-to/">How-To</a> → How to Scribe and Install a Cabinet Filler Strip</nav>
+<h1>How to Scribe and Install a Cabinet Filler Strip Against an Uneven Wall</h1>
+<p class="byline">By the Cabinet Calculator team</p>
+<div class="article">
+<p class="lede">A filler strip is the narrow board that fills the leftover space between the last cabinet and the wall. The cut itself is simple. The wall is the part that asks for a little patience, because almost no wall is perfectly straight.</p>
+<p class="lede">Before you start, take note that almost no wall is perfectly plumb. Plumb means straight up and down. If you cut a filler to one measurement, you will see a wedge of daylight at the other end. This guide walks you through one real run, sized on the <a href="/cabinet-filler-strip-calculator/">cabinet filler strip calculator</a>: a 95-1/2 in wall, 30 + 30 + 33 in cabinets, and a 2-1/2 in filler that you scribe to a wavy wall.</p>
+<p class="lede">You will measure the gap, rip the strip a little wide, copy the wall onto the wood, and fasten a filler that sits flush. Take it one cut at a time. The second filler is always easier than the first, and this first one is well within reach.</p>
+</div>
+
+<section class="pan need" aria-labelledby="need-h">
+  <h2 id="need-h">What you'll need</h2>
+  <div class="cols">
+    <div>
+      <h3>Tools</h3>
+      <ul>
+        <li>A tape measure, a pencil, and a 4 ft level</li>
+        <li>The <a href="/cabinet-filler-strip-calculator/">cabinet filler strip calculator</a>, or a notebook if you would rather subtract by hand</li>
+        <li>A table saw, a track saw, or a circular saw with a straight guide</li>
+        <li>A compass or a scribing tool, plus a washer if you want the washer trick</li>
+        <li>A jigsaw, a block plane, and sandpaper</li>
+        <li>Clamps, a drill/driver, and a countersink or pilot bit</li>
+        <li>Safety glasses and hearing protection</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Materials</h3>
+      <ul>
+        <li>A filler strip, usually 3 in wide, long enough for the cabinet height</li>
+        <li>Trim-head cabinet screws</li>
+        <li>Finish that matches the cabinets, applied after the test-fit</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="article">
+<h2>Words you will hear at the wall</h2>
+<p>A <b>filler strip</b> is a narrow board that fills the gap between a cabinet and a wall, or between two cabinets that turn a corner. Manufacturers also call it a scribe strip, because you often copy the wall shape onto it.</p>
+<p>To <b>scribe</b> is to transfer an uneven surface onto a straight board. You set a compass to the overlap at the tightest spot, ride the wall, and draw that wander onto the filler. Then you cut to the line.</p>
+<p>A <b>face frame</b> is the trim frame glued to the front of a traditional cabinet. The vertical boards of that frame are <b>stiles</b>. The horizontal boards are <b>rails</b>. On Cabinet Calculator the usual stile and rail size is 1-1/2 in wide and 3/4 in thick.</p>
+<p>A <b>frameless</b> cabinet has no face frame. The doors cover the front edges of the box. The filler then sits flush with the box side.</p>
+<p><b>Reveal</b> is the even gap around a door so it can swing without rubbing. A filler keeps that swing, and the handle, from hitting the wall.</p>
+<p><b>Plumb</b> means the wall is straight up and down. <b>Out of plumb</b> means the gap is wider at one end than the other. A wavy wall also bows in and out along its height.</p>
+<p>A <b>back-bevel</b> is a slight taper on the back edge of the filler, so the face stays tight to the wall and the back eases in.</p>
+</div>
+
+<div class="article">
+<h2>Why a filler belongs next to a wall</h2>
+<p>Cabinets come in set widths, and walls do not. After you add the boxes, a leftover strip of wall almost always remains. That leftover is the filler, and it is doing more than hiding a gap.</p>
+<p>The filler also buys swing room. KraftMaid recommends a filler or starter strip next to the wall on full-overlay cabinets so doors and drawers can open fully without hitting molding or an out-of-square wall. American Woodmark notes that fillers allow for odd dimensions and give doors and drawers clearance at a corner.</p>
+<p>Here is the catch. A full-overlay door sits proud of the box. As it opens, the door edge and the handle swing toward the wall. Blum recommends a trial application when an overlay door opens against a wall, because the door edge moves out as it swings. A drawer needs a clear path too. If the cabinet sits tight to the wall, the drawer front or the pull can kiss the drywall before the drawer is fully out.</p>
+<p>At a wall, Cabinet Calculator treats 1-1/2 to 3 in as the usual filler, matching the kitchen layout rule of at least 1-1/2 in at each wall end. NKBA drawing standards also plan a wall filler at no less than 1-1/2 in. Under 1 in is hard to scribe. Over 3 in at a wall, a wider cabinet usually looks better. Size the doors themselves on the <a href="/cabinet-door-calculator/">cabinet door calculator</a>, and read the <a href="/how-to/overlay-vs-inset-cabinet-doors/">overlay vs. inset doors guide</a> if you are still choosing how the door sits.</p>
+</div>
+
+<section class="wide">
+  <h2>The worked example</h2>
+  <p class="lede">Stay with this run until the method feels familiar. Then put your own numbers on the calculator. The cabinets are already hung, level, and fastened, so the only job left is fitting the filler.</p>
+  <ul>
+    <li>Wall width at the middle of the run: 95-1/2 in</li>
+    <li>Cabinets: 30 in + 30 in + 33 in = 93 in</li>
+    <li>Place: one wall. One filler takes the leftover.</li>
+    <li>Cabinet height: 36 in, the calculator default</li>
+  </ul>
+  <p>On the <a href="/cabinet-filler-strip-calculator/">cabinet filler strip calculator</a>, leftover = wall width − sum of cabinet widths. 95-1/2 − 93 = <b>2-1/2 in</b>. That 2-1/2 in sits inside the usual 1-1/2 to 3 in wall range, so the calculator shows no width warning. Buy <b>1 strip, 3 in × 36 in</b>, and rip it down.</p>
+  <p>The calculator sizes the planned filler from one wall width. The wall itself still has to be measured in place. In this kitchen the gap from the cabinet face to the wall reads:</p>
+  <ul>
+    <li>Top: <b>2-5/8 in</b></li>
+    <li>Middle: <b>2-1/2 in</b></li>
+    <li>Bottom: <b>2-3/8 in</b></li>
+  </ul>
+  <p>The widest gap is 2-5/8 in, and the narrowest is 2-3/8 in. The wall is out of plumb by 2-5/8 − 2-3/8 = <b>1/4 in</b>. Rip the 3 in stock a little wider than 2-5/8 in, about 2-3/4 in. Then clamp that oversize strip over the end stile, flush with the cabinet face, and push it against the wall. It touches first at the tight bottom gap. The overlap past the cabinet edge there is 2-3/4 − 2-3/8 = <b>3/8 in</b>. Set the compass to that 3/8 in, ride the wall, and cut to the line. The finished filler then measures 2-5/8 in at the top, 2-1/2 in at the middle, and 2-3/8 in at the bottom.</p>
+  <div class="callout">
+    <p><b>Each of those gap numbers is leftover from the same calculator math.</b> If you treat the gap as the leftover, a 2-5/8 in gap is a 95-5/8 in wall minus 93 in of cabinets. A 2-1/2 in gap is 95-1/2 − 93. A 2-3/8 in gap is 95-3/8 − 93. The planned filler stays 2-1/2 in, because that is the middle wall width you enter. The compass setting comes from the overlap at the tightest spot, 3/8 in in this example.</p>
+    <p>The calculator's own sample is a 96 in wall with 93 in of cabinets, which leaves a 3 in filler and the same 3 in × 36 in stock. Use your wall. Do not copy 2-1/2 in onto a different kitchen.</p>
+  </div>
+</section>
+
+<section class="wide">
+  <h2>Two drawings to keep at the wall</h2>
+  <figure class="figbox">
+    <svg viewBox="0 0 400 696" role="img" aria-labelledby="gap-title gap-desc">
+      <title id="gap-title">Cabinet run against a wavy wall with a tapered filler gap</title>
+      <desc id="gap-desc">Front view of three 36 inch tall cabinets, 30, 30, and 33 inches, on a 95-1/2 inch wall. The filler gap measures 2-5/8 inches at the top, 2-1/2 inches at the middle, and 2-3/8 inches at the bottom. The wall is out of plumb by 1/4 inch. A second front-view close-up shows the gap wider at the top and tighter at the bottom.</desc>
+      <text x="200" y="24" text-anchor="middle" fill="var(--ink)" font-size="16" font-family="Barlow Semi Condensed, sans-serif">Front view of the 95-1/2 in run</text>
+      <text x="200" y="42" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">30 + 30 + 33 in cabinets, one filler at the wall</text>
+      <rect x="16" y="58" width="62" height="250" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.6"/>
+      <rect x="82" y="58" width="62" height="250" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.6"/>
+      <rect x="148" y="58" width="70" height="250" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.6"/>
+      <text x="47" y="188" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif">30 in</text>
+      <text x="113" y="188" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif">30 in</text>
+      <text x="183" y="188" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif">33 in</text>
+      <path d="M252 58 C251 100, 249 140, 247 183 C245 225, 243 270, 241 308" fill="none" stroke="var(--ink)" stroke-width="2.2"/>
+      <path d="M218 58 L252 58 C251 100, 249 140, 247 183 C245 225, 243 270, 241 308 L218 308 Z" fill="var(--acc)" opacity=".22"/>
+      <text x="268" y="72" fill="var(--mut)" font-size="12" font-family="Barlow, sans-serif">wall</text>
+      <line x1="218" y1="78" x2="251" y2="78" stroke="var(--acc)" stroke-width="1.3"/>
+      <line x1="218" y1="72" x2="218" y2="84" stroke="var(--acc)" stroke-width="1.3"/>
+      <line x1="251" y1="72" x2="251" y2="84" stroke="var(--acc)" stroke-width="1.3"/>
+      <line x1="253" y1="78" x2="292" y2="108" stroke="var(--acc)" stroke-width="1.1"/>
+      <text x="296" y="112" fill="var(--acc)" font-size="12" font-family="Barlow, sans-serif">2-5/8 in top</text>
+      <line x1="218" y1="183" x2="247" y2="183" stroke="var(--acc)" stroke-width="1.3"/>
+      <line x1="218" y1="177" x2="218" y2="189" stroke="var(--acc)" stroke-width="1.3"/>
+      <line x1="247" y1="177" x2="247" y2="189" stroke="var(--acc)" stroke-width="1.3"/>
+      <line x1="249" y1="183" x2="292" y2="183" stroke="var(--acc)" stroke-width="1.1"/>
+      <text x="296" y="187" fill="var(--acc)" font-size="12" font-family="Barlow, sans-serif">2-1/2 in mid</text>
+      <line x1="218" y1="292" x2="242" y2="292" stroke="var(--acc)" stroke-width="1.3"/>
+      <line x1="218" y1="286" x2="218" y2="298" stroke="var(--acc)" stroke-width="1.3"/>
+      <line x1="242" y1="286" x2="242" y2="298" stroke="var(--acc)" stroke-width="1.3"/>
+      <line x1="244" y1="292" x2="292" y2="268" stroke="var(--acc)" stroke-width="1.1"/>
+      <text x="296" y="272" fill="var(--acc)" font-size="12" font-family="Barlow, sans-serif">2-3/8 in bot</text>
+      <text x="200" y="332" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif">Cabinets 93 in. Planned filler 2-1/2 in.</text>
+      <text x="200" y="350" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Out of plumb: 2-5/8 − 2-3/8 = 1/4 in</text>
+
+      <text x="200" y="384" text-anchor="middle" fill="var(--ink)" font-size="15" font-family="Barlow Semi Condensed, sans-serif">Close-up of the gap</text>
+      <text x="200" y="402" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Front view, taper exaggerated</text>
+      <rect x="36" y="418" width="150" height="168" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.6"/>
+      <text x="111" y="508" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif">33 in cabinet</text>
+      <path d="M186 418 L248 418 L214 586 L186 586 Z" fill="var(--acc)" opacity=".22"/>
+      <path d="M248 418 L214 586" fill="none" stroke="var(--ink)" stroke-width="2.2"/>
+      <text x="268" y="456" fill="var(--mut)" font-size="12" font-family="Barlow, sans-serif">wall</text>
+      <line x1="186" y1="430" x2="246" y2="430" stroke="var(--acc)" stroke-width="1.3"/>
+      <line x1="186" y1="424" x2="186" y2="436" stroke="var(--acc)" stroke-width="1.3"/>
+      <line x1="246" y1="424" x2="246" y2="436" stroke="var(--acc)" stroke-width="1.3"/>
+      <text x="268" y="434" fill="var(--acc)" font-size="12" font-family="Barlow, sans-serif">2-5/8 in top</text>
+      <line x1="186" y1="574" x2="216" y2="574" stroke="var(--acc)" stroke-width="1.3"/>
+      <line x1="186" y1="568" x2="186" y2="580" stroke="var(--acc)" stroke-width="1.3"/>
+      <line x1="216" y1="568" x2="216" y2="580" stroke="var(--acc)" stroke-width="1.3"/>
+      <text x="268" y="578" fill="var(--acc)" font-size="12" font-family="Barlow, sans-serif">2-3/8 in bot</text>
+      <text x="200" y="612" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Barlow, sans-serif">Gap wider at the top, tighter at the bottom</text>
+      <text x="200" y="632" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Rip a little wider than the 2-5/8 in widest gap</text>
+      <text x="200" y="656" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif">Stock: 3 in × 36 in, then rip and scribe</text>
+      <text x="200" y="676" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">95-1/2 in wall − 93 in cabinets = 2-1/2 in</text>
+    </svg>
+    <figcaption>Worked run: 95-1/2 in wall, 93 in of cabinets, planned 2-1/2 in filler. Measured gaps 2-5/8 in top, 2-1/2 in middle, 2-3/8 in bottom. Out of plumb 1/4 in. Stock 3 in × 36 in.</figcaption>
+  </figure>
+
+  <figure class="figbox">
+    <svg viewBox="0 0 400 690" role="img" aria-labelledby="scribe-title scribe-desc">
+      <title id="scribe-title">Scribing a 2-3/4 inch filler with the compass set to the 3/8 inch overlap</title>
+      <desc id="scribe-desc">The 2-3/4 inch filler is clamped over the end stile, flush with the cabinet face, and pushed against the wall at the tight bottom gap of 2-3/8 inches. It overlaps the cabinet edge by 3/8 inch. The compass is set to 3/8 inch. After the cut, the filler measures 2-5/8 inches at the top, 2-1/2 inches at the middle, and 2-3/8 inches at the bottom.</desc>
+      <text x="200" y="24" text-anchor="middle" fill="var(--ink)" font-size="16" font-family="Barlow Semi Condensed, sans-serif">Set the compass to the overlap</text>
+      <text x="200" y="44" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Rip 2-3/4 in. Tight gap 2-3/8 in. Overlap 3/8 in.</text>
+
+      <text x="200" y="72" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow Semi Condensed, sans-serif">Front view at the tight bottom gap</text>
+      <rect x="22" y="92" width="108" height="196" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.6"/>
+      <text x="58" y="196" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Barlow, sans-serif">end stile</text>
+      <rect x="86" y="92" width="132" height="196" fill="var(--sheet)" stroke="var(--plye)" stroke-width="1.8"/>
+      <text x="168" y="214" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Barlow, sans-serif">filler</text>
+      <text x="168" y="232" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Barlow, sans-serif">2-3/4 in</text>
+      <path d="M218 92 C226 140, 210 188, 218 236 C224 262, 218 278, 218 288" fill="none" stroke="var(--ink)" stroke-width="2.2"/>
+      <text x="248" y="112" fill="var(--mut)" font-size="12" font-family="Barlow, sans-serif">wall</text>
+      <line x1="130" y1="84" x2="130" y2="300" stroke="var(--acc)" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <text x="130" y="318" text-anchor="middle" fill="var(--acc)" font-size="12" font-family="Barlow, sans-serif">cabinet edge</text>
+      <line x1="130" y1="258" x2="218" y2="258" stroke="var(--ink)" stroke-width="1.2"/>
+      <text x="174" y="250" text-anchor="middle" fill="var(--ink)" font-size="12" font-family="Barlow, sans-serif">2-3/8 in gap</text>
+      <line x1="86" y1="336" x2="130" y2="336" stroke="var(--acc)" stroke-width="1.4"/>
+      <line x1="86" y1="330" x2="86" y2="342" stroke="var(--acc)" stroke-width="1.4"/>
+      <line x1="130" y1="330" x2="130" y2="342" stroke="var(--acc)" stroke-width="1.4"/>
+      <text x="142" y="340" fill="var(--acc)" font-size="13" font-family="Barlow, sans-serif">3/8 in overlap</text>
+      <circle cx="218" cy="176" r="3.4" fill="var(--ink)"/>
+      <circle cx="176" cy="176" r="3" fill="var(--acc)"/>
+      <line x1="218" y1="176" x2="176" y2="176" stroke="var(--ink)" stroke-width="1.5"/>
+      <line x1="218" y1="176" x2="197" y2="150" stroke="var(--ink)" stroke-width="1.5"/>
+      <line x1="176" y1="176" x2="197" y2="150" stroke="var(--ink)" stroke-width="1.5"/>
+      <text x="248" y="168" fill="var(--acc)" font-size="12" font-family="Barlow, sans-serif">compass</text>
+      <text x="248" y="184" fill="var(--acc)" font-size="12" font-family="Barlow, sans-serif">set to 3/8 in</text>
+      <text x="200" y="364" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Wall edge touches first at the tight spot. Ride the wall.</text>
+
+      <text x="200" y="400" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow Semi Condensed, sans-serif">After the cut, the filler matches the gaps</text>
+      <rect x="36" y="420" width="78" height="150" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.5"/>
+      <path d="M114 420 L176 420 L164 570 L114 570 Z" fill="var(--sheet)" stroke="var(--plye)" stroke-width="1.6"/>
+      <path d="M176 420 C184 466, 168 516, 164 570" fill="none" stroke="var(--ink)" stroke-width="2"/>
+      <text x="75" y="500" text-anchor="middle" fill="var(--ink)" font-size="12" font-family="Barlow, sans-serif">stile</text>
+      <text x="142" y="486" text-anchor="middle" fill="var(--ink)" font-size="12" font-family="Barlow, sans-serif">scribed</text>
+      <text x="142" y="502" text-anchor="middle" fill="var(--ink)" font-size="12" font-family="Barlow, sans-serif">filler</text>
+      <text x="204" y="440" fill="var(--acc)" font-size="12" font-family="Barlow, sans-serif">2-5/8 in top</text>
+      <text x="204" y="500" fill="var(--acc)" font-size="12" font-family="Barlow, sans-serif">2-1/2 in mid</text>
+      <text x="204" y="560" fill="var(--acc)" font-size="12" font-family="Barlow, sans-serif">2-3/8 in bot</text>
+      <text x="200" y="600" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Barlow, sans-serif">Cut to the 3/8 in line, then the strip slides in</text>
+      <text x="200" y="622" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Washer trick: rim on the wall, pencil set to the same 3/8 in</text>
+      <text x="200" y="650" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif">Keep the filler flush with the cabinet face</text>
+      <text x="200" y="670" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Cabinet edge stays straight. Wall edge takes the wave.</text>
+    </svg>
+    <figcaption>Clamp the 2-3/4 in filler over the end stile, flush with the cabinet face, and push it to the wall. At the tight 2-3/8 in gap it overlaps the cabinet edge by 3/8 in. Set the compass to 3/8 in, ride the wall, and cut to the line. The finished filler is 2-5/8 in at the top, 2-1/2 in at the middle, and 2-3/8 in at the bottom.</figcaption>
+  </figure>
+</section>
+
+<section class="wide">
+  <h2>A short checklist before you cut</h2>
+  <div class="scroll">
+    <table class="cmp">
+      <thead><tr><th>Check</th><th>This example</th><th>Why it matters</th></tr></thead>
+      <tbody>
+        <tr><td>Cabinets hung, level, and fastened</td><td class="val">36 in tall cabinets</td><td>A filler cannot hide a cabinet that is still racked or tipped.</td></tr>
+        <tr><td>Planned filler from leftover</td><td class="val">95-1/2 − 93 = 2-1/2 in</td><td>Same leftover math as the filler calculator.</td></tr>
+        <tr><td>Gap at top, middle, bottom</td><td class="val">2-5/8, 2-1/2, 2-3/8 in</td><td>The widest gap sets the rip. The tightest gap is where the filler touches first.</td></tr>
+        <tr><td>Out of plumb</td><td class="val">1/4 in</td><td>A straight rip will show a wedge of daylight.</td></tr>
+        <tr><td>Stock to buy</td><td class="val">3 in × 36 in, 1 strip</td><td>Rip down from 3 in, starting from a strip that still has wood to spare.</td></tr>
+        <tr><td>Rip width</td><td class="val">About 2-3/4 in</td><td>A little wider than the 2-5/8 in widest gap, then scribe.</td></tr>
+        <tr><td>Compass setting</td><td class="val">2-3/4 − 2-3/8 = 3/8 in</td><td>Set the compass to the overlap at the tightest spot, then ride the wall.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="article">
+<h2>Thickness, stock, and what “3/4 inch” really means</h2>
+<p>Match the filler thickness to the face you want flush. On a face-frame cabinet, that is the 3/4 in frame. On a frameless cabinet, that is the box side. Cabinet Calculator's default box plywood is sold as 3/4 in and usually measures 23/32 in. A sheet stamped 23/32 is the common stand-in for 3/4 in plywood, so measure the piece you bought before you trust the label.</p>
+<p>A dressed 1×2, the usual face-frame stick, is 3/4 in by 1-1/2 in. The 1×2 name is the nominal size, and the board you buy is smaller. The same habit applies to plywood: the label and the tape do not always agree.</p>
+<p>Filler stock on Cabinet Calculator is 3 in wide, in 30, 36, 42, 84, or 96 in lengths. This 36 in example takes a 36 in strip. A taller pantry may need 84 or 96 in. If the cabinet is taller than 96 in, use a custom or spliced strip.</p>
+</div>
+
+<div class="article">
+<h2>Scribe and install the filler in eight steps</h2>
+<ol class="steps">
+  <li>
+    <h3>Measure the gap at the top, middle, and bottom</h3>
+    <p>Finish hanging the cabinets first. Level them, shim them, and fasten them. A filler fitted to a loose box will fight you after the screws go in, so give the boxes a firm home before you touch the strip.</p>
+    <p>Hold the tape from the cabinet face to the wall. Read the gap at the top, the middle, and the bottom. In this example those numbers are 2-5/8 in, 2-1/2 in, and 2-3/8 in. Write all three. If the wall also bows in the middle, add a fourth reading there.</p>
+    <p>Measure the wall width too, at the same height you used for the layout. Enter that width and the cabinet widths on the <a href="/cabinet-filler-strip-calculator/">cabinet filler strip calculator</a>. A full wall of cabinets, with fillers at the ends, comes from the <a href="/kitchen-cabinet-calculator/">kitchen cabinet calculator</a>.</p>
+  </li>
+  <li>
+    <h3>Find the filler width and how far the wall is out of plumb</h3>
+    <p>For this run the calculator returns a 2-1/2 in filler, leftover 2-1/2 in, and 1 strip at 3 in × 36 in. No width warning appears, because 2-1/2 in sits between 1-1/2 and 3 in.</p>
+    <p>Out of plumb is the difference between the widest and narrowest gaps: 2-5/8 − 2-3/8 = 1/4 in. That 1/4 in is why a straight 2-1/2 in rip will not kiss the wall from top to bottom.</p>
+    <p>If the leftover is under 1 in, the calculator warns that the filler is hard to scribe. If it is over 3 in at a wall, a wider cabinet usually looks better. At a corner with drawers or pulls, 3 to 3-1/2 in is the usual clearance.</p>
+  </li>
+  <li>
+    <h3>Rip the filler slightly oversize</h3>
+    <p>Cut the strip to the cabinet height, 36 in in this example. Then rip the width. The widest gap is 2-5/8 in, so rip to about 2-3/4 in. That extra is a general shop guideline. You want enough wood to follow the wall, and not so much that the strip cannot sit against the stile while you scribe.</p>
+    <p>Mark the cabinet edge and the wall edge. The cabinet edge stays straight. Only the wall edge gets the wavy line. Keep the good face toward the room.</p>
+  </li>
+  <li>
+    <h3>Scribe the wall profile onto the filler</h3>
+    <p>Clamp the oversize filler over the end stile, or over the box side on a frameless cabinet, with the face flush with the cabinet face. Push the wall edge against the wall where it touches first. In this example that tight spot is the bottom, where the gap is 2-3/8 in.</p>
+    <p>Measure how far the filler overlaps past the cabinet edge at that point. The rip is 2-3/4 in and the tight gap is 2-3/8 in, so the overlap is 3/8 in. Set a compass or a scribing tool to that 3/8 in. Put the point on the wall and the pencil on the filler, then slide down the wall. The pencil copies every bump, and the line stays 3/8 in from the wall the whole way.</p>
+    <p>The washer trick is the same idea with hardware-store parts. Lay a washer on the filler so its rim rides the wall, and set the pencil so the line falls 3/8 in from the wall. Keep the washer flat. A tipped washer draws a wandering line. After you cut to the line, the strip slides into the gap and matches 2-5/8 in, 2-1/2 in, and 2-3/8 in.</p>
+    <p>Stand so you can see the line. If the compass slips off a bump, stop and redraw that stretch. A faint, true line is better than a dark, guessed one.</p>
+  </li>
+  <li>
+    <h3>Cut, plane, and sand to the line with a slight back-bevel</h3>
+    <p>Take the filler to the bench. Cut close to the line with a jigsaw, leaving the pencil visible. Then use a block plane or sandpaper to sneak up on the line, working from the face toward the back.</p>
+    <p>Tip the plane or the sanding block a few degrees so the back edge ends up a hair thinner than the face. That back-bevel lets the strip seat if the wall is tight behind the face. Keep the bevel light so the face still looks full from the room.</p>
+    <p>If you cut past the line, the filler is short and the daylight comes back. Ease up, and test more often than you cut.</p>
+  </li>
+  <li>
+    <h3>Test-fit the filler in the gap</h3>
+    <p>Slide the filler home. The face should sit flush with the cabinet, and the wall edge should touch along its length. A hair of tightness is fine. A rock, a high spot, or a stripe of daylight means the strip still needs a little more work.</p>
+    <p>Chalk or a pencil rub on the wall can show the high spots. Ease only those spots, then try the fit again. This back-and-forth is the job, and rushing it is how a first filler ends up with a smile-shaped gap.</p>
+  </li>
+  <li>
+    <h3>Clamp the filler flush to the cabinet</h3>
+    <p>Clamp the filler to the stile on a face-frame cabinet, or to the box side on a frameless cabinet. Check with a straightedge across the face. The filler should sit in the same plane as the cabinet, with no proud lip and no shadow line.</p>
+    <p>If a door is already hung, open it and look at the reveal. The <a href="/how-to/overlay-vs-inset-cabinet-doors/">overlay vs. inset doors guide</a> shows how that gap should look. A filler that sits proud will make the door reveal look crooked even when the door is right.</p>
+  </li>
+  <li>
+    <h3>Pre-drill and screw through the cabinet into the filler</h3>
+    <p>Drill a pilot through the cabinet and into the filler. Drive trim-head screws from inside the cabinet so the heads hide in the shadow of the stile or the side. American Woodmark's install guide uses a 3/32 in pilot and #8 × 2-1/2 in trim-head screws through the face frame, and asks for a backer on fillers wider than 3 in. KraftMaid fastens fillers by drilling and screwing through the stiles or end panels of the adjacent cabinets.</p>
+    <p>Use two or three screws on a 36 in strip, and more on a tall pantry. Then open the door and pull a drawer. Both should clear the wall. If you are building the boxes yourself, the <a href="/how-to/build-a-plywood-drawer-box/">plywood drawer box guide</a> covers the drawer that has to pass that same wall. Finish the filler to match the cabinets after the fit is right. More first-build notes live on the <a href="/how-to/">How-To</a> page.</p>
+  </li>
+</ol>
+</div>
+
+<section class="wide faq" aria-labelledby="faq-h">
+  <h2 id="faq-h">Common questions</h2>
+  {faq.map(([q, a]) => (
+    <>
+      <h3>{q}</h3>
+      <p class="faq-a">{a}</p>
+    </>
+  ))}
+  <p class="lede" style="margin-top:16px">When you are ready to size your own leftover, open the <a href="/cabinet-filler-strip-calculator/">cabinet filler strip calculator</a>. Lay out the wall on the <a href="/kitchen-cabinet-calculator/">kitchen cabinet calculator</a>, then size the doors on the <a href="/cabinet-door-calculator/">cabinet door calculator</a>.</p>
+</section>
+
+<section class="buywrap pan" aria-labelledby="buy-h">
+  <h2 id="buy-h">What to buy</h2>
+  <p class="lede">These are the pieces that make the worked 2-1/2 in filler on a 36 in cabinet easier. Match the strip length to your cabinet height if yours is different.</p>
+  <Disclosure />
+  <ul class="buy">
+    <li><b>1</b><span>3 in × 36 in filler strip<span class="buy-foot"><small>Rip to about 2-3/4 in, then scribe</small><Paid q="cabinet filler strip 3 inch" item="filler strip" /></span></span></li>
+    <li><b>1</b><span>Scribing tool or compass<span class="buy-foot"><small>Set it to the overlap and copy the wall</small><Paid q="woodworking scribing tool compass" item="scribe" /></span></span></li>
+    <li><b>1</b><span>Block plane<span class="buy-foot"><small>Ease the scribed edge and the back-bevel</small><Paid q="block plane woodworking" item="block plane" /></span></span></li>
+    <li><b>1</b><span>Cabinet clamps<span class="buy-foot"><small>Hold the filler flush while you scribe and fasten it</small><Paid q="cabinet face frame clamps" item="clamps" /></span></span></li>
+    <li><b>1</b><span>Countersink drill bit<span class="buy-foot"><small>Pilot holes for trim-head cabinet screws</small><Paid q="countersink drill bit set" item="countersink" /></span></span></li>
+  </ul>
+</section>
+</div></main>
+</Base>

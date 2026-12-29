@@ -206,7 +206,7 @@ if (!privacy.includes(DISC) || !privacy.includes('Amazon') || privacy.includes('
 if (!privacy.includes('affiliate_click') && !privacy.toLowerCase().includes('record that click')) bad('privacy click note');
 const smFiles = fs.readdirSync(path.join(root, 'dist')).filter(f => /^sitemap-\d+\.xml$/.test(f));
 const sm = smFiles.map(f => read('dist/' + f)).join('\n');
-if (!sm.includes('<lastmod>') || !sm.includes('2026-12-26')) bad('sitemap lastmod');
+if (!sm.includes('<lastmod>') || !sm.includes('2026-12-29')) bad('sitemap lastmod');
 if (read('dist/sitemap-index.xml').includes('/404') || sm.includes('/404')) bad('404 in sitemap');
 function pageUrl(file) {
   let rel = path.relative(path.join(root, 'dist'), file).split(path.sep).join('/');
@@ -238,7 +238,7 @@ htmlFiles.forEach(file => {
   }
   if (!locs.includes(url)) bad('sitemap missing', url);
 });
-['https://cabinetcalculator.com/about/', 'https://cabinetcalculator.com/privacy/', 'https://cabinetcalculator.com/embed/', 'https://cabinetcalculator.com/plywood-sheet-calculator/', 'https://cabinetcalculator.com/shelf-spacing-calculator/', 'https://cabinetcalculator.com/how-to/', 'https://cabinetcalculator.com/how-to/build-a-plywood-drawer-box/', 'https://cabinetcalculator.com/how-to/overlay-vs-inset-cabinet-doors/', 'https://cabinetcalculator.com/how-to/paint-reface-or-replace-kitchen-cabinets/', 'https://cabinetcalculator.com/drawer-box-calculator/', 'https://cabinetcalculator.com/cabinet-filler-strip-calculator/', 'https://cabinetcalculator.com/cabinet-refacing-cost-calculator/', 'https://cabinetcalculator.com/kitchen-cabinet-cost-calculator/', 'https://cabinetcalculator.com/kitchen-cabinet-quote-checklist/'].forEach(url => {
+['https://cabinetcalculator.com/about/', 'https://cabinetcalculator.com/privacy/', 'https://cabinetcalculator.com/embed/', 'https://cabinetcalculator.com/plywood-sheet-calculator/', 'https://cabinetcalculator.com/shelf-spacing-calculator/', 'https://cabinetcalculator.com/how-to/', 'https://cabinetcalculator.com/how-to/build-a-plywood-drawer-box/', 'https://cabinetcalculator.com/how-to/overlay-vs-inset-cabinet-doors/', 'https://cabinetcalculator.com/how-to/paint-reface-or-replace-kitchen-cabinets/', 'https://cabinetcalculator.com/how-to/scribe-and-install-cabinet-filler-strip/', 'https://cabinetcalculator.com/drawer-box-calculator/', 'https://cabinetcalculator.com/cabinet-filler-strip-calculator/', 'https://cabinetcalculator.com/cabinet-refacing-cost-calculator/', 'https://cabinetcalculator.com/kitchen-cabinet-cost-calculator/', 'https://cabinetcalculator.com/kitchen-cabinet-quote-checklist/'].forEach(url => {
   if (!locs.includes(url)) bad('sitemap required', url);
 });
 if (locs.includes('https://cabinetcalculator.com/embed/kitchen-cabinet-cost/')) bad('embed widget in sitemap');
@@ -284,6 +284,8 @@ if (!howto.includes('/how-to/overlay-vs-inset-cabinet-doors/')) bad('how-to inde
 if (!howto.includes('Overlay vs. Inset Cabinet Doors: How to Measure and Size Them')) bad('how-to overlay guide title');
 if (!howto.includes('/how-to/paint-reface-or-replace-kitchen-cabinets/')) bad('how-to index missing paint reface replace guide');
 if (!howto.includes('Paint, Reface, or Replace Kitchen Cabinets: How to Choose')) bad('how-to paint reface replace guide title');
+if (!howto.includes('/how-to/scribe-and-install-cabinet-filler-strip/')) bad('how-to index missing filler strip guide');
+if (!howto.includes('How to Scribe and Install a Cabinet Filler Strip Against an Uneven Wall')) bad('how-to filler strip guide title');
 if (/cabinetcal/i.test(howto.split(tag).join('').replace(/cabinetcalculator/ig, ''))) bad('how-to brand');
 if (locs.includes('https://cabinetcalculator.com/videos/')) bad('videos in sitemap');
 
@@ -357,6 +359,37 @@ else {
   if (/cabinetcal/i.test(chooseHtml.split(tag).join('').replace(/cabinetcalculator/ig, ''))) bad('paint reface replace brand');
 }
 
+if (!fs.existsSync(path.join(root, 'dist/how-to/scribe-and-install-cabinet-filler-strip/index.html'))) bad('filler strip how-to missing');
+else {
+  const fillerGuideHtml = read('dist/how-to/scribe-and-install-cabinet-filler-strip/index.html');
+  const fillerGuide = load('dist/how-to/scribe-and-install-cabinet-filler-strip/index.html', 'https://cabinetcalculator.com/how-to/scribe-and-install-cabinet-filler-strip/');
+  const fgd = fillerGuide.window.document;
+  if (!fillerGuideHtml.includes('How to Scribe and Install a Cabinet Filler Strip Against an Uneven Wall — Cabinet Calculator')) bad('filler how-to title');
+  if (!fillerGuideHtml.includes('By the Cabinet Calculator team')) bad('filler how-to byline');
+  if (!fillerGuideHtml.includes('"@type":"HowTo"') && !fillerGuideHtml.includes('"@type": "HowTo"')) bad('filler how-to HowTo schema');
+  if (!fillerGuideHtml.includes('"@type":"Article"') && !fillerGuideHtml.includes('"@type": "Article"')) bad('filler how-to Article schema');
+  if (!fillerGuideHtml.includes('"@type":"FAQPage"') && !fillerGuideHtml.includes('"@type": "FAQPage"')) bad('filler how-to FAQ schema');
+  if (!fillerGuideHtml.includes('BreadcrumbList')) bad('filler how-to breadcrumb');
+  if (!fillerGuideHtml.includes('"datePublished":"2026-12-29"') || !fillerGuideHtml.includes('"dateModified":"2026-12-29"')) bad('filler how-to dates');
+  if (!fillerGuideHtml.includes('https://cabinetcalculator.com/how-to/scribe-and-install-cabinet-filler-strip/')) bad('filler how-to canonical');
+  if (!fillerGuideHtml.includes('/cabinet-filler-strip-calculator/') || !fillerGuideHtml.includes('/kitchen-cabinet-calculator/') || !fillerGuideHtml.includes('/cabinet-door-calculator/') || !fillerGuideHtml.includes('/how-to/overlay-vs-inset-cabinet-doors/') || !fillerGuideHtml.includes('/how-to/build-a-plywood-drawer-box/') || !fillerGuideHtml.includes('/how-to/')) bad('filler how-to links');
+  if (!fillerGuideHtml.includes('2-1/2') || !fillerGuideHtml.includes('2-5/8') || !fillerGuideHtml.includes('2-3/8') || !fillerGuideHtml.includes('95-1/2') || !fillerGuideHtml.includes('3 in × 36 in') || !fillerGuideHtml.includes('3/8') || !fillerGuideHtml.includes('2-3/4')) bad('filler how-to worked sizes');
+  if (fillerGuideHtml.includes('set a compass to the 2-5/8') || fillerGuideHtml.includes('Set a compass to the 2-5/8') || fillerGuideHtml.includes('widest gap sets the scribe')) bad('filler how-to old compass setting');
+  if (fillerGuideHtml.includes('Top view of the tapered gap') || fillerGuideHtml.includes('36 in wall cabinets')) bad('filler how-to diagram or cabinet wording');
+  if (!fillerGuideHtml.includes('Close-up of the gap') || !fillerGuideHtml.includes('36 in tall cabinets')) bad('filler how-to close-up or tall cabinets');
+  if (!fgd.querySelector('.wrap.guide')) bad('filler how-to guide column');
+  if ([...fgd.querySelectorAll('svg[role="img"]')].length < 2) bad('filler how-to svg count');
+  const fillerGuideBuy = fgd.querySelector('.buy');
+  if (!fillerGuideBuy || !fillerGuideBuy.previousElementSibling || fillerGuideBuy.previousElementSibling.textContent !== DISC) bad('filler how-to disclosure');
+  const fillerGuideLinks = [...fgd.querySelectorAll('.buy a.paid')];
+  if (fillerGuideLinks.length < 4) bad('filler how-to links count', fillerGuideLinks.length);
+  fillerGuideLinks.forEach(a => { linkOk(a, 'filler-howto'); if (!a.parentElement.classList.contains('buy-foot')) bad('filler how-to pill'); });
+  const faq = [...fgd.querySelectorAll('.faq-a')].map(p => p.textContent).join(' ');
+  const ld = [...fgd.querySelectorAll('script[type="application/ld+json"]')].map(s => JSON.parse(s.textContent)).flat().find(x => x['@type'] === 'FAQPage');
+  if (!ld || ld.mainEntity.map(q => q.acceptedAnswer.text).join(' ') !== faq) bad('filler how-to FAQ schema differs from the page');
+  if (/cabinetcal/i.test(fillerGuideHtml.split(tag).join('').replace(/cabinetcalculator/ig, ''))) bad('filler how-to brand');
+}
+
 const drawer = load('dist/drawer-box-calculator/index.html', 'https://cabinetcalculator.com/drawer-box-calculator/');
 const drd = drawer.window.document;
 if (!drd.querySelector('#buy') || !drd.querySelector('#buy').previousElementSibling || drd.querySelector('#buy').previousElementSibling.textContent !== DISC) bad('drawer disclosure');
@@ -377,6 +410,13 @@ fillerLinks.forEach(a => { linkOk(a, 'filler'); if (!a.parentElement.classList.c
 if (!fd.querySelector('#big') || !/3/.test(fd.querySelector('#big').textContent)) bad('filler default', fd.querySelector('#big') && fd.querySelector('#big').textContent);
 const fillerHtml = read('dist/cabinet-filler-strip-calculator/index.html');
 if (!fillerHtml.includes('BreadcrumbList') || !fillerHtml.includes('"@type":"FAQPage"')) bad('filler schema');
+if (!fillerHtml.includes('overlaps the cabinet edge at the tightest spot')) bad('filler calculator scribe copy');
+if (fillerHtml.includes('set a compass to the widest gap') || fillerHtml.includes('set a compass or scribe to the widest gap')) bad('filler calculator old scribe copy');
+{
+  const fillerFaq = [...fd.querySelectorAll('#faq p')].map(p => p.textContent).join(' ');
+  const fillerLd = [...fd.querySelectorAll('script[type="application/ld+json"]')].map(s => JSON.parse(s.textContent)).flat().find(x => x['@type'] === 'FAQPage');
+  if (!fillerLd || fillerLd.mainEntity.map(q => q.acceptedAnswer.text).join(' ') !== fillerFaq) bad('filler FAQ schema differs from the page');
+}
 
 ['dist/index.html', 'dist/plywood-sheet-calculator/index.html', 'dist/shelf-spacing-calculator/index.html', 'dist/cabinet-door-calculator/index.html', 'dist/kitchen-cabinet-calculator/index.html', 'dist/kitchen-cabinet-cost-calculator/index.html', 'dist/cabinet-refacing-cost-calculator/index.html'].forEach(f => {
   const html = read(f);

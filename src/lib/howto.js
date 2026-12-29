@@ -30,6 +30,7 @@ export const GUIDES = [
   { slug: 'build-a-plywood-drawer-box', title: 'How to Build a Simple Plywood Drawer Box Step by Step', summary: 'Clearances you can trust, a worked 21 × 6 × 22 in cut list, and step-by-step assembly for side-mount or undermount slides.' },
   { slug: 'overlay-vs-inset-cabinet-doors', title: 'Overlay vs. Inset Cabinet Doors: How to Measure and Size Them', summary: 'Where to measure, the overlay and inset formulas, and worked sizes for a 30 in base pair and an 18 in wall door.' },
   { slug: 'paint-reface-or-replace-kitchen-cabinets', title: 'Paint, Reface, or Replace Kitchen Cabinets: How to Choose', summary: 'A 5-minute box check, a side-by-side comparison, and 10 × 10 costs for painting, refacing, or replacing.' },
+  { slug: 'scribe-and-install-cabinet-filler-strip', title: 'How to Scribe and Install a Cabinet Filler Strip Against an Uneven Wall', summary: 'Measure a wavy wall, scribe a 2-1/2 in filler, and fasten it flush so doors and drawers clear.' },
 ];
 
 export function embedUrl(id) {
