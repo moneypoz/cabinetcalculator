@@ -166,7 +166,7 @@ if (!refaceLd.some(x => x['@type'] === 'WebApplication' && x.dateModified === '2
 if (!refaceLd.some(x => x['@type'] === 'FAQPage')) bad('reface faq schema');
 if (!refaceLd.some(x => x['@type'] === 'BreadcrumbList')) bad('reface breadcrumb');
 if (!reface.includes('Related tools')) bad('reface related');
-if (!reface.includes('Cabinet Refacing Cost Calculator (2026)')) bad('reface title');
+if (!reface.includes('Cabinet Refacing Cost Calculator: Pricing &amp; Quotes (2026)') && !reface.includes('Cabinet Refacing Cost Calculator: Pricing & Quotes (2026)')) bad('reface title');
 if (!reface.includes('data-preset="galley"') || !reface.includes('data-preset="lshape"') || !reface.includes('data-preset="ushape"') || !reface.includes('data-preset="island"')) bad('reface presets');
 if (!reface.includes('When refacing makes sense (and when to replace instead)')) bad('reface sense guide');
 if (!reface.includes('How to count your doors and linear feet in 2 minutes')) bad('reface count guide');
