@@ -31,6 +31,7 @@ export const GUIDES = [
   { slug: 'overlay-vs-inset-cabinet-doors', title: 'Overlay vs. Inset Cabinet Doors: How to Measure and Size Them', summary: 'Where to measure, the overlay and inset formulas, and worked sizes for a 30 in base pair and an 18 in wall door.' },
   { slug: 'paint-reface-or-replace-kitchen-cabinets', title: 'Paint, Reface, or Replace Kitchen Cabinets: How to Choose', summary: 'A 5-minute box check, a side-by-side comparison, and 10 × 10 costs for painting, refacing, or replacing.' },
   { slug: 'scribe-and-install-cabinet-filler-strip', title: 'How to Scribe and Install a Cabinet Filler Strip Against an Uneven Wall', summary: 'Measure a wavy wall, scribe a 2-1/2 in filler, and fasten it flush so doors and drawers clear.' },
+  { slug: 'plywood-sheets-for-base-cabinets', title: 'How Many Sheets of Plywood Do You Need for Base Cabinets?', summary: 'Count sheets for base cabinets from the real part sizes, 23/32 in plywood, 1/8 in kerf, and a worked four-box example.' },
 ];
 
 export function embedUrl(id) {

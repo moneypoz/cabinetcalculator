@@ -1,0 +1,356 @@
+---
+import Base from '../../layouts/Base.astro';
+import Disclosure from '../../components/Disclosure.astro';
+import Paid from '../../components/Paid.astro';
+
+const pageUrl = 'https://cabinetcalculator.com/how-to/plywood-sheets-for-base-cabinets/';
+const title = 'How Many Sheets of Plywood Do You Need for Base Cabinets?';
+const description = 'How many sheets of plywood for base cabinets. Worked four 30 in boxes, 3/4 in actual thickness, 1/8 in kerf, grain direction, and the same sheet count as the calculator.';
+const steps = [
+  ['List every part of each base cabinet box', 'Write the outside width, height, and depth of each box. A plain frameless box on the plywood sheet calculator takes two sides, a top, a bottom, and a shelf if you want one. A finished base cabinet on the cabinet calculator also takes two top strips, a toe kick, and a 1/4 in back. Doors and drawer boxes are extra.'],
+  ['Use the actual plywood thickness, not the name on the label', 'Cabinet Calculator figures 3/4 in plywood at 23/32 in, 1/2 in at 15/32 in, and 1/4 in backs at 7/32 in. The top, bottom, and shelves sit between the sides, so their length is the outside width minus twice that actual thickness. Measure the sheet you bought. If it is not 23/32 in, recut those inside parts.'],
+  ['Size the parts from the outside of the box', 'For a 30 × 34-1/2 × 24 in box in 3/4 in plywood, each side is 34-1/2 × 24 in. The top and bottom are 28-9/16 × 24 in. One shelf is 28-1/2 × 23 in. Length runs with the grain. Enter the same width, height, depth, and shelf count on the plywood sheet calculator and cut from that list.'],
+  ['Lay the parts on 4×8 sheets with kerf and grain', 'A sheet is 48 × 96 in. Keep the grain running the long way, and leave 1/8 in for the saw blade on every cut. Two 24 in sides plus a blade will not stack on a 48 in sheet, so one sheet holds two sides and the leftover strip is too narrow for another 24 in part. That is why one of these boxes takes 2 sheets, even though the parts cover less than one sheet by area.'],
+  ['Count the sheets, then add the spare allowance', 'Four of those 30 in boxes take 7 sheets of 3/4 in plywood on the plywood sheet calculator. The layout uses 7 sheets, and the leftover already covers the 10% allowance for mistakes, so the buy count stays 7. If you are building the finished cabinets, with toe kicks, top strips, backs, and plywood doors, enter the same four cabinets on the cabinet calculator.'],
+  ['Cut one part, check it, then cut the rest', 'Rip the long strips first, then crosscut each part to length. Cut one side and one shelf, dry-fit them, and only then cut the rest of the set. Put your own widths in the calculator before you buy, because a 36 in box and an 18 in box do not use a sheet the same way a 30 in box does.'],
+];
+const faq = [
+  ['How many sheets of plywood do I need for base cabinets?', 'It depends on the boxes and on which parts you count. Four 30 × 34-1/2 × 24 in boxes, each with one shelf, take 7 sheets of 3/4 in plywood on the plywood sheet calculator. That count is the plain box only. Four finished 30 in base cabinets with plywood doors take 5 sheets of 3/4 in plywood and 2 sheets of 1/4 in plywood for the backs on the cabinet calculator.'],
+  ['Why does dividing the part area by 32 square feet come up short?', 'A 4×8 sheet is 32 square feet, but the parts do not tile it. Each cut loses 1/8 in, and the grain stays running the long way. One 30 × 34-1/2 × 24 in box with a shelf covers 3,682.5 square inches, less than one sheet, and still takes 2 sheets because two 24 in sides will not stack on a 48 in width once the blade is counted.'],
+  ['Is 3/4 inch plywood really 3/4 inch thick?', 'Usually it measures 23/32 in. Cabinet Calculator uses 23/32 in for 3/4 in plywood, 15/32 in for 1/2 in, and 7/32 in for a 1/4 in back. Two sides of a 30 in box take 1-7/16 in, so the top and bottom are 28-9/16 in long. Measure the sheet you bought and recut the inside parts if the thickness is different.'],
+  ['Does the plywood sheet calculator include the toe kick, back, and doors?', 'The plywood sheet calculator counts a plain box: sides, top, bottom, and shelves. A 1/4 in back is optional under Advanced. Toe kicks, top strips, doors, and drawer boxes live on the cabinet calculator. Use that tool when you want the sheet count for a finished base cabinet.'],
+];
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: title,
+    description,
+    datePublished: '2027-01-01',
+    dateModified: '2027-01-01',
+    author: { '@type': 'Organization', name: 'Cabinet Calculator', url: 'https://cabinetcalculator.com/' },
+    publisher: { '@type': 'Organization', name: 'Cabinet Calculator', url: 'https://cabinetcalculator.com/' },
+    mainEntityOfPage: pageUrl,
+    url: pageUrl,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: title,
+    description,
+    datePublished: '2027-01-01',
+    dateModified: '2027-01-01',
+    author: { '@type': 'Organization', name: 'Cabinet Calculator', url: 'https://cabinetcalculator.com/' },
+    publisher: { '@type': 'Organization', name: 'Cabinet Calculator', url: 'https://cabinetcalculator.com/' },
+    step: steps.map(([name, text], i) => ({ '@type': 'HowToStep', position: i + 1, name, text })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Cabinet calculator', item: 'https://cabinetcalculator.com/' },
+      { '@type': 'ListItem', position: 2, name: 'How-To', item: 'https://cabinetcalculator.com/how-to/' },
+      { '@type': 'ListItem', position: 3, name: 'How Many Sheets of Plywood for Base Cabinets', item: pageUrl },
+    ],
+  },
+];
+---
+<Base title="How Many Sheets of Plywood Do You Need for Base Cabinets? — Cabinet Calculator" description={description} path="/how-to/plywood-sheets-for-base-cabinets/" schema={schema}>
+<style>
+.crumbs{font-size:14px;color:var(--mut);margin:0 0 12px}
+.crumbs a{color:var(--acc);text-decoration:none}
+.crumbs a:hover{text-decoration:underline}
+.article{max-width:100%}
+.article h2{margin-top:28px}
+.article p,.article li{line-height:1.55}
+.article a{color:var(--acc)}
+.need{margin-top:18px}
+.need ul{margin:8px 0 0;padding-left:1.2em}
+.need a,.wide a{color:var(--acc)}
+.callout{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:16px 0}
+.callout p{margin:0 0 8px}
+.callout p:last-child{margin:0}
+.wide{max-width:none;margin-top:16px}
+.figbox{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0 0;max-width:100%;overflow:visible}
+.figscroll{overflow:visible}
+.figbox svg{width:100%;height:auto;display:block}
+.figbox figcaption{margin-top:8px;font-size:14px;color:var(--mut)}
+.swipe{display:none;margin:0 0 8px;font-size:13px;color:var(--mut)}
+@media(max-width:700px){
+.figscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.figscroll svg{width:640px;max-width:none}
+.swipe{display:block}
+}
+.steps{padding-left:1.3em}
+.steps li{margin:0 0 22px}
+.steps h3{margin:0 0 6px}
+.buywrap{margin-top:28px}
+.faq h3{margin-top:16px}
+.faq p{margin:6px 0 0}
+.check td.n,.check th.n{white-space:nowrap}
+.sizes td:nth-child(3),.sizes th:nth-child(3){white-space:nowrap}
+</style>
+<main class="band"><div class="wrap guide">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Cabinet calculator</a> → <a href="/how-to/">How-To</a> → How Many Sheets of Plywood for Base Cabinets</nav>
+<h1>How Many Sheets of Plywood Do You Need for Base Cabinets?</h1>
+<p class="byline">By the Cabinet Calculator team</p>
+<div class="article">
+<p class="lede">A stack of plywood looks like plenty until the first cabinet side comes off the saw. Then you start counting sheets, and the count is almost never the one you get by dividing square feet.</p>
+<p class="lede">Before you start, take note that a sheet is 48 × 96 in, the grain wants to run the long way, and every cut eats about 1/8 in. This guide walks one real set, the same kind of plain box as the <a href="/plywood-sheet-calculator/">plywood sheet calculator</a>: four 30 in base cabinet boxes, each 34-1/2 in tall and 24 in deep, with one shelf. You will list the parts, size them from the real plywood thickness, and buy the sheet count that matches the calculator.</p>
+<p class="lede">Take it one box at a time. Once the method feels familiar, put your own widths in the calculator. The second kitchen is always easier than the first.</p>
+</div>
+
+<section class="pan need" aria-labelledby="need-h">
+  <h2 id="need-h">What you'll need</h2>
+  <div class="cols">
+    <div>
+      <h3>Tools</h3>
+      <ul>
+        <li>A tape measure and a combination square</li>
+        <li>The <a href="/plywood-sheet-calculator/">plywood sheet calculator</a>, or a notebook if you would rather lay the parts out by hand</li>
+        <li>A table saw, a track saw, or a circular saw with a straight guide</li>
+        <li>A pencil, safety glasses, and hearing protection</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Materials</h3>
+      <ul>
+        <li>3/4 in plywood for the boxes, figured at 23/32 in actual</li>
+        <li>1/4 in plywood for the backs, if you are building finished cabinets</li>
+        <li>A spare sheet in mind for a miscut, which the calculator already checks</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="article">
+<h2>The worked example</h2>
+<p>Stay with this set until the sheet count feels ordinary. Four boxes, each 30 in wide, 34-1/2 in tall, and 24 in deep, make a 10 ft run: 30 + 30 + 30 + 30 = 120 in. Each box gets one shelf. The plywood is 3/4 in, 23/32 in actual. The back stays off, the same Simple mode default as the plywood sheet calculator.</p>
+<ul>
+  <li>Four boxes: 30 × 34-1/2 × 24 in, one shelf each</li>
+  <li>Plywood: 3/4 in, 23/32 in actual</li>
+  <li>Sheet: 4×8 ft, 48 × 96 in</li>
+  <li>Saw blade: 1/8 in</li>
+  <li>Grain: running the long way</li>
+  <li>Spare allowance: 10%</li>
+</ul>
+<p>Those four boxes take <b>7 sheets</b> of 3/4 in plywood. The parts cover 14,730 square inches. Seven sheets hold 32,256 square inches, so 54% of what you buy is left over. The leftover already covers the 10% allowance, so the buy count stays 7.</p>
+<p>One of those boxes, the default example on the plywood sheet calculator, takes <b>2 sheets</b>. By area the parts would fit on one sheet. The layout is what asks for two.</p>
+
+<div class="callout">
+  <p><b>Actual plywood is thinner than the label.</b> Cabinet Calculator figures 3/4 in plywood at 23/32 in. Two sides take 2 × 23/32 = 1-7/16 in. Subtract that from the 30 in outside width and the top and bottom are <b>28-9/16 in</b> long. A shelf is 1/16 in shorter than that, so it can slide: <b>28-1/2 in</b>.</p>
+  <p>If you treat the plywood as a full 3/4 in, the top comes out 28-1/2 in. That piece is 1/16 in short of the calculator size, and the box will not pull up tight. Measure the sheet you bought. If it is not 23/32 in, recut the top, bottom, and shelves to the outside width minus twice the measured thickness.</p>
+</div>
+</div>
+
+<section class="wide">
+  <h2>Every part of a standard base cabinet</h2>
+  <p class="lede">A plain box on the plywood sheet calculator is sides, a top, a bottom, and a shelf. A finished base cabinet on the <a href="/">cabinet calculator</a> adds the pieces that make it a kitchen cabinet: two top strips, a toe kick, and a back. NKBA drawing practice describes a base cabinet as a box with a bottom, two sides, a back, a front, and a top that is either solid or open with spreader rails. The calculator uses two 4 in top strips for that open top, so the counter can sit on the box and you can screw the back strip to the wall.</p>
+  <div class="scroll">
+    <table class="check sizes">
+      <thead><tr><th>Part</th><th class="n">Qty</th><th>Size on a 30 in base</th><th>Where it comes from</th></tr></thead>
+      <tbody>
+        <tr><td>Side</td><td class="n">2</td><td>34-1/2 × 23-13/16 in</td><td>Full height. Depth is 24 in minus the 7/32 in back. Notch the front bottom 4 × 3 in for the toe kick.</td></tr>
+        <tr><td>Bottom</td><td class="n">1</td><td>28-9/16 × 23-13/16 in</td><td>Sits between the sides, on top of the toe kick notch.</td></tr>
+        <tr><td>Top strip</td><td class="n">2</td><td>28-9/16 × 4 in</td><td>Front strip lies flat. Back strip stands on edge so you can screw it to the wall studs.</td></tr>
+        <tr><td>Shelf</td><td class="n">1</td><td>28-1/2 × 22-13/16 in</td><td>1/16 in play, set 1 in back from the front. Space the pins on the shelf spacing calculator.</td></tr>
+        <tr><td>Toe kick</td><td class="n">1</td><td>28-9/16 × 4 in</td><td>Fits in the notch under the bottom. Calculator default is 4 in high.</td></tr>
+        <tr><td>Back</td><td class="n">1</td><td>30-1/2 × 30 in</td><td>1/4 in plywood, 7/32 in actual. Height is 34-1/2 − 4 = 30-1/2 in. Width is the full 30 in.</td></tr>
+        <tr><td>Door, if you cut them from plywood</td><td class="n">2</td><td>30-3/8 × 14-7/8 in</td><td>A 30 in box is wider than 24 in, so it takes a pair. Drawer boxes, if you add drawers, come from the drawer box calculator.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small" style="margin-top:8px">These finished-cabinet sizes are the cabinet calculator cut list for one 30 × 34-1/2 × 24 in frameless base, 3/4 in plywood at 23/32 in, 1/4 in back, 4 in toe kick, one shelf, and plywood doors. The plywood sheet calculator uses a simpler box: sides 34-1/2 × 24 in, top and bottom 28-9/16 × 24 in, shelf 28-1/2 × 23 in, and no toe kick, strips, back, or doors unless you turn the back on.</p>
+</section>
+
+<div class="article">
+<h2>Standard sizes, and the toe kick the calculator uses</h2>
+<p>KCMA describes a base cabinet as typically 24 in deep, with a typical height of 36 in to the top of the countertop. NKBA drawing practice lists a typical base cabinet depth of 24 in, a typical box height of 30 in, and a toe kick that is typically 4-1/2 in high. NKBA filler drawings also mark base fillers at 34-1/2 in high, which is that 30 in box plus the 4-1/2 in kick.</p>
+<p>Cabinet Calculator uses 34-1/2 in for the finished height without the countertop, 24 in for the box depth, and a 4 in toe kick. The 4 in kick is the calculator default, and you can change it under Advanced. KCMA asks for a toe space of at least 3 in high and 2 in deep when a cabinet has a kick and sits on the floor. This guide follows the calculator numbers, so every worked size matches the tools.</p>
+<p>If you are still laying out the wall, the <a href="/kitchen-cabinet-calculator/">kitchen cabinet calculator</a> places the boxes. A 10 ft wall with no appliances and walls at both ends comes out as 30, 30, 30, and 27 in bases, plus a 1-1/2 in filler at each end. The four 30 in boxes in this guide are the even 10 ft run, so the sheet math stays easy to follow.</p>
+</div>
+
+<section class="wide">
+  <h2>Cut list for one 30 in box</h2>
+  <p class="lede">These are the exact parts from the plywood sheet calculator for one 30 × 34-1/2 × 24 in box, one shelf, 3/4 in plywood, and no back. Length runs with the grain. Keep this list at the saw.</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>ID</th><th>Part</th><th class="n">Qty</th><th class="n">Length</th><th class="n">Width</th></tr></thead>
+      <tbody>
+        <tr><td>A</td><td>Side</td><td class="n">2</td><td class="n">34-1/2 in</td><td class="n">24 in</td></tr>
+        <tr><td>B</td><td>Top</td><td class="n">1</td><td class="n">28-9/16 in</td><td class="n">24 in</td></tr>
+        <tr><td>C</td><td>Bottom</td><td class="n">1</td><td class="n">28-9/16 in</td><td class="n">24 in</td></tr>
+        <tr><td>D</td><td>Shelf</td><td class="n">1</td><td class="n">28-1/2 in</td><td class="n">23 in</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small" style="margin-top:8px">Four of these boxes multiply the quantities: 8 sides, 4 tops, 4 bottoms, and 4 shelves. The sizes stay the same. The calculator letters each unique part, then lays every copy on the sheets.</p>
+</section>
+
+<section class="wide">
+  <h2>How many boxes fit on a sheet</h2>
+  <p class="lede">Two 34-1/2 in sides fit side by side on a 96 in sheet: 34-1/2 + 1/8 + 34-1/2 = 69-1/8 in. A third side would need 103-3/4 in, so it starts a new sheet. Two 24 in widths plus a blade need 48-1/8 in, and the sheet is only 48 in wide, so those sides cannot stack. One sheet holds two sides. That is the whole reason one box takes two sheets.</p>
+  <figure class="figbox">
+    <p class="swipe">Swipe sideways to read every label on this drawing.</p>
+    <div class="figscroll" tabindex="0" aria-label="Two 4 by 8 sheets with the parts for one 30 inch box. On a narrow screen, swipe sideways to read every label.">
+    <svg viewBox="0 0 860 760" role="img" aria-labelledby="lay-title lay-desc">
+      <title id="lay-title">Sheet layout for one 30 by 34-1/2 by 24 inch box on two 4 by 8 sheets</title>
+      <desc id="lay-desc">Sheet 1 holds two sides, each 34-1/2 by 24 inches, with 1/8 inch between them. Sheet 2 holds the top and bottom at 28-9/16 by 24 inches and the shelf at 28-1/2 by 23 inches. Grain runs the long way of each part.</desc>
+      <text x="430" y="22" text-anchor="middle" fill="var(--ink)" font-size="18" font-family="Barlow Semi Condensed, sans-serif">One 30 in box on the plywood sheet calculator</text>
+      <text x="70" y="48" fill="var(--ink)" font-size="15" font-family="Barlow, sans-serif">Sheet 1 of 2 · 36% used</text>
+      <rect x="70" y="58" width="576" height="288" fill="var(--pan)" stroke="var(--mut)" stroke-width="1.4" stroke-dasharray="5 3"/>
+      <rect x="70" y="58" width="207" height="144" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.6"/>
+      <rect x="277.75" y="58" width="207" height="144" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.6"/>
+      <text x="173.5" y="124" text-anchor="middle" fill="var(--ink)" font-size="20" font-family="Barlow Semi Condensed, sans-serif">A Side</text>
+      <text x="173.5" y="146" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif">34-1/2 × 24 in</text>
+      <text x="381.25" y="124" text-anchor="middle" fill="var(--ink)" font-size="20" font-family="Barlow Semi Condensed, sans-serif">A Side</text>
+      <text x="381.25" y="146" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif">34-1/2 × 24 in</text>
+      <text x="277.4" y="220" text-anchor="middle" fill="var(--acc)" font-size="13" font-family="Barlow, sans-serif">1/8 in kerf</text>
+      <text x="358" y="368" text-anchor="middle" fill="var(--mut)" font-size="14" font-family="Barlow, sans-serif">96 in long · grain runs left to right on each part</text>
+      <text x="42" y="210" text-anchor="middle" fill="var(--mut)" font-size="14" font-family="Barlow, sans-serif" transform="rotate(-90 42 210)">48 in</text>
+      <text x="70" y="400" fill="var(--ink)" font-size="15" font-family="Barlow, sans-serif">Sheet 2 of 2 · 44% used</text>
+      <rect x="70" y="410" width="576" height="288" fill="var(--pan)" stroke="var(--mut)" stroke-width="1.4" stroke-dasharray="5 3"/>
+      <rect x="70" y="410" width="171.375" height="144" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.6"/>
+      <rect x="242.125" y="410" width="171.375" height="144" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.6"/>
+      <rect x="414.25" y="410" width="171" height="138" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.6"/>
+      <text x="155.7" y="476" text-anchor="middle" fill="var(--ink)" font-size="18" font-family="Barlow Semi Condensed, sans-serif">B Top</text>
+      <text x="155.7" y="496" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Barlow, sans-serif">28-9/16 × 24 in</text>
+      <text x="327.8" y="476" text-anchor="middle" fill="var(--ink)" font-size="18" font-family="Barlow Semi Condensed, sans-serif">C Bottom</text>
+      <text x="327.8" y="496" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Barlow, sans-serif">28-9/16 × 24 in</text>
+      <text x="499.75" y="472" text-anchor="middle" fill="var(--ink)" font-size="18" font-family="Barlow Semi Condensed, sans-serif">D Shelf</text>
+      <text x="499.75" y="492" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Barlow, sans-serif">28-1/2 × 23 in</text>
+      <text x="430" y="728" text-anchor="middle" fill="var(--mut)" font-size="14" font-family="Barlow, sans-serif">Drawn to the calculator layout. Gaps are the 1/8 in saw blade.</text>
+    </svg>
+    </div>
+    <figcaption>One 30 × 34-1/2 × 24 in box with one shelf. Sheet 1 holds the two sides. Sheet 2 holds the top, bottom, and shelf. The calculator asks for 2 sheets.</figcaption>
+  </figure>
+</section>
+
+<div class="article">
+<h2>Four boxes take 7 sheets</h2>
+<p>Enter one 30 × 34-1/2 × 24 in box, set How many to 4, and leave one shelf on. The plywood sheet calculator returns 20 parts and <b>7 sheets</b> of 3/4 in plywood. Here is how those parts land.</p>
+</div>
+
+<section class="wide">
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Sheet</th><th>Parts on that sheet</th><th class="n">Used</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>2 sides, 3 shelves</td><td class="n">79%</td></tr>
+        <tr><td>2</td><td>2 sides</td><td class="n">36%</td></tr>
+        <tr><td>3</td><td>2 sides</td><td class="n">36%</td></tr>
+        <tr><td>4</td><td>2 sides</td><td class="n">36%</td></tr>
+        <tr><td>5</td><td>3 tops</td><td class="n">45%</td></tr>
+        <tr><td>6</td><td>1 top, 2 bottoms</td><td class="n">45%</td></tr>
+        <tr><td>7</td><td>2 bottoms, 1 shelf</td><td class="n">44%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small" style="margin-top:8px">Used percent is the calculator figure for each sheet. Eight sides take four sheets, two sides to a sheet. The tops, bottoms, and shelves fill the other three. Buy 7 sheets.</p>
+  <figure class="figbox">
+    <p class="swipe">Swipe sideways to read every label on this drawing.</p>
+    <div class="figscroll" tabindex="0" aria-label="A 30 inch base cabinet with height, depth, and toe kick callouts. On a narrow screen, swipe sideways to read every label.">
+    <svg viewBox="0 0 860 420" role="img" aria-labelledby="box-title box-desc">
+      <title id="box-title">Standard 30 inch base cabinet, 34-1/2 inches high and 24 inches deep</title>
+      <desc id="box-desc">Front view of a 30 inch base cabinet, 34-1/2 inches high, with a 4 inch toe kick. Side view shows 24 inch depth and a 3 inch toe kick recess. Parts labeled are the side, top strips, shelf, bottom, toe kick, and back.</desc>
+      <text x="220" y="24" text-anchor="middle" fill="var(--ink)" font-size="16" font-family="Barlow Semi Condensed, sans-serif">Front of a 30 in base</text>
+      <rect x="70" y="48" width="240" height="276" fill="var(--ply)" stroke="var(--plye)" stroke-width="2"/>
+      <rect x="86" y="64" width="208" height="16" fill="var(--sheet)" stroke="var(--plye)" stroke-width="1.2"/>
+      <rect x="86" y="168" width="208" height="12" fill="var(--ply)" stroke="var(--plye)" stroke-width="1.2"/>
+      <rect x="86" y="276" width="208" height="16" fill="var(--sheet)" stroke="var(--plye)" stroke-width="1.2"/>
+      <rect x="86" y="292" width="208" height="32" fill="var(--bk)" stroke="var(--plye)" stroke-width="1.2"/>
+      <text x="190" y="76" text-anchor="middle" fill="var(--ink)" font-size="12" font-family="Barlow, sans-serif">top strips</text>
+      <text x="190" y="178" text-anchor="middle" fill="var(--ink)" font-size="12" font-family="Barlow, sans-serif">shelf</text>
+      <text x="190" y="288" text-anchor="middle" fill="var(--ink)" font-size="12" font-family="Barlow, sans-serif">bottom</text>
+      <text x="190" y="312" text-anchor="middle" fill="var(--ink)" font-size="12" font-family="Barlow, sans-serif">toe kick</text>
+      <line x1="70" y1="40" x2="310" y2="40" stroke="var(--ink)" stroke-width="1.3"/>
+      <line x1="70" y1="34" x2="70" y2="46" stroke="var(--ink)" stroke-width="1.3"/>
+      <line x1="310" y1="34" x2="310" y2="46" stroke="var(--ink)" stroke-width="1.3"/>
+      <text x="190" y="36" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif">30 in wide</text>
+      <line x1="52" y1="48" x2="52" y2="324" stroke="var(--ink)" stroke-width="1.3"/>
+      <line x1="46" y1="48" x2="58" y2="48" stroke="var(--ink)" stroke-width="1.3"/>
+      <line x1="46" y1="324" x2="58" y2="324" stroke="var(--ink)" stroke-width="1.3"/>
+      <text x="36" y="196" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif" transform="rotate(-90 36 196)">34-1/2 in high</text>
+      <line x1="328" y1="292" x2="328" y2="324" stroke="var(--acc)" stroke-width="1.3"/>
+      <line x1="322" y1="292" x2="334" y2="292" stroke="var(--acc)" stroke-width="1.3"/>
+      <line x1="322" y1="324" x2="334" y2="324" stroke="var(--acc)" stroke-width="1.3"/>
+      <text x="348" y="312" fill="var(--acc)" font-size="13" font-family="Barlow, sans-serif">4 in kick</text>
+      <text x="560" y="24" text-anchor="middle" fill="var(--ink)" font-size="16" font-family="Barlow Semi Condensed, sans-serif">Side of the same cabinet</text>
+      <path d="M470 80 H662 V356 H494 V324 H470 Z" fill="var(--ply)" stroke="var(--plye)" stroke-width="2"/>
+      <rect x="662" y="80" width="10" height="244" fill="var(--bk)" stroke="var(--plye)" stroke-width="1.2"/>
+      <text x="566" y="200" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif">side</text>
+      <text x="688" y="168" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">back</text>
+      <text x="392" y="348" fill="var(--acc)" font-size="13" font-family="Barlow, sans-serif">3 in notch</text>
+      <line x1="470" y1="372" x2="662" y2="372" stroke="var(--ink)" stroke-width="1.3"/>
+      <line x1="470" y1="366" x2="470" y2="378" stroke="var(--ink)" stroke-width="1.3"/>
+      <line x1="662" y1="366" x2="662" y2="378" stroke="var(--ink)" stroke-width="1.3"/>
+      <text x="566" y="394" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif">24 in deep</text>
+      <line x1="700" y1="80" x2="700" y2="356" stroke="var(--ink)" stroke-width="1.3"/>
+      <line x1="694" y1="80" x2="706" y2="80" stroke="var(--ink)" stroke-width="1.3"/>
+      <line x1="694" y1="356" x2="706" y2="356" stroke="var(--ink)" stroke-width="1.3"/>
+      <text x="722" y="228" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Barlow, sans-serif" transform="rotate(90 722 228)">34-1/2 in</text>
+      <text x="430" y="414" text-anchor="middle" fill="var(--mut)" font-size="13" font-family="Barlow, sans-serif">Cabinet calculator sizes. Toe kick 4 in high and 3 in deep. Back is 1/4 in, nailed on.</text>
+    </svg>
+    </div>
+    <figcaption>A 30 in base cabinet: 34-1/2 in high, 24 in deep, 4 in toe kick set 3 in back. The back is 30-1/2 in high, from the bottom of the box up.</figcaption>
+  </figure>
+</section>
+
+<div class="article">
+<h2>Count the sheets in six steps</h2>
+<ol class="steps">
+  <li>
+    <h3>List every part of each base cabinet box</h3>
+    <p>Write the outside width, height, and depth of each box. On the plywood sheet calculator, a plain box is two sides, a top, a bottom, and a shelf if you want one. On the cabinet calculator, a finished base also takes two top strips, a toe kick, and a 1/4 in back. Doors and drawer boxes are extra. If you are adding drawers, size those boxes on the <a href="/drawer-box-calculator/">drawer box calculator</a> and cut them from 1/2 in plywood.</p>
+  </li>
+  <li>
+    <h3>Use the actual plywood thickness, not the name on the label</h3>
+    <p>3/4 in plywood is figured at 23/32 in. 1/2 in is 15/32 in. A 1/4 in back is 7/32 in. The top, bottom, and shelves sit between the sides, so a thicker or thinner sheet changes those lengths. Measure one sheet from the stack you bought, and write that number on the cut list.</p>
+  </li>
+  <li>
+    <h3>Size the parts from the outside of the box</h3>
+    <p>For the 30 in box in this guide, each side is 34-1/2 × 24 in. The top and bottom are 28-9/16 × 24 in. The shelf is 28-1/2 × 23 in, set 1 in back from the front. Length runs with the grain. Enter the same numbers on the <a href="/plywood-sheet-calculator/">plywood sheet calculator</a> and cut from that list. Shelf pin spacing is a separate job: use the <a href="/shelf-spacing-calculator/">shelf spacing calculator</a>.</p>
+  </li>
+  <li>
+    <h3>Lay the parts on 4×8 sheets with kerf and grain</h3>
+    <p>Keep the grain running the long way, and leave 1/8 in for the blade. Two 24 in sides plus that blade need 48-1/8 in, so they will not stack on a 48 in sheet. One sheet holds two sides. That is why one box takes 2 sheets, and four boxes take 7. Turn the back on, and the sides get 7/32 in shallower. Then four sides can share a sheet, because 23-13/16 + 1/8 + 23-13/16 = 47-11/16 in, which fits in 48 in.</p>
+  </li>
+  <li>
+    <h3>Count the sheets, then add the spare allowance</h3>
+    <p>The four plain boxes take 7 sheets of 3/4 in plywood. If you are building the finished cabinets, with toe kicks, top strips, backs, and plywood doors, enter four 30 in base cabinets on the <a href="/">cabinet calculator</a>. That job takes 5 sheets of 3/4 in plywood and 2 sheets of 1/4 in plywood for the backs. One finished 30 in base with plywood doors lays out on 1 sheet of 3/4 in plywood, using 91% of the sheet. The leftover is under 10%, so the calculator asks you to buy 2 sheets, plus 1 sheet of 1/4 in for the back.</p>
+  </li>
+  <li>
+    <h3>Cut one part, check it, then cut the rest</h3>
+    <p>Rip the long strips first, then crosscut each part to length. Cut one side and one shelf, dry-fit them, and only then cut the rest of the set. When the boxes are up, price the rest of the kitchen on the <a href="/kitchen-cabinet-cost-calculator/">kitchen cabinet cost calculator</a>. More first-build notes live on the <a href="/how-to/">How-To</a> page, including the <a href="/how-to/build-a-plywood-drawer-box/">plywood drawer box guide</a>.</p>
+  </li>
+</ol>
+
+<section class="wide faq" aria-labelledby="faq-h">
+  <h2 id="faq-h">Common questions</h2>
+  {faq.map(([q, a]) => (
+    <>
+      <h3>{q}</h3>
+      <p class="faq-a">{a}</p>
+    </>
+  ))}
+  <p class="lede" style="margin-top:16px">When you are ready to count your own boxes, open the <a href="/plywood-sheet-calculator/">plywood sheet calculator</a>. For finished cabinets with doors and a toe kick, use the <a href="/">cabinet calculator</a>.</p>
+</section>
+</div>
+
+<section class="buywrap pan" aria-labelledby="buy-h">
+  <h2 id="buy-h">What to buy</h2>
+  <p class="lede">For the four 30 in boxes on the plywood sheet calculator. Add 1/4 in sheets if you are also cutting backs.</p>
+  <Disclosure />
+  <ul class="buy">
+    <li><b>7</b><span>Sheets of 3/4 in plywood, 4×8 ft<span class="buy-foot"><small>23/32 in actual, plain boxes with one shelf each</small><Paid q="3/4 birch plywood 4x8" item="plywood" /></span></span></li>
+    <li><b>1</b><span>Tape measure and combination square<span class="buy-foot"><small>Check the sheet thickness and the first part</small><Paid q="combination square and tape measure" item="square and tape" /></span></span></li>
+    <li><b>1</b><span>Circular saw or track saw<span class="buy-foot"><small>A straight guide keeps the 24 in rips true</small><Paid q="track saw" item="saw" /></span></span></li>
+  </ul>
+</section>
+</div></main>
+</Base>
