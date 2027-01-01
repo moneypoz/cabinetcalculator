@@ -206,7 +206,7 @@ if (!privacy.includes(DISC) || !privacy.includes('Amazon') || privacy.includes('
 if (!privacy.includes('affiliate_click') && !privacy.toLowerCase().includes('record that click')) bad('privacy click note');
 const smFiles = fs.readdirSync(path.join(root, 'dist')).filter(f => /^sitemap-\d+\.xml$/.test(f));
 const sm = smFiles.map(f => read('dist/' + f)).join('\n');
-if (!sm.includes('<lastmod>') || !sm.includes('2026-12-29')) bad('sitemap lastmod');
+if (!sm.includes('<lastmod>') || !sm.includes('2027-01-01')) bad('sitemap lastmod');
 if (read('dist/sitemap-index.xml').includes('/404') || sm.includes('/404')) bad('404 in sitemap');
 function pageUrl(file) {
   let rel = path.relative(path.join(root, 'dist'), file).split(path.sep).join('/');
@@ -238,7 +238,7 @@ htmlFiles.forEach(file => {
   }
   if (!locs.includes(url)) bad('sitemap missing', url);
 });
-['https://cabinetcalculator.com/about/', 'https://cabinetcalculator.com/privacy/', 'https://cabinetcalculator.com/embed/', 'https://cabinetcalculator.com/plywood-sheet-calculator/', 'https://cabinetcalculator.com/shelf-spacing-calculator/', 'https://cabinetcalculator.com/how-to/', 'https://cabinetcalculator.com/how-to/build-a-plywood-drawer-box/', 'https://cabinetcalculator.com/how-to/overlay-vs-inset-cabinet-doors/', 'https://cabinetcalculator.com/how-to/paint-reface-or-replace-kitchen-cabinets/', 'https://cabinetcalculator.com/how-to/scribe-and-install-cabinet-filler-strip/', 'https://cabinetcalculator.com/drawer-box-calculator/', 'https://cabinetcalculator.com/cabinet-filler-strip-calculator/', 'https://cabinetcalculator.com/cabinet-refacing-cost-calculator/', 'https://cabinetcalculator.com/kitchen-cabinet-cost-calculator/', 'https://cabinetcalculator.com/kitchen-cabinet-quote-checklist/'].forEach(url => {
+['https://cabinetcalculator.com/about/', 'https://cabinetcalculator.com/privacy/', 'https://cabinetcalculator.com/embed/', 'https://cabinetcalculator.com/plywood-sheet-calculator/', 'https://cabinetcalculator.com/shelf-spacing-calculator/', 'https://cabinetcalculator.com/how-to/', 'https://cabinetcalculator.com/how-to/build-a-plywood-drawer-box/', 'https://cabinetcalculator.com/how-to/overlay-vs-inset-cabinet-doors/', 'https://cabinetcalculator.com/how-to/paint-reface-or-replace-kitchen-cabinets/', 'https://cabinetcalculator.com/how-to/scribe-and-install-cabinet-filler-strip/', 'https://cabinetcalculator.com/how-to/plywood-sheets-for-base-cabinets/', 'https://cabinetcalculator.com/drawer-box-calculator/', 'https://cabinetcalculator.com/cabinet-filler-strip-calculator/', 'https://cabinetcalculator.com/cabinet-refacing-cost-calculator/', 'https://cabinetcalculator.com/kitchen-cabinet-cost-calculator/', 'https://cabinetcalculator.com/kitchen-cabinet-quote-checklist/'].forEach(url => {
   if (!locs.includes(url)) bad('sitemap required', url);
 });
 if (locs.includes('https://cabinetcalculator.com/embed/kitchen-cabinet-cost/')) bad('embed widget in sitemap');
@@ -286,6 +286,8 @@ if (!howto.includes('/how-to/paint-reface-or-replace-kitchen-cabinets/')) bad('h
 if (!howto.includes('Paint, Reface, or Replace Kitchen Cabinets: How to Choose')) bad('how-to paint reface replace guide title');
 if (!howto.includes('/how-to/scribe-and-install-cabinet-filler-strip/')) bad('how-to index missing filler strip guide');
 if (!howto.includes('How to Scribe and Install a Cabinet Filler Strip Against an Uneven Wall')) bad('how-to filler strip guide title');
+if (!howto.includes('/how-to/plywood-sheets-for-base-cabinets/')) bad('how-to index missing plywood sheets guide');
+if (!howto.includes('How Many Sheets of Plywood Do You Need for Base Cabinets?')) bad('how-to plywood sheets guide title');
 if (/cabinetcal/i.test(howto.split(tag).join('').replace(/cabinetcalculator/ig, ''))) bad('how-to brand');
 if (locs.includes('https://cabinetcalculator.com/videos/')) bad('videos in sitemap');
 
@@ -388,6 +390,36 @@ else {
   const ld = [...fgd.querySelectorAll('script[type="application/ld+json"]')].map(s => JSON.parse(s.textContent)).flat().find(x => x['@type'] === 'FAQPage');
   if (!ld || ld.mainEntity.map(q => q.acceptedAnswer.text).join(' ') !== faq) bad('filler how-to FAQ schema differs from the page');
   if (/cabinetcal/i.test(fillerGuideHtml.split(tag).join('').replace(/cabinetcalculator/ig, ''))) bad('filler how-to brand');
+}
+
+if (!fs.existsSync(path.join(root, 'dist/how-to/plywood-sheets-for-base-cabinets/index.html'))) bad('plywood sheets how-to missing');
+else {
+  const plyGuideHtml = read('dist/how-to/plywood-sheets-for-base-cabinets/index.html');
+  const plyGuide = load('dist/how-to/plywood-sheets-for-base-cabinets/index.html', 'https://cabinetcalculator.com/how-to/plywood-sheets-for-base-cabinets/');
+  const pgd = plyGuide.window.document;
+  if (!plyGuideHtml.includes('How Many Sheets of Plywood Do You Need for Base Cabinets? — Cabinet Calculator')) bad('plywood sheets how-to title');
+  if (!plyGuideHtml.includes('By the Cabinet Calculator team')) bad('plywood sheets how-to byline');
+  if (!plyGuideHtml.includes('"@type":"HowTo"') && !plyGuideHtml.includes('"@type": "HowTo"')) bad('plywood sheets how-to HowTo schema');
+  if (!plyGuideHtml.includes('"@type":"Article"') && !plyGuideHtml.includes('"@type": "Article"')) bad('plywood sheets how-to Article schema');
+  if (!plyGuideHtml.includes('"@type":"FAQPage"') && !plyGuideHtml.includes('"@type": "FAQPage"')) bad('plywood sheets how-to FAQ schema');
+  if (!plyGuideHtml.includes('BreadcrumbList')) bad('plywood sheets how-to breadcrumb');
+  if (!plyGuideHtml.includes('"datePublished":"2027-01-01"') || !plyGuideHtml.includes('"dateModified":"2027-01-01"')) bad('plywood sheets how-to dates');
+  if (!plyGuideHtml.includes('https://cabinetcalculator.com/how-to/plywood-sheets-for-base-cabinets/')) bad('plywood sheets how-to canonical');
+  if (!plyGuideHtml.includes('/plywood-sheet-calculator/') || !plyGuideHtml.includes('/kitchen-cabinet-calculator/') || !plyGuideHtml.includes('/shelf-spacing-calculator/') || !plyGuideHtml.includes('/kitchen-cabinet-cost-calculator/') || !plyGuideHtml.includes('/drawer-box-calculator/') || !plyGuideHtml.includes('/how-to/build-a-plywood-drawer-box/') || !plyGuideHtml.includes('/how-to/')) bad('plywood sheets how-to links');
+  if (!plyGuideHtml.includes('7 sheets') || !plyGuideHtml.includes('28-9/16') || !plyGuideHtml.includes('23/32') || !plyGuideHtml.includes('34-1/2') || !plyGuideHtml.includes('14,730') || !plyGuideHtml.includes('23-13/16')) bad('plywood sheets how-to worked sizes');
+  if (!pgd.querySelector('.wrap.guide')) bad('plywood sheets how-to guide column');
+  if ([...pgd.querySelectorAll('svg[role="img"]')].length < 2) bad('plywood sheets how-to svg count');
+  const plyGuideBuy = pgd.querySelector('.buy');
+  if (!plyGuideBuy || !plyGuideBuy.previousElementSibling || plyGuideBuy.previousElementSibling.textContent !== DISC) bad('plywood sheets how-to disclosure');
+  const plyGuideLinks = [...pgd.querySelectorAll('.buy a.paid')];
+  if (plyGuideLinks.length < 3) bad('plywood sheets how-to links count', plyGuideLinks.length);
+  plyGuideLinks.forEach(a => { linkOk(a, 'plywood-howto'); if (!a.parentElement.classList.contains('buy-foot')) bad('plywood sheets how-to pill'); });
+  const faq = [...pgd.querySelectorAll('.faq-a')].map(p => p.textContent).join(' ');
+  const ld = [...pgd.querySelectorAll('script[type="application/ld+json"]')].map(s => JSON.parse(s.textContent)).flat().find(x => x['@type'] === 'FAQPage');
+  if (!ld || ld.mainEntity.map(q => q.acceptedAnswer.text).join(' ') !== faq) bad('plywood sheets how-to FAQ schema differs from the page');
+  const hrefs = [...pgd.querySelectorAll('a')].map(a => (a.textContent || '').trim());
+  if (hrefs.some(t => /plywood-sheet-calculator|kitchen-cabinet-calculator|shelf-spacing-calculator|drawer-box-calculator|plywood-sheets-for-base-cabinets/.test(t))) bad('plywood sheets how-to hyphenated link text', hrefs);
+  if (/cabinetcal/i.test(plyGuideHtml.split(tag).join('').replace(/cabinetcalculator/ig, ''))) bad('plywood sheets how-to brand');
 }
 
 const drawer = load('dist/drawer-box-calculator/index.html', 'https://cabinetcalculator.com/drawer-box-calculator/');
