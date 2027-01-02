@@ -120,6 +120,8 @@ const doorHtml = read('dist/cabinet-door-calculator/index.html');
 const doorCopy = doorHtml.slice(doorHtml.indexOf('last=['), doorHtml.indexOf('function draw'));
 if (doorCopy.includes('amazon.com')) bad('door copy includes affiliate url');
 if (!doorHtml.includes('BreadcrumbList') || !doorHtml.includes('"dateModified":"2026-12-14"')) bad('door schema');
+if (!doorHtml.includes('/how-to/overlay-vs-inset-cabinet-doors/')) bad('door calculator missing overlay guide');
+if (!dd.querySelector('#how .wrap.guide') || !dd.querySelector('#faq .wrap.guide')) bad('door calculator guide column');
 
 const kitchen = load('dist/kitchen-cabinet-calculator/index.html', 'https://cabinetcalculator.com/kitchen-cabinet-calculator/');
 const kd = kitchen.window.document;
@@ -206,7 +208,7 @@ if (!privacy.includes(DISC) || !privacy.includes('Amazon') || privacy.includes('
 if (!privacy.includes('affiliate_click') && !privacy.toLowerCase().includes('record that click')) bad('privacy click note');
 const smFiles = fs.readdirSync(path.join(root, 'dist')).filter(f => /^sitemap-\d+\.xml$/.test(f));
 const sm = smFiles.map(f => read('dist/' + f)).join('\n');
-if (!sm.includes('<lastmod>') || !sm.includes('2027-01-01')) bad('sitemap lastmod');
+if (!sm.includes('<lastmod>') || !sm.includes('2027-01-02')) bad('sitemap lastmod');
 if (read('dist/sitemap-index.xml').includes('/404') || sm.includes('/404')) bad('404 in sitemap');
 function pageUrl(file) {
   let rel = path.relative(path.join(root, 'dist'), file).split(path.sep).join('/');
@@ -252,6 +254,8 @@ plyLinks.forEach(a => { linkOk(a, 'plywood'); if (!a.parentElement.classList.con
 if (!pd.querySelector('#buy').textContent.includes('2')) bad('example should be 2 sheets');
 const plyHtml = read('dist/plywood-sheet-calculator/index.html');
 if (!plyHtml.includes('"@type":"FAQPage"') || !plyHtml.includes('"@type":"HowTo"') || !plyHtml.includes('"dateModified":"2026-12-15"')) bad('plywood schema');
+if (!plyHtml.includes('/how-to/plywood-sheets-for-base-cabinets/')) bad('plywood calculator missing sheets guide');
+if (!pd.querySelector('#how .wrap.guide') || !pd.querySelector('#faq .wrap.guide')) bad('plywood calculator guide column');
 const plyCopyAt = plyHtml.indexOf("last=['PLYWOOD");
 if (plyCopyAt < 0 || plyHtml.slice(plyCopyAt, plyHtml.indexOf('.join(', plyCopyAt)).includes('amazon.com')) bad('plywood copy includes affiliate url');
 
@@ -432,6 +436,8 @@ if (!drd.querySelector('#big') || !/20/.test(drd.querySelector('#big').textConte
 const drawerHtml = read('dist/drawer-box-calculator/index.html');
 if (!drawerHtml.includes('BreadcrumbList') || !drawerHtml.includes('"@type":"FAQPage"')) bad('drawer schema');
 if (!drawerHtml.includes('id="u-in"') || !drawerHtml.includes('id="u-mm"')) bad('drawer units');
+if (!drawerHtml.includes('/how-to/build-a-plywood-drawer-box/')) bad('drawer calculator missing drawer box guide');
+if (!drd.querySelector('#how .wrap.guide') || !drd.querySelector('#faq .wrap.guide')) bad('drawer calculator guide column');
 
 const filler = load('dist/cabinet-filler-strip-calculator/index.html', 'https://cabinetcalculator.com/cabinet-filler-strip-calculator/');
 const fd = filler.window.document;
@@ -442,6 +448,8 @@ fillerLinks.forEach(a => { linkOk(a, 'filler'); if (!a.parentElement.classList.c
 if (!fd.querySelector('#big') || !/3/.test(fd.querySelector('#big').textContent)) bad('filler default', fd.querySelector('#big') && fd.querySelector('#big').textContent);
 const fillerHtml = read('dist/cabinet-filler-strip-calculator/index.html');
 if (!fillerHtml.includes('BreadcrumbList') || !fillerHtml.includes('"@type":"FAQPage"')) bad('filler schema');
+if (!fillerHtml.includes('/how-to/scribe-and-install-cabinet-filler-strip/')) bad('filler calculator missing scribe guide');
+if (!fd.querySelector('#how .wrap.guide') || !fd.querySelector('#faq .wrap.guide')) bad('filler calculator guide column');
 if (!fillerHtml.includes('overlaps the cabinet edge at the tightest spot')) bad('filler calculator scribe copy');
 if (fillerHtml.includes('set a compass to the widest gap') || fillerHtml.includes('set a compass or scribe to the widest gap')) bad('filler calculator old scribe copy');
 {
@@ -459,6 +467,10 @@ if (!read('dist/index.html').includes('href="/embed/"')) bad('footer missing emb
 if (!read('dist/cabinet-refacing-cost-calculator/index.html').includes('Cabinet refacing cost calculator')) bad('reface footer label');
 if (!read('dist/kitchen-cabinet-cost-calculator/index.html').includes('href="/embed/"')) bad('cost page missing embed link');
 if (!read('dist/index.html').includes('href="/kitchen-cabinet-quote-checklist/"')) bad('footer missing quote checklist');
+if (!read('dist/index.html').includes('/how-to/plywood-sheets-for-base-cabinets/')) bad('home missing plywood sheets guide');
+if (!hd.querySelector('#how .wrap.guide') || !hd.querySelector('#faq .wrap.guide')) bad('home guide column');
+if (read('dist/index.html').includes('Example: one 30 in base cabinet. Change the numbers to yours.') === false) bad('home example intro');
+if (/related calculators|Need door sizes|Need a sheet count/i.test((hd.querySelector('#ex') && hd.querySelector('#ex').textContent) || '')) bad('home example intro restored related links');
 
 if (!fs.existsSync(path.join(root, 'dist/kitchen-cabinet-quote-checklist/index.html'))) bad('quote checklist missing');
 else {
