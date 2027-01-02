@@ -139,6 +139,34 @@ const khtml = read('dist/kitchen-cabinet-calculator/index.html');
 const kcopy = khtml.slice(khtml.indexOf('const asText='), khtml.indexOf("$('#print')"));
 if (kcopy.includes('amazon.com') || kcopy.includes(tag)) bad('kitchen copy includes affiliate url');
 if (!khtml.includes('BreadcrumbList')) bad('kitchen breadcrumb');
+if (!kd.querySelector('#spreadsheet .wrap.guide')) bad('kitchen spreadsheet guide column');
+const sheetLink = kd.querySelector('#spreadsheet a[href="/3-inch-cabinet-planning-spreadsheet.xlsx"]');
+if (!sheetLink) bad('kitchen spreadsheet download link');
+else {
+  const sheetText = (kd.querySelector('#spreadsheet') && kd.querySelector('#spreadsheet').textContent) || '';
+  if (!/free/i.test(sheetText) || !/no email|do not need to enter an email|you do not need an email/i.test(sheetText)) bad('kitchen spreadsheet free no-email copy', sheetText);
+  if (!/3 in/.test(sheetText)) bad('kitchen spreadsheet 3 in copy', sheetText);
+}
+if (!khtml.includes('Is there a free cabinet planning spreadsheet?')) bad('kitchen spreadsheet faq');
+if (!hd.querySelector('a[href="/kitchen-cabinet-calculator/#spreadsheet"]')) bad('home spreadsheet link');
+{
+  const xlsx = path.join(root, 'dist/3-inch-cabinet-planning-spreadsheet.xlsx');
+  if (!fs.existsSync(xlsx)) bad('spreadsheet missing from dist');
+  else {
+    const buf = fs.readFileSync(xlsx);
+    if (buf[0] !== 0x50 || buf[1] !== 0x4b) bad('spreadsheet is not an xlsx zip');
+    const { execFileSync } = require('child_process');
+    const core = execFileSync('unzip', ['-p', xlsx, 'docProps/core.xml'], { encoding: 'utf8' });
+    const app = execFileSync('unzip', ['-p', xlsx, 'docProps/app.xml'], { encoding: 'utf8' });
+    const sheets = execFileSync('unzip', ['-p', xlsx, 'xl/workbook.xml'], { encoding: 'utf8' });
+    const meta = core + '\n' + app;
+    if (!/<dc:creator[^>]*>Cabinet Calculator<\/dc:creator>/.test(core)) bad('spreadsheet creator', core);
+    if (!/<cp:lastModifiedBy>Cabinet Calculator<\/cp:lastModifiedBy>/.test(core)) bad('spreadsheet lastModifiedBy', core);
+    if (/Sarah|Merrion|smerrion|ubuntu/i.test(meta)) bad('spreadsheet metadata personal name', meta);
+    if (/cabinetcal(?!culator)/i.test(meta + sheets)) bad('spreadsheet CabinetCal brand');
+    if (!sheets.includes('Plan your wall') || !sheets.includes('Cabinet widths')) bad('spreadsheet sheets', sheets);
+  }
+}
 
 const cost = read('dist/kitchen-cabinet-cost-calculator/index.html');
 const costLd = [...cost.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1])).flat();
