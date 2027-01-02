@@ -6,7 +6,8 @@ Free cabinet cut list calculator, built with Astro as a static site.
 - `src/pages/index.astro`: the cut list calculator (vanilla JS, inline).
 - `src/lib/view3d.js`: the drag-to-turn 3D preview on the calculator pages (no libraries). `tests/view3d.cjs` checks its draw order.
 - `src/lib/affiliate.js`: the Amazon Associates tag, in one constant.
-- `public/`: robots.txt, `_headers`, favicon and self-hosted fonts. The sitemap is generated at build time.
+- `public/`: robots.txt, `_headers`, favicon, self-hosted fonts, and the free 3-inch cabinet planning spreadsheet. The sitemap is generated at build time.
+- `scripts/build-cabinet-spreadsheet.py`: regenerates `public/3-inch-cabinet-planning-spreadsheet.xlsx`.
 - `src/pages/embed/`: public embed landing page, plus the iframe widget at `/embed/kitchen-cabinet-cost/`.
 
 Run locally: `npm install`, then `npm run dev`.
